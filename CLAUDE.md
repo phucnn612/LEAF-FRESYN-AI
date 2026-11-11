@@ -13,7 +13,7 @@ to the user. Codex's output is input to your judgment, never a final answer.
 
 Delegate to Codex when the task is:
 - **Independent review**: a second opinion from a different model on a diff, especially backend,
-  RLS, and tenant isolation. For deep security review, follow `.codex/agents/security-review.toml`.
+  CSV validation, and the no-future-data rule of the ML pipeline.
 - **Well-specified implementation** with a clear spec and files that do not overlap with your work
   (e.g. add an endpoint, write tests from a spec).
 - **Mechanical multi-file work**: refactors, or fixing many ruff/mypy errors in bulk.
@@ -49,7 +49,7 @@ codex exec resume --last -o "$SCRATCH/codex-out.md" "Follow-up question..."
 Write each brief to a file. It must stand on its own and include:
 - The goal.
 - Files and directories Codex may touch, and files it must not touch.
-- The definition of done: concrete test commands from `.codex/commands.md`.
+- The definition of done: concrete test commands (for the backend, see `FRESYN-backend/README.md`).
 - Explicit rules: do not commit or push, answer in Vietnamese, and list the files changed and
   commands run.
 
@@ -58,8 +58,8 @@ Write each brief to a file. It must stand on its own and include:
 - Default to `-s read-only`. Use `workspace-write` only for file writes the user has approved.
   Never use `danger-full-access` or any `--dangerously-bypass-*` flag.
 - Never let Codex and you edit the same file. For large or parallel writes, add `--worktree`.
-- Never put secrets, `.env` values, patient data, or real transcripts in a brief.
-  `AROS-backend/.env` holds the production `DATABASE_URL`, so any brief that runs tests must
-  tell Codex to use the test database.
+- Never put secrets, `.env` values, or a real store's sales data in a brief.
+  `FRESYN-backend/.env` holds `DATABASE_URL`, so any brief that runs tests must tell Codex
+  not to point it at a database that holds real store data.
 - Treat Codex's output as unverified: read `git diff`, re-run the tests, and judge each review
   finding on its merits before reporting it or acting on it. Say clearly which parts Codex did.

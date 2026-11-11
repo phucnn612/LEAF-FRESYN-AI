@@ -4,7 +4,7 @@ Thư mục này mô tả cách hệ thống Fresyn AI được thiết kế: cá
 
 Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng quan dự án](../01-Tong-quan/Tong-quan-du-an.md) trước (khoảng 5 phút).
 
-> **Hiện trạng (kiểm tra ngày 11/11/2026, commit `b44ce15`):** kho mã chưa có dòng mã nào chạy được. Mọi file mã nguồn và cấu hình đều rỗng, chỉ `docs/` có nội dung. Vì vậy toàn bộ thư mục này là **tài liệu thiết kế**, không phải mô tả hệ thống đang chạy.
+> **Hiện trạng (kiểm tra ngày 11/11/2026, commit `ef54c6b`):** backend đã có nền chạy được: một endpoint `/health`, cấu hình cơ sở dữ liệu và một bài kiểm thử. Chưa có chức năng nghiệp vụ nào: frontend, học máy và các endpoint của sản phẩm chưa có mã. Vì vậy phần lớn thư mục này vẫn là **tài liệu thiết kế**, không phải mô tả hệ thống đang chạy.
 
 ## Cách đọc nhãn trạng thái
 
@@ -12,7 +12,7 @@ Mỗi nội dung trong thư mục này mang một trong bốn nhãn:
 
 | Nhãn | Nghĩa |
 |---|---|
-| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Hiện chưa có mục nào mang nhãn này. |
+| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Hiện chỉ nền backend mang nhãn này, xem bảng tình trạng bên dưới. |
 | **[Kế hoạch]** | Nhóm đã ghi trong hồ sơ dự thi hoặc trong các tài liệu `docs/` trước đó. |
 | **[Đề xuất]** | Được đưa ra lần đầu trong bộ tài liệu kỹ thuật này, kèm lý do. Chưa được nhóm xác nhận. |
 | **[Chưa quyết định]** | Còn thiếu thông tin hoặc cần nhóm chọn. Không được lập trình như thể đã chốt. |
@@ -54,14 +54,14 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 | Thành phần | Bằng chứng trong kho | Tình trạng |
 |---|---|---|
 | Frontend | `FRESYN-frontend/package.json` rỗng. `src/api/`, `src/components/`, `src/pages/` chỉ có `.gitkeep`. | Chưa triển khai |
-| Backend | `FRESYN-backend/app/main.py` và `pyproject.toml` rỗng. `routers/`, `schemas/`, `services/` chỉ có `__init__.py` rỗng. | Chưa triển khai |
+| Backend | `FRESYN-backend/app/main.py` có một endpoint `GET /health`. Có `app/config.py`, `app/database.py`, `pyproject.toml`, `constraints.txt`. `routers/`, `schemas/`, `services/` vẫn chỉ có `__init__.py` rỗng. | **Đã có nền.** Chưa có endpoint nghiệp vụ |
 | Học máy | Sáu gói con trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. `configs/*.yaml` và `pyproject.toml` rỗng. `notebooks/`, `scripts/`, `models/` trống. | Chưa triển khai |
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chỉ có `.gitkeep`. | Chưa tải về kho |
-| Cơ sở dữ liệu | Không có model, migration hay file SQL nào. | Chưa triển khai |
-| Đóng gói | Hai `Dockerfile` và `FRESYN-infra/docker-compose.yml` rỗng. | Chưa triển khai |
-| CI | `.github/workflows/` chỉ có `.gitkeep`. | Chưa triển khai |
-| Cấu hình chung | `.env.example`, `.gitignore`, `.gitleaks.toml`, `.dockerignore` rỗng. | Chưa triển khai |
-| Kiểm thử | `FRESYN-backend/tests/` và `FRESYN-ml/tests/` trống. | Chưa có bài kiểm thử nào |
+| Cơ sở dữ liệu | Alembic đã cấu hình (`FRESYN-backend/alembic/`), `FRESYN-infra/docker-compose.yml` có dịch vụ PostgreSQL. Chưa có bảng hay migration nào. | Đã có nền. Chưa có lược đồ |
+| Đóng gói | `FRESYN-backend/Dockerfile` và `FRESYN-infra/docker-compose.yml` (chỉ có cơ sở dữ liệu) đã có nội dung. `FRESYN-frontend/Dockerfile` rỗng. | Một phần. Chưa chạy thử trong lần rà soát ngày 11/11/2026 |
+| CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã có tệp. Chưa chạy lần nào trên GitHub |
+| Cấu hình chung | `.gitignore` và `FRESYN-backend/.env.example` đã có nội dung. `.env.example`, `.gitleaks.toml` và `.dockerignore` ở gốc kho còn rỗng. | Một phần |
+| Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` trống. | Mới có 1 bài cho backend |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 
@@ -72,7 +72,7 @@ Hướng dẫn thao tác thuộc thư mục `05-Huong-dan`, không lặp lại �
 - [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md)
 - [Chạy dự án](../05-Huong-dan/Chay-du-an.md)
 
-Hai file này hiện còn rỗng, vì chưa có gì để cài hay chạy. Chưa có lệnh nào trong dự án được chạy thử thành công.
+Hai file này hiện còn rỗng. Cho tới khi chúng được viết, cách chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md). Lệnh duy nhất đã được chạy thử thành công là pytest của backend, xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md).
 
 ## Tài liệu liên quan ngoài thư mục này
 

@@ -111,7 +111,7 @@ flowchart TB
 
     subgraph BE["Mảng Backend"]
         direction TB
-        B0["Phase 0<br/>Nền backend<br/>feat/backend-setup"] --> B7["Phase 7<br/>Bảng, tải tệp,<br/>lượt xử lý, API"]
+        B0["Phase 0<br/>Nền backend<br/>đã có trên main"] --> B7["Phase 7<br/>Bảng, tải tệp,<br/>lượt xử lý, API"]
     end
 
     subgraph FE["Mảng Frontend"]
@@ -208,7 +208,7 @@ Trên nhánh `docs/backend-roadmap` (chưa gộp vào `main` tại thời điể
 
 | Phase backend (nhánh `docs/backend-roadmap`) | Tương ứng trong lộ trình chung | Ghi chú |
 |---|---|---|
-| 01 Foundation | Phase 0 (phần backend) | Đã có bằng chứng ban đầu, đang chờ rà soát. |
+| 01 Foundation | Phase 0 (phần backend) | Đã rà soát và gộp vào `main` ngày 11/11/2026. Docker và PostgreSQL chưa được chạy thử trong lần rà soát đó. |
 | 02 Requirements and ERD | Phase 1 và đầu Phase 7 | ERD là đề xuất chưa duyệt. |
 | 03 Data exploration | Phase 1 | Cùng một việc. Nên làm **một lần**, không làm hai lần ở hai mảng. |
 | 04 Finalize schema | Cổng giữa Phase 1 và Phase 7 | Backend và ML cùng duyệt hợp đồng dữ liệu. |
@@ -236,7 +236,7 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 
 | Phase | Trạng thái | Bằng chứng / ghi chú | Người phụ trách |
 |---|---|---|---|
-| 0 | Đang làm | Nhánh `feat/backend-setup` có cấu hình backend, một bài test health, Docker Compose. **Chưa gộp vào `main`.** Phần `FRESYN-ml` chưa có. Chưa có CI. | Chưa ghi |
+| 0 | Đang làm | Nền backend đã vào `main` (commit `ef54c6b`): một endpoint `/health`, cấu hình cơ sở dữ liệu, 1 bài test chạy qua, Compose có PostgreSQL. Đã có `.gitignore` và CI chạy pytest của backend (chưa chạy lần nào trên GitHub). **Còn thiếu:** gói `fresyn_ml` chưa cài được, chưa có quy ước nhánh và commit. | Chưa ghi |
 | 1 | Chưa bắt đầu | `02-Du-lieu/Tu-dien-du-lieu.md`, `Dac-ta-CSV-dau-vao.md`, `Kiem-tra-chat-luong-du-lieu.md` còn rỗng. Chưa có CSV mẫu. | Chưa ghi |
 | 2 đến 6 | Chưa bắt đầu | Các gói trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. | Chưa ghi |
 | 7 | Chưa bắt đầu | Chỉ có nền backend ở Phase 0. | Chưa ghi |

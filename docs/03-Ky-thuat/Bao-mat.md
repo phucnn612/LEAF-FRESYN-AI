@@ -1,6 +1,6 @@
 # Bảo mật
 
-> **Trạng thái:** đánh giá và đề xuất. Chưa có cơ chế bảo mật nào được triển khai: `.gitignore`, `.gitleaks.toml` và `.env.example` đều rỗng, chưa có mã xác thực. Danh sách công nghệ của nhóm có "JWT và băm mật khẩu" ở dạng dự kiến. Tài liệu này **không chốt** cơ chế đăng nhập.
+> **Trạng thái:** đánh giá và đề xuất. **Đã có:** `.gitignore` loại trừ `.env`, dữ liệu và mô hình; `FRESYN-backend/.env.example`; cổng PostgreSQL trong Compose chỉ mở ở `127.0.0.1`. **Chưa có:** cấu hình `.gitleaks.toml` (rỗng) và mã xác thực. Danh sách công nghệ của nhóm có "JWT và băm mật khẩu" ở dạng dự kiến. Tài liệu này **không chốt** cơ chế đăng nhập.
 
 ## 1. Hệ thống cần bảo vệ gì
 
@@ -54,12 +54,12 @@ Nếu sau này có chức năng **xuất** dữ liệu ra CSV để mở bằng 
 
 **Secret** là giá trị phải giữ kín, ví dụ mật khẩu cơ sở dữ liệu.
 
-Việc cần làm **trước khi có secret đầu tiên**, vì hiện các tệp bảo vệ đều rỗng:
+Tình trạng các tệp bảo vệ (kiểm tra ngày 11/11/2026):
 
-| Việc | Hiện trạng | Vì sao gấp |
+| Tệp | Hiện trạng | Ghi chú |
 |---|---|---|
-| Điền `.gitignore` | Rỗng | Nếu không, tệp `.env`, dữ liệu trong `FRESYN-ml/data/`, mô hình trong `FRESYN-ml/models/` và thư mục `node_modules` sẽ bị đưa lên git ngay lần `git add` đầu tiên. Kho đã ở trên GitHub. |
-| Điền `.env.example` | Rỗng | Liệt kê **tên** các biến cần đặt, không kèm giá trị thật. Danh sách biến ở [Kiểm thử và triển khai, mục 4](Kiem-thu-va-trien-khai.md#4-cấu-hình). |
+| `.gitignore` | Đã có: tệp `.env`, môi trường ảo, `build/`, `node_modules/`, nội dung của `FRESYN-ml/data/` và `FRESYN-ml/models/`. | Bổ sung mỗi khi có thư mục sinh tệp mới. Kho đã ở trên GitHub, nên tệp lỡ đưa lên là đã công khai. |
+| `.env.example` | `FRESYN-backend/.env.example` có `DATABASE_URL` với mật khẩu chỉ dùng ở máy cá nhân. Tệp ở gốc kho còn rỗng. | Chỉ ghi tên biến và giá trị dùng ở máy cá nhân, không ghi secret thật. Danh sách biến ở [Kiểm thử và triển khai, mục 4](Kiem-thu-va-trien-khai.md#4-cấu-hình). |
 | Cấu hình `.gitleaks.toml` | Rỗng | Tệp có sẵn cho thấy nhóm định dùng gitleaks để quét secret. Chưa có cấu hình nên chưa quét gì. |
 
 Quy tắc:
@@ -82,7 +82,7 @@ Quy tắc:
 
 ## 6. Bất thường phát hiện trong kho
 
-Tệp `CLAUDE.md` ở gốc kho có vẻ được chép từ một dự án khác: nó nhắc tới `AROS-backend/.env`, "patient data", RLS và "tenant isolation", cùng các tệp `.codex/` không tồn tại trong kho này. Tệp `AGENTS.md` mà nó tham chiếu thì rỗng. Các quy tắc bảo mật trong đó (cách ly giữa các tổ chức, dữ liệu bệnh nhân) không áp dụng cho Fresyn và có thể gây hiểu nhầm về phạm vi. Nên sửa lại cho đúng dự án.
+Phần hướng dẫn Codex trong `CLAUDE.md` từng nhắc tới một dự án khác (`AROS-backend/.env`, "patient data", RLS, "tenant isolation"). Các chỗ đó đã được sửa cho đúng Fresyn ngày 11/11/2026. Tệp vẫn tham chiếu `.codex/config.toml`, là tệp không có trong kho.
 
 ## 7. Vấn đề còn bỏ ngỏ
 

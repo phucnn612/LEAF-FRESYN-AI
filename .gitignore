@@ -4,3 +4,15 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.egg-info/
+
+# Kết quả build và thư viện cài về
+build/
+dist/
+node_modules/
+
+# Dữ liệu và mô hình của FRESYN-ml: không đưa lên git, chỉ giữ .gitkeep
+FRESYN-ml/data/raw/*
+FRESYN-ml/data/interim/*
+FRESYN-ml/data/processed/*
+FRESYN-ml/models/*
+!FRESYN-ml/**/.gitkeep

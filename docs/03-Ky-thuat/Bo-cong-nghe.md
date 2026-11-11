@@ -1,6 +1,6 @@
 # Bộ công nghệ
 
-> **Trạng thái:** đánh giá và đề xuất. Chưa có thư viện nào được cài: `FRESYN-frontend/package.json`, `FRESYN-backend/pyproject.toml` và `FRESYN-ml/pyproject.toml` đều rỗng. Tài liệu này không chốt phiên bản thư viện hay nhà cung cấp.
+> **Trạng thái:** đánh giá và đề xuất. Backend đã khai báo và khóa phiên bản thư viện (`FRESYN-backend/pyproject.toml`, `constraints.txt`): FastAPI, Pydantic Settings, SQLAlchemy, Alembic, psycopg, pytest. `FRESYN-frontend/package.json` và `FRESYN-ml/pyproject.toml` còn rỗng. Tài liệu này không chốt phiên bản thư viện hay nhà cung cấp cho các phần chưa có.
 
 Tài liệu này đánh giá danh sách công nghệ nhóm đề xuất, trả lời câu hỏi "cái nào cần ngay, cái nào để sau, cái nào thừa".
 
@@ -14,7 +14,7 @@ Tài liệu này đánh giá danh sách công nghệ nhóm đề xuất, trả l
 
 ## 2. Bảng đánh giá
 
-Cột "Hiện trạng" ghi những gì có trong kho ở commit `b44ce15`. Cột "Mức cần" dùng ba mức: **Cần ngay** (thiếu thì không làm được luồng chính), **Cần khi tới bước đó**, **Để sau** (ngoài phạm vi MVP hoặc có cách đơn giản hơn).
+Cột "Hiện trạng" ghi những gì có trong kho ở commit `ef54c6b`. Cột "Mức cần" dùng ba mức: **Cần ngay** (thiếu thì không làm được luồng chính), **Cần khi tới bước đó**, **Để sau** (ngoài phạm vi MVP hoặc có cách đơn giản hơn).
 
 ### Frontend
 
@@ -33,12 +33,12 @@ Cột "Hiện trạng" ghi những gì có trong kho ở commit `b44ce15`. Cột
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| Python + FastAPI | `FRESYN-backend/app/main.py` rỗng. | Dùng. [Kế hoạch] | Cung cấp API. | Cùng ngôn ngữ với phần học máy nên gọi thẳng được `fresyn_ml`. | Không có. | Cần khi làm API (tuần 3) |
-| Pydantic | Chưa có. | Dùng. [Đề xuất] | Khai báo và kiểm tra dữ liệu vào ra của API. | Đi kèm FastAPI. | Không có. | Cần khi làm API |
-| OpenAPI + Swagger UI | Chưa có. | Dùng. [Đề xuất] | Tài liệu API tự sinh. | FastAPI sinh sẵn từ schema, không tốn công. Frontend dùng làm nguồn tham chiếu. | Không có. | Có sẵn khi có API |
-| PostgreSQL | Chưa có. | Dùng cho dữ liệu vận hành. [Đề xuất, cần xác nhận] | Lưu mặt hàng, lịch sử bán đã nhập, kết quả, chi phí. | Xem mục 3.6. | Thêm một thứ phải chạy. | Cần khi làm API |
-| SQLAlchemy | Chưa có. | Dùng. [Đề xuất] | Truy cập cơ sở dữ liệu từ Python. | Không phụ thuộc chặt vào một hệ CSDL, dễ đổi nếu nhóm chọn khác. | Thêm một lớp phải học. | Cần khi làm API |
-| Alembic | Chưa có. | Dùng. [Đề xuất] | Quản lý thay đổi cấu trúc bảng (migration). | Lược đồ sẽ đổi nhiều lần trong MVP, cần cách đổi có ghi lại. | Phải viết migration cho mỗi thay đổi. | Cần khi có bảng đầu tiên |
+| Python + FastAPI | `FRESYN-backend/app/main.py` có một endpoint `/health`. | Dùng. [Kế hoạch] | Cung cấp API. | Cùng ngôn ngữ với phần học máy nên gọi thẳng được `fresyn_ml`. | Không có. | Cần khi làm API (tuần 3) |
+| Pydantic | Pydantic Settings đã dùng cho cấu hình (`app/config.py`). Chưa có schema API. | Dùng. [Đề xuất] | Khai báo và kiểm tra dữ liệu vào ra của API. | Đi kèm FastAPI. | Không có. | Cần khi làm API |
+| OpenAPI + Swagger UI | Đã có sẵn tại `/docs` và `/openapi.json`. | Dùng. [Đề xuất] | Tài liệu API tự sinh. | FastAPI sinh sẵn từ schema, không tốn công. Frontend dùng làm nguồn tham chiếu. | Không có. | Có sẵn khi có API |
+| PostgreSQL | Có dịch vụ PostgreSQL 17 trong `FRESYN-infra/docker-compose.yml`. | Dùng cho dữ liệu vận hành. [Đề xuất, cần xác nhận] | Lưu mặt hàng, lịch sử bán đã nhập, kết quả, chi phí. | Xem mục 3.6. | Thêm một thứ phải chạy. | Cần khi làm API |
+| SQLAlchemy | Đã cấu hình (`app/database.py`), chưa có bảng. | Dùng. [Đề xuất] | Truy cập cơ sở dữ liệu từ Python. | Không phụ thuộc chặt vào một hệ CSDL, dễ đổi nếu nhóm chọn khác. | Thêm một lớp phải học. | Cần khi làm API |
+| Alembic | Đã cấu hình, chưa có migration. | Dùng. [Đề xuất] | Quản lý thay đổi cấu trúc bảng (migration). | Lược đồ sẽ đổi nhiều lần trong MVP, cần cách đổi có ghi lại. | Phải viết migration cho mỗi thay đổi. | Cần khi có bảng đầu tiên |
 | JWT + băm mật khẩu | Chưa có. | **Chưa làm trong MVP.** [Đề xuất, cần xác nhận] | Đăng nhập. | Xem mục 3.6. | | Để sau |
 
 ### Học máy
@@ -56,10 +56,10 @@ Cột "Hiện trạng" ghi những gì có trong kho ở commit `b44ce15`. Cột
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| pytest | `FRESYN-ml/tests/` và `FRESYN-backend/tests/` trống. | Dùng. [Đề xuất] | Kiểm thử logic A, B, C và API. | Công thức sai thì gợi ý sai mà không ai thấy lỗi. | Không có. | **Cần ngay** (cùng lúc viết mô-đun) |
+| pytest | Backend có 1 bài (`test_health.py`). `FRESYN-ml/tests/` trống. | Dùng. [Đề xuất] | Kiểm thử logic A, B, C và API. | Công thức sai thì gợi ý sai mà không ai thấy lỗi. | Không có. | **Cần ngay** (cùng lúc viết mô-đun) |
 | Vitest | Chưa có. | Dùng cho phần có logic. [Đề xuất] | Kiểm thử frontend. | Đi cùng Vite. | Kiểm thử giao diện tốn công. Chỉ viết cho hàm định dạng số và kiểm tra biểu mẫu. | Cần khi làm giao diện |
-| Docker + Docker Compose | Hai `Dockerfile` và `docker-compose.yml` rỗng. | Dùng để chạy cơ sở dữ liệu ở máy cá nhân và chạy cả hệ thống khi trình diễn. [Kế hoạch] | Môi trường chạy giống nhau giữa các thành viên. | Tránh "máy tôi chạy được". | Cần cài Docker. | Cần khi có CSDL |
-| GitHub Actions | `.github/workflows/` chỉ có `.gitkeep`. | Dùng, bắt đầu với một việc: chạy pytest. [Đề xuất] | Tự kiểm tra mỗi lần đẩy mã. | Ít công, bắt lỗi sớm. | Không có. | Cần khi có bài kiểm thử đầu tiên |
+| Docker + Docker Compose | `Dockerfile` của backend và `docker-compose.yml` (chỉ cơ sở dữ liệu) đã có. `Dockerfile` của frontend rỗng. | Dùng để chạy cơ sở dữ liệu ở máy cá nhân và chạy cả hệ thống khi trình diễn. [Kế hoạch] | Môi trường chạy giống nhau giữa các thành viên. | Tránh "máy tôi chạy được". | Cần cài Docker. | Cần khi có CSDL |
+| GitHub Actions | Có `backend-tests.yml` chạy pytest của backend. Chưa chạy lần nào trên GitHub. | Dùng, bắt đầu với một việc: chạy pytest. [Đề xuất] | Tự kiểm tra mỗi lần đẩy mã. | Ít công, bắt lỗi sớm. | Không có. | Cần khi có bài kiểm thử đầu tiên |
 | Vercel + Render hoặc Railway | Chưa có. | **Chưa chốt.** Chạy bằng Docker Compose trước. [Chưa quyết định] | Đưa ứng dụng lên mạng. | Xem mục 3.7. | | Để sau |
 
 ## 3. Trả lời các câu hỏi đánh giá

@@ -51,11 +51,11 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** có chỗ đứng vững để mọi người cùng viết mã mà không giẫm lên nhau.
 
-- [ ] Gộp nhánh `feat/backend-setup` vào `main` sau khi được rà soát.
+- [x] Gộp nhánh `feat/backend-setup` vào `main` (xong ngày 11/11/2026, commit `ef54c6b`).
 - [ ] Điền `pyproject.toml` của `FRESYN-ml`, cài được gói `fresyn_ml`, chạy được pytest.
-- [ ] Thêm quy trình GitHub Actions chạy pytest cho `FRESYN-ml` và `FRESYN-backend`.
+- [ ] Quy trình GitHub Actions chạy pytest. Phần `FRESYN-backend` đã có (`.github/workflows/backend-tests.yml`, chưa chạy lần nào trên GitHub). Phần `FRESYN-ml` thêm khi gói cài được.
 - [ ] Thống nhất quy ước nhánh và commit, ghi vào [Quy ước đóng góp](../05-Huong-dan/Quy-uoc-dong-gop.md).
-- [ ] Rà `CLAUDE.md` và `AGENTS.md` cho đúng Fresyn. Trên `main`, `CLAUDE.md` nhắc `AROS-backend`, "patient data" và RLS, rõ ràng chép từ dự án khác. Nhánh `feat/backend-setup` đã đổi tên tệp này thành `AGENTS.md`; chưa kiểm tra nội dung còn nhắc dự án khác không.
+- [x] Rà `CLAUDE.md` và `AGENTS.md` cho đúng Fresyn (đã sửa các chỗ nhắc dự án khác trong `CLAUDE.md` ngày 11/11/2026).
 
 **Xong khi:** một người mới clone kho, làm theo hướng dẫn, chạy pytest xanh ở máy; CI xanh trên GitHub.
 
@@ -226,4 +226,4 @@ Ba việc không phụ thuộc phase nào và chặn nhiều thứ phía sau:
 
 1. **Ghi ngày hạn dự thi** vào đầu [Lộ trình tổng thể](Lo-trinh-tong-the.md).
 2. **Ghi người phụ trách** từng phase vào bảng theo dõi.
-3. **Điền `.gitignore`** trước khi ai đó tải dữ liệu về `FRESYN-ml/data/` hoặc tạo `.env`. Trên nhánh `feat/backend-setup` tệp này đã có nội dung; kiểm tra nó bao gồm các thư mục dữ liệu và mô hình của `FRESYN-ml`.
+3. **`.gitignore` đã có** và đã gồm dữ liệu, mô hình của `FRESYN-ml`. Việc còn lại: bổ sung mỗi khi có thư mục sinh tệp mới.

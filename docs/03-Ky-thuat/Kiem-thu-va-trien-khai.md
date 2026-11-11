@@ -1,6 +1,6 @@
 # Kiểm thử và triển khai
 
-> **Trạng thái:** thiết kế. Chưa có bài kiểm thử nào (`FRESYN-ml/tests/` và `FRESYN-backend/tests/` trống), chưa có cấu hình đóng gói (hai `Dockerfile` và `FRESYN-infra/docker-compose.yml` rỗng), chưa có CI (`.github/workflows/` chỉ có `.gitkeep`). **Chưa có lệnh nào trong dự án được chạy thử thành công**, vì chưa có gì để chạy. Tài liệu này vì vậy không liệt kê lệnh.
+> **Trạng thái:** phần lớn là thiết kế. **Đã có:** một bài kiểm thử backend (`FRESYN-backend/tests/test_health.py`), `FRESYN-backend/Dockerfile`, dịch vụ PostgreSQL trong `FRESYN-infra/docker-compose.yml`, và quy trình CI `.github/workflows/backend-tests.yml`. **Chưa có:** kiểm thử cho học máy và frontend, `Dockerfile` của frontend (rỗng). **Lệnh duy nhất đã chạy thử thành công** trong lần rà soát ngày 11/11/2026 là pytest của backend (1 bài qua, Python 3.14 trên Windows). Docker, kết nối PostgreSQL, migration và CI trên GitHub **chưa được chạy thử** trong lần rà soát đó. Lệnh chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md).
 
 ## 1. Kiểm thử phần mềm khác đánh giá mô hình
 
@@ -63,7 +63,7 @@ Phần nghiên cứu ngoại tuyến (notebook, script) **không** thuộc bản
 
 | Cách | Dùng khi | Trạng thái |
 |---|---|---|
-| **Docker Compose ở máy cá nhân** | Phát triển, trình diễn | [Kế hoạch] (đã có tệp, còn rỗng) |
+| **Docker Compose ở máy cá nhân** | Phát triển, trình diễn | [Đã triển khai] một phần: mới có dịch vụ cơ sở dữ liệu. Backend và frontend chưa có trong Compose |
 | **Nền tảng thuê ngoài** (Vercel cho frontend, Render hoặc Railway cho backend và cơ sở dữ liệu) | Cần đường dẫn công khai | [Chưa quyết định]. Đánh giá ở [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không). |
 
 Những điểm cần giải quyết trước khi chọn nền tảng thuê ngoài:
@@ -76,7 +76,7 @@ Những điểm cần giải quyết trước khi chọn nền tảng thuê ngo�
 
 ## 4. Cấu hình
 
-**[Đề xuất]** Các giá trị cấu hình dự kiến. Tên biến là tạm, chốt khi viết mã rồi ghi vào `.env.example` (hiện rỗng).
+**[Đề xuất]** Các giá trị cấu hình dự kiến. Hiện mới có một biến thật: `DATABASE_URL` trong `FRESYN-backend/.env.example`. Tên các biến còn lại là tạm, chốt khi viết mã rồi ghi vào `.env.example`.
 
 | Cấu hình | Dùng bởi | Là secret không | Ghi chú |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Cách quản lý secret ở [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu
 
 | Mức | Kiểm tra | Cho biết |
 |---|---|---|
-| 1. Sống | Gọi `GET /api/v1/health`. | Backend đang chạy và nối được cơ sở dữ liệu. |
+| 1. Sống | Gọi endpoint health. Hiện là `GET /health`, chỉ cho biết backend đang chạy. Bản đề xuất `GET /api/v1/health` kiểm tra thêm cơ sở dữ liệu. | Backend đang chạy. |
 | 2. Giao diện | Mở frontend, thấy trang nhập dữ liệu, không có lỗi gọi API. | Frontend được phục vụ và biết đúng địa chỉ backend. |
 | 3. Luồng chính | Tải một tệp CSV mẫu → chờ lượt xử lý `succeeded` → mở gợi ý nhập của một mặt hàng → đổi chi phí → thấy lượng nhập đổi theo. | Toàn bộ luồng A → B → C hoạt động. |
 
@@ -109,7 +109,7 @@ Khi một lượt xử lý thất bại, nơi xem đầu tiên là trường `er
 
 ## 6. CI
 
-**[Đề xuất]** Bắt đầu với một quy trình GitHub Actions duy nhất, chạy mỗi lần đẩy mã và mỗi yêu cầu gộp: cài `fresyn_ml` và chạy pytest của nó. Thêm dần theo thứ tự: pytest của backend, kiểm tra kiểu và Vitest của frontend, quét secret bằng gitleaks.
+Đã có `.github/workflows/backend-tests.yml`: mỗi lần đẩy mã lên `main` và mỗi yêu cầu gộp, quy trình cài backend theo `constraints.txt` rồi chạy pytest. Quy trình này chưa chạy lần nào trên GitHub. **[Đề xuất]** thêm dần theo thứ tự: pytest của `fresyn_ml` (khi gói cài được), kiểm tra kiểu và Vitest của frontend, quét secret bằng gitleaks.
 
 Không đưa đánh giá mô hình vào CI. Nó cần bộ dữ liệu lớn và chạy lâu.
 
@@ -117,10 +117,10 @@ Tự động triển khai (phần "CD") chưa cần cho tới khi chọn nền t
 
 ## 7. Thứ tự dựng hạ tầng
 
-1. Điền `.gitignore` trước mọi thứ khác (xem [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu-hình)).
+1. `.gitignore` đã có (tệp `.env`, môi trường ảo, `build/`, `node_modules/`, dữ liệu và mô hình của `FRESYN-ml`). Bổ sung mỗi khi có thư mục sinh tệp mới.
 2. Điền `pyproject.toml` của `FRESYN-ml` để cài được gói và chạy được pytest.
-3. Thêm quy trình CI chạy pytest.
-4. Khi tới tuần làm API: `docker-compose.yml` với cơ sở dữ liệu, rồi backend, rồi frontend.
+3. CI chạy pytest của backend đã có. Thêm pytest của `fresyn_ml` sau bước 2.
+4. `docker-compose.yml` đã có cơ sở dữ liệu. Khi tới tuần làm API: thêm backend, rồi frontend.
 5. Điền `.env.example`.
 6. Viết [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md) và [Chạy dự án](../05-Huong-dan/Chay-du-an.md) với những lệnh **đã chạy thử thành công**.
 

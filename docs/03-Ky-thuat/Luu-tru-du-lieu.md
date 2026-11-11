@@ -1,6 +1,6 @@
 # Lưu trữ dữ liệu
 
-> **Trạng thái:** thiết kế đề xuất. Kho mã chưa có mô hình bảng, migration hay tệp SQL nào. Sơ đồ quan hệ dưới đây là **dự kiến**, chưa được triển khai. Việc dùng PostgreSQL cần nhóm xác nhận ([QĐ-02](Quyet-dinh-ky-thuat.md)).
+> **Trạng thái:** thiết kế đề xuất. Backend đã cấu hình SQLAlchemy và Alembic (`FRESYN-backend/app/database.py`, `FRESYN-backend/alembic/`) và Compose có PostgreSQL, nhưng chưa có mô hình bảng hay migration nào. Sơ đồ quan hệ dưới đây là **dự kiến**, chưa được triển khai. Nền backend hiện dùng PostgreSQL; lựa chọn này vẫn cần nhóm xác nhận ([QĐ-02](Quyet-dinh-ky-thuat.md)).
 
 ## 1. Bốn loại dữ liệu, bốn nơi lưu
 
@@ -17,7 +17,7 @@ Ba điều cần nhớ:
 
 1. **Bộ dữ liệu nghiên cứu không vào cơ sở dữ liệu của ứng dụng.** Ứng dụng phục vụ một cửa hàng, còn bộ nghiên cứu có 50.000 chuỗi. Hai thứ không liên quan lúc chạy.
 2. **Ứng dụng không cần tệp mô hình để trả gợi ý.** Các phân vị dự báo đã nằm trong cơ sở dữ liệu. Tệp mô hình chỉ để kiểm tra lại và tái lập. Nhờ vậy mất kho tệp không làm mất gợi ý (điểm này quan trọng với nền tảng không giữ đĩa, xem [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không)).
-3. **`.gitignore` hiện rỗng.** Trước khi ai đó tải dữ liệu về `FRESYN-ml/data/` hoặc tạo tệp `.env`, cần thêm các mục loại trừ, nếu không chúng sẽ bị đưa lên git. Xem [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu-hình).
+3. **Dữ liệu và mô hình không đưa lên git.** `.gitignore` đã loại trừ nội dung của `FRESYN-ml/data/` và `FRESYN-ml/models/` (giữ lại `.gitkeep`) cùng tệp `.env`. Xem [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu-hình).
 
 ## 2. Sơ đồ quan hệ dự kiến
 

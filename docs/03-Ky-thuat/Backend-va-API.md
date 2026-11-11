@@ -1,6 +1,6 @@
 # Backend và API
 
-> **Trạng thái:** thiết kế đề xuất. `FRESYN-backend/app/main.py` rỗng, `routers/`, `schemas/`, `services/` chỉ có `__init__.py` rỗng. **Chưa có endpoint nào tồn tại.** FastAPI là **[Kế hoạch]** của nhóm. Mọi đường dẫn, tên trường và mã lỗi dưới đây là **[Đề xuất]** để frontend và backend có cùng một điểm bắt đầu, và sẽ đổi khi viết mã.
+> **Trạng thái:** phần lớn là thiết kế đề xuất. **[Đã triển khai]** chỉ có nền: `FRESYN-backend/app/main.py` có một endpoint `GET /health`, cùng `app/config.py` và `app/database.py`. `routers/`, `schemas/`, `services/` chỉ có `__init__.py` rỗng, nên **chưa có endpoint nghiệp vụ nào tồn tại.** FastAPI là **[Kế hoạch]** của nhóm. Mọi đường dẫn, tên trường và mã lỗi dưới đây là **[Đề xuất]** để frontend và backend có cùng một điểm bắt đầu, và sẽ đổi khi viết mã.
 
 ## 1. Backend chịu trách nhiệm gì
 
@@ -70,7 +70,7 @@ Quy ước chung **[Đề xuất]**:
 
 | Phương thức và đường dẫn | Việc làm | Màn hình dùng |
 |---|---|---|
-| `GET /api/v1/health` | Báo backend sống và nối được CSDL. | |
+| `GET /api/v1/health` | Báo backend sống và nối được CSDL. **Hiện mã có `GET /health`**: chỉ báo backend sống, chưa kiểm tra CSDL và chưa có tiền tố `/api/v1`. | |
 | `POST /api/v1/datasets` | Gửi tệp CSV. Kiểm tra, lưu, tạo lượt xử lý. | 1 |
 | `GET /api/v1/datasets/active` | Bộ dữ liệu đang dùng và lượt xử lý mới nhất của nó. | 1 |
 | `GET /api/v1/datasets/{id}` | Trạng thái một bộ dữ liệu và lượt xử lý. | 1 |
@@ -274,5 +274,6 @@ Xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md). Tối thiểu ch
 - Đặc tả cột CSV và quy tắc kiểm tra (thuộc `02-Du-lieu`).
 - Tải tệp mới thay hay nối dữ liệu cũ ([QĐ-07](Quyet-dinh-ky-thuat.md)).
 - Giới hạn kích thước tệp.
+- Endpoint health: giữ `/health` như mã hiện có, hay chuyển sang `/api/v1/health` có kiểm tra cơ sở dữ liệu như đề xuất. Người phụ trách backend quyết định.
 - Có cần đăng nhập không ([Bảo mật](Bao-mat.md)).
 - Cách biến dự báo điểm của phương pháp cơ sở thành phân vị.

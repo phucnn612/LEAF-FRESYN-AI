@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> **Trạng thái:** thiết kế. Chưa có thành phần nào được triển khai (xem [bảng tình trạng](README.md#bảng-tình-trạng-triển-khai)). Ba mô-đun A, B, C và bộ khung FastAPI + React là **[Kế hoạch]** của nhóm. Cách các phần gọi nhau, cách chia việc theo thời điểm và cách lưu kết quả là **[Đề xuất]** của tài liệu này.
+> **Trạng thái:** thiết kế. Mới có nền backend, chưa có chức năng nghiệp vụ nào (xem [bảng tình trạng](README.md#bảng-tình-trạng-triển-khai)). Ba mô-đun A, B, C và bộ khung FastAPI + React là **[Kế hoạch]** của nhóm. Cách các phần gọi nhau, cách chia việc theo thời điểm và cách lưu kết quả là **[Đề xuất]** của tài liệu này.
 
 ## 1. Hệ thống trong một đoạn
 
@@ -30,7 +30,7 @@ flowchart LR
 | Thành phần | Chịu trách nhiệm | Không làm | Vị trí | Trạng thái |
 |---|---|---|---|---|
 | **Frontend** | Hiển thị năm màn hình, kiểm tra biểu mẫu ở mức cơ bản, gọi API, vẽ biểu đồ. | Không tính lượng nhập, không tự suy ra nhu cầu. Mọi con số nghiệp vụ lấy từ API. | `FRESYN-frontend/` | [Kế hoạch] React. Chưa có mã. |
-| **Backend API** | Nhận và kiểm tra CSV, lưu dữ liệu, điều phối lượt xử lý, trả kết quả, giữ cài đặt chi phí. | Không chứa công thức phục hồi, dự báo hay newsvendor. Các công thức đó nằm trong `fresyn_ml`. | `FRESYN-backend/app/` | [Kế hoạch] FastAPI. Chưa có mã. |
+| **Backend API** | Nhận và kiểm tra CSV, lưu dữ liệu, điều phối lượt xử lý, trả kết quả, giữ cài đặt chi phí. | Không chứa công thức phục hồi, dự báo hay newsvendor. Các công thức đó nằm trong `fresyn_ml`. | `FRESYN-backend/app/` | [Kế hoạch] FastAPI. Đã có nền (`/health`), chưa có nghiệp vụ. |
 | **Thư viện `fresyn_ml`** | Toàn bộ logic A, B, C, tạo đặc trưng và đánh giá. Nhận và trả DataFrame hoặc kiểu dữ liệu thuần Python. | Không biết gì về HTTP, cơ sở dữ liệu hay người dùng. | `FRESYN-ml/src/fresyn_ml/` | [Kế hoạch] cấu trúc gói. Chưa có mã. |
 | **Cơ sở dữ liệu** | Lưu dữ liệu vận hành: mặt hàng, lịch sử bán đã nhập, kết quả phục hồi, phân vị dự báo, chi phí. | Không lưu bộ dữ liệu nghiên cứu. | Chưa có | [Đề xuất] xem [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) |
 | **Kho tệp** | Giữ tệp CSV gốc và tệp mô hình đã huấn luyện. | | Chưa có | [Đề xuất] |
