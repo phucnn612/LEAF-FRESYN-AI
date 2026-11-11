@@ -1,0 +1,27 @@
+Fresyn AI
+Copyright 2026 Phạm Quốc Cường, Nguyễn Ngọc Phúc, Võ Chí Thành
+
+Mã nguồn trong kho này được cấp phép theo Apache License, Version 2.0.
+Xem tệp LICENSE.
+
+------------------------------------------------------------------------
+Dữ liệu của bên thứ ba
+------------------------------------------------------------------------
+
+Dự án dùng bộ dữ liệu FreshRetailNet-50K.
+
+  Tác giả:    Dingdong-Inc
+  Nguồn:      https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K
+  Giấy phép:  Creative Commons Attribution 4.0 International (CC BY 4.0)
+              https://creativecommons.org/licenses/by/4.0/
+  Trích dẫn:  Wang và cộng sự (2025), "FreshRetailNet-50K: A Stockout-Annotated
+              Censored Demand Dataset for Latent Demand Recovery and Forecasting
+              in Fresh Retail", arXiv:2505.16319.
+
+Tệp FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv là bản đã thay đổi
+của dữ liệu gốc: chọn 180 dòng của hai chuỗi trong tập train, đổi tên và trải
+cột theo hợp đồng CSV của dự án. Giá trị bán giữ nguyên dạng đã chuẩn hóa của
+dữ liệu gốc. Dingdong-Inc không bảo trợ hay xác nhận dự án này.
+
+Giấy phép Apache 2.0 của mã nguồn không áp dụng cho bộ dữ liệu trên. Bộ dữ
+liệu và mọi phần trích từ nó vẫn theo giấy phép CC BY 4.0.

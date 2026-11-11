@@ -1,0 +1,116 @@
+# Chạy dự án
+
+Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo sát dữ liệu. Cần làm xong [Cài đặt môi trường](Cai-dat-moi-truong.md) trước.
+
+> **Hiện chạy được gì (11/11/2026):** backend với một endpoint `/health`, bài kiểm thử của backend và của `fresyn_ml`, và script khảo sát dữ liệu. **Chưa chạy được luồng từ CSV tới gợi ý nhập**: chưa có mô hình, chưa có endpoint nghiệp vụ, chưa có giao diện.
+
+## 1. Bảng lệnh
+
+Mọi lệnh chạy trong thư mục của gói tương ứng, với môi trường ảo của gói đó đã kích hoạt. Cột cuối cho biết lệnh đã được chạy thử thành công ở đâu.
+
+| Việc | Thư mục | Lệnh | Đã kiểm chứng |
+|---|---|---|---|
+| Kiểm thử backend | `FRESYN-backend` | `python -m pytest` | Windows ngày 11/11/2026: 1 bài qua. CI trên Ubuntu: qua |
+| Chạy backend | `FRESYN-backend` | `uvicorn app.main:app --reload` | Windows ngày 11/11/2026: `/health` và `/docs` trả 200 |
+| Kiểm thử học máy | `FRESYN-ml` | `python -m pytest` | Windows ngày 11/11/2026: 6 bài qua |
+| Khảo sát dữ liệu | `FRESYN-ml` | `python scripts/explore_freshretailnet.py --series 50` | Chưa chạy trong lần kiểm tra này. Tác giả script ghi đã chạy trên máy phát triển |
+| Bật cơ sở dữ liệu | Gốc kho | `docker compose -f FRESYN-infra/docker-compose.yml up -d` | Chưa chạy trong lần kiểm tra này |
+| Tắt cơ sở dữ liệu | Gốc kho | `docker compose -f FRESYN-infra/docker-compose.yml down` | Chưa chạy trong lần kiểm tra này |
+| Áp migration | `FRESYN-backend` | `alembic upgrade head` | Chưa chạy trong lần kiểm tra này |
+
+Khi bạn chạy thành công một lệnh đang ghi "chưa chạy", hãy sửa ô đó kèm ngày và hệ điều hành.
+
+## 2. Chạy backend
+
+```bash
+cd FRESYN-backend
+```
+
+```bash
+uvicorn app.main:app --reload
+```
+
+`--reload` tự khởi động lại khi bạn sửa mã. Dừng bằng `Ctrl+C`.
+
+Kiểm tra backend đang sống:
+
+| Địa chỉ | Thấy gì |
+|---|---|
+| <http://127.0.0.1:8000/health> | `{"status":"ok"}` |
+| <http://127.0.0.1:8000/docs> | Trang tài liệu API tự sinh (Swagger UI) |
+
+Endpoint `/health` chỉ cho biết backend đang chạy. Nó **không** kiểm tra kết nối cơ sở dữ liệu, nên backend chạy được cả khi chưa bật PostgreSQL. Các endpoint khác trong [Backend và API](../03-Ky-thuat/Backend-va-API.md) là thiết kế, chưa tồn tại.
+
+## 3. Chạy kiểm thử
+
+Backend:
+
+```bash
+cd FRESYN-backend
+```
+
+```bash
+python -m pytest
+```
+
+Học máy:
+
+```bash
+cd FRESYN-ml
+```
+
+```bash
+python -m pytest
+```
+
+Hai bộ kiểm thử này cũng tự chạy trên GitHub mỗi lần đẩy mã lên `main` và mỗi lần mở PR. Lưu ý: chúng kiểm tra **mã có chạy đúng không**, không đo mô hình tốt hay kém. Xem [Kiểm thử và triển khai](../03-Ky-thuat/Kiem-thu-va-trien-khai.md#1-kiểm-thử-phần-mềm-khác-đánh-giá-mô-hình).
+
+## 4. Chạy script khảo sát dữ liệu
+
+```bash
+cd FRESYN-ml
+```
+
+```bash
+python scripts/explore_freshretailnet.py --series 50
+```
+
+Script này:
+
+1. Tải hai tệp của bộ FreshRetailNet-50K từ Hugging Face về `FRESYN-ml/data/raw/`, ở một phiên bản đã ghim, và kiểm tra mã băm. **Cần mạng ở lần đầu.** Dung lượng tải về chưa được ghi lại.
+2. Chọn 50 chuỗi sản phẩm của một cửa hàng theo quy tắc cố định, nên chạy lại ra cùng tập con.
+3. Ghi tập con và báo cáo `audit.json` vào `FRESYN-ml/data/processed/`, và tạo lại tệp mẫu trong `tests/fixtures/`.
+
+Các tệp trong `data/` đã được git bỏ qua. Dữ liệu thuộc Dingdong-Inc, giấy phép CC BY 4.0; xem [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md).
+
+## 5. Thử hàm kiểm tra CSV
+
+Đây là phần duy nhất của luồng sản phẩm đã chạy được. Trong `FRESYN-ml`, với môi trường ảo đã kích hoạt, mở Python:
+
+```python
+import pandas as pd
+from fresyn_ml.data import validate_csv
+
+frame = pd.read_csv("tests/fixtures/freshretailnet_train_sample.csv", dtype=str, keep_default_na=False)
+print(validate_csv(frame))   # [] nghĩa là tệp hợp lệ
+```
+
+Tệp phải được đọc với `dtype=str, keep_default_na=False` như trên, để hàm thấy đúng nội dung từng ô. Định dạng tệp ở [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
+
+## 6. Khi có sự cố
+
+| Hiện tượng | Xem gì |
+|---|---|
+| Backend không khởi động | Dòng lỗi trong cửa sổ đang chạy `uvicorn`. Thường do chưa kích hoạt môi trường ảo hoặc cổng 8000 đã bị chiếm. |
+| Cổng 8000 đã bị chiếm | Thêm `--port 8001` vào lệnh `uvicorn`. |
+| Kiểm thử qua ở máy nhưng không qua trên GitHub | Mở tab Actions của kho, xem bước bị lỗi. CI chạy Ubuntu với Python 3.14. |
+| `alembic` báo không nối được cơ sở dữ liệu | PostgreSQL chưa bật, hoặc `DATABASE_URL` trong `.env` không khớp cổng trong Compose. |
+
+Lỗi cài đặt xem ở [Cài đặt môi trường, mục 6](Cai-dat-moi-truong.md#6-lỗi-thường-gặp).
+
+## 7. Còn thiếu
+
+- Lệnh chạy cả hệ thống bằng một lệnh (Compose hiện chỉ có cơ sở dữ liệu).
+- Lệnh chạy frontend.
+- Lệnh chạy luồng CSV → gợi ý nhập (Phase 5 trong [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md)).
+- Lệnh chạy thực nghiệm và backtest.

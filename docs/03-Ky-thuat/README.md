@@ -74,7 +74,7 @@ Hướng dẫn thao tác thuộc thư mục `05-Huong-dan`, không lặp lại �
 - [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md)
 - [Chạy dự án](../05-Huong-dan/Chay-du-an.md)
 
-Hai file này hiện còn rỗng. Cho tới khi chúng được viết, cách chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md). Lệnh pytest của backend và ML đã chạy cục bộ; xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md).
+Hai file này đã có nội dung cho backend và phần học máy, kèm ghi chú lệnh nào đã được chạy thử. Phần frontend chưa có vì chưa có mã.
 
 ## Tài liệu liên quan ngoài thư mục này
 
