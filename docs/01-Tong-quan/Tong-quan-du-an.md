@@ -80,7 +80,7 @@ Lịch sử bán theo giờ          A. Phục hồi          B. Dự báo      
 | B. Dự báo nhu cầu | Dự báo nhu cầu ngày mai theo nhiều mức, từ thận trọng đến mạnh tay. | [Mô-đun B](../03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md) |
 | C. Chọn lượng nhập | Chọn mức nhập theo chi phí dư và chi phí thiếu do chủ cửa hàng đặt. | [Mô-đun C](../03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md) |
 
-Công nghệ dự kiến và cấu trúc kho mã nằm ở [Kiến trúc hệ thống](../03-Ky-thuat/Kien-truc-he-thong.md).
+Cách các phần ghép với nhau nằm ở [Kiến trúc hệ thống](../03-Ky-thuat/Kien-truc-he-thong.md), công nghệ dự kiến nằm ở [Bộ công nghệ](../03-Ky-thuat/Bo-cong-nghe.md). Lập trình viên mới nên bắt đầu từ [mục lục kỹ thuật](../03-Ky-thuat/README.md).
 
 ## 5. Chủ cửa hàng sẽ dùng thế nào
 

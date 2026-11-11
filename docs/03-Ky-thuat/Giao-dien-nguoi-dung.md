@@ -1,6 +1,8 @@
 # Giao diện người dùng
 
-MVP dự kiến có năm màn hình:
+> **Trạng thái:** thiết kế. `FRESYN-frontend/package.json` rỗng, `src/pages/`, `src/components/`, `src/api/` chỉ có `.gitkeep`. Năm màn hình là **[Kế hoạch]** của nhóm. Đường dẫn trang, cách chia trạng thái và quy tắc hiển thị là **[Đề xuất]**. Các endpoint nhắc tới là thiết kế ở [Backend và API](Backend-va-API.md), chưa tồn tại.
+
+## 1. Năm màn hình của MVP
 
 | Màn hình | Người dùng làm gì | Nhận được gì |
 |---|---|---|
@@ -9,3 +11,153 @@ MVP dự kiến có năm màn hình:
 | 3. Phân tích hết hàng | Xem mặt hàng hết khi nào, thường xuyên ra sao | Phần bán quan sát và phần nhu cầu ước lượng thêm |
 | 4. Gợi ý nhập | Xem dự báo ngày mai, chỉnh chi phí dư/thiếu | Lượng nhập đề xuất kèm lời giải thích |
 | 5. So sánh kịch bản | So gợi ý với các cách tính đơn giản, đổi giả định chi phí | Sai số, mức dư/thiếu và tổng chi phí mô phỏng |
+
+Thứ tự dùng tự nhiên là 1 → 2 → (3, 4, 5 cho mặt hàng đã chọn). Màn hình 3, 4, 5 chỉ có dữ liệu sau khi lượt xử lý của tệp vừa tải chạy xong.
+
+## 2. Vị trí mã và cách tổ chức
+
+| Thư mục | Chứa gì |
+|---|---|
+| `FRESYN-frontend/src/pages/` | Mỗi màn hình một trang. |
+| `FRESYN-frontend/src/components/` | Thành phần dùng lại: bảng, biểu đồ, ô nhập chi phí, khối báo trạng thái. |
+| `FRESYN-frontend/src/api/` | Hàm gọi backend và kiểu dữ liệu của phản hồi. Trang không gọi `fetch` trực tiếp. |
+
+Đường dẫn trang **[Đề xuất]**:
+
+| Đường dẫn | Màn hình |
+|---|---|
+| `/tai-du-lieu` | 1. Nhập CSV |
+| `/san-pham` | 2. Quản lý sản phẩm |
+| `/san-pham/:id/het-hang` | 3. Phân tích hết hàng |
+| `/san-pham/:id/goi-y` | 4. Gợi ý nhập |
+| `/san-pham/:id/kich-ban` | 5. So sánh kịch bản |
+
+## 3. Nguyên tắc chung
+
+### Frontend không tính số nghiệp vụ
+
+Lượng nhập, mức phân vị, nhu cầu phục hồi và chi phí mô phỏng đều lấy từ API. Frontend chỉ định dạng và vẽ. Lý do: công thức chỉ được có một nơi (thư viện `fresyn_ml`), để ứng dụng và phần nghiên cứu luôn khớp nhau.
+
+### Dữ liệu máy chủ và trạng thái giao diện
+
+| Loại | Ví dụ | Giữ ở đâu |
+|---|---|---|
+| **Dữ liệu máy chủ** | Danh sách mặt hàng, lịch sử bán, nhu cầu phục hồi, gợi ý nhập, trạng thái lượt xử lý, chi phí đã lưu | Bộ nhớ đệm của TanStack Query. Không chép sang biến trạng thái riêng. |
+| **Trạng thái giao diện** | Mặt hàng đang chọn, giá trị đang gõ trong ô chi phí, khoảng ngày đang xem, tab đang mở | Mặt hàng đang chọn nằm trên đường dẫn (`:id`). Còn lại là trạng thái cục bộ của trang. |
+
+Giá trị chi phí là trường hợp cần chú ý vì nó thuộc cả hai loại: số **đang gõ** là trạng thái giao diện, số **đã lưu** là dữ liệu máy chủ. Xem mục 4.4.
+
+### Ba trạng thái bắt buộc của mọi khối dữ liệu
+
+Mỗi khối lấy dữ liệu từ API phải có đủ:
+
+- **Đang tải:** khung giữ chỗ, không để trống trắng.
+- **Rỗng:** một câu nói rõ vì sao rỗng và bước tiếp theo. Ví dụ: "Chưa có dữ liệu. Hãy tải tệp CSV ở trang Nhập dữ liệu."
+- **Lỗi:** thông điệp từ API (xem [định dạng lỗi](Backend-va-API.md#5-định-dạng-lỗi)) và nút thử lại.
+
+### Quy tắc hiển thị con số
+
+- **Phân biệt số đo và số ước lượng.** Lượng bán là số đo. Nhu cầu phục hồi, dự báo và lượng nhập đề xuất là ước lượng. Trên biểu đồ dùng kiểu nét hoặc màu khác nhau và ghi chú rõ.
+- **Luôn kèm đơn vị** (kg, túi, bó). Nếu dữ liệu không có đơn vị thì ghi "đơn vị". Với dữ liệu FreshRetailNet-50K, lượng bán đã chuẩn hóa nên phải ghi "đơn vị chuẩn hóa" và **không** hiển thị số tiền tuyệt đối như thể là tiền thật. Xem [giới hạn của bộ dữ liệu](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md).
+- **Không làm tròn thay người dùng.** Quy cách đặt hàng chưa được chốt, nên hiển thị số API trả về và để người dùng tự quyết.
+- **Hiện cảnh báo API gửi kèm.** Ví dụ: mặt hàng có quá ít lịch sử nên dùng cách tính đơn giản.
+
+## 4. Chi tiết từng màn hình
+
+### 4.1. Nhập CSV
+
+**Mục đích:** đưa dữ liệu vào hệ thống và cho biết tệp có dùng được không.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `POST /api/v1/datasets` (gửi tệp), `GET /api/v1/datasets/{id}` (trạng thái lượt xử lý), `GET /api/v1/datasets/active` (bộ dữ liệu đang dùng). |
+| Kiểm tra tại frontend | Có chọn tệp, đuôi `.csv`, kích thước dưới giới hạn. Chỉ để phản hồi nhanh. Backend kiểm tra lại toàn bộ. |
+| Đang tải | Hai giai đoạn khác nhau: "đang gửi tệp" rồi "đang xử lý", kèm tên bước hiện tại do API trả về (phục hồi, dự báo, backtest). Hỏi lại trạng thái vài giây một lần cho tới khi xong. |
+| Rỗng | Chưa có bộ dữ liệu nào: giải thích tệp cần có gì, dẫn tới [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). |
+| Lỗi tệp | API trả danh sách lỗi theo dòng và cột. Hiển thị dạng bảng: dòng nào, cột nào, sai gì, cần sửa thành gì. Không chỉ báo "tệp không hợp lệ". |
+| Lỗi xử lý | Lượt xử lý thất bại: hiện lý do và nút chạy lại. |
+| Sau khi xong | Tóm tắt: số mặt hàng, khoảng ngày, số ngày có hết hàng. Nút sang danh sách sản phẩm. |
+
+**[Chưa quyết định]** Tải tệp mới thì thay toàn bộ dữ liệu cũ hay nối thêm. Thiết kế tạm dùng: thay toàn bộ ([QĐ-07](Quyet-dinh-ky-thuat.md)). Màn hình cần cảnh báo điều này trước khi gửi.
+
+### 4.2. Quản lý sản phẩm
+
+**Mục đích:** chọn mặt hàng để xem.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `GET /api/v1/products`: mỗi mặt hàng có mã, tên, đơn vị, số ngày lịch sử, số ngày có hết hàng, cờ "đã có gợi ý". |
+| Trạng thái giao diện | Ô tìm kiếm, cột sắp xếp. Lọc và sắp xếp làm ở frontend vì danh sách một cửa hàng ngắn. |
+| Rỗng | Chưa tải dữ liệu: dẫn về màn hình 1. |
+| Hành động | Bấm một dòng để sang màn hình 3, 4 hoặc 5 của mặt hàng đó. |
+
+Tên màn hình là "quản lý" nhưng hồ sơ chỉ mô tả việc **chọn** mặt hàng. Thêm, sửa, xóa mặt hàng bằng tay không nằm trong phạm vi đã ghi, nên không thiết kế ở đây.
+
+### 4.3. Phân tích hết hàng
+
+**Mục đích:** cho thấy mặt hàng hết khi nào và sổ bán hàng đã bỏ sót bao nhiêu nhu cầu.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `GET /api/v1/products/{id}/demand`: theo từng ngày gồm lượng bán quan sát, nhu cầu phục hồi, số giờ hết hàng, cờ "có bị che khuất". `GET /api/v1/products/{id}/stockouts`: tần suất hết hàng theo giờ trong ngày và theo thứ trong tuần. |
+| Biểu đồ chính | Cột chồng theo ngày: phần dưới là lượng bán quan sát, phần trên là phần ước lượng thêm. Hai phần khác màu, có chú thích "ước lượng". |
+| Biểu đồ phụ | Giờ nào trong ngày hay hết hàng. |
+| Rỗng | Mặt hàng không có ngày nào hết hàng: nói rõ "Mặt hàng này chưa ghi nhận lần hết hàng nào, lượng bán chính là nhu cầu quan sát được". Đây là kết quả hợp lệ, không phải lỗi. |
+| Cần ghi chú trên màn hình | Phần ước lượng thêm không kiểm đếm được bằng giao dịch. Xem [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md). |
+
+Bản thảo luận của nhóm có nêu ý cảnh báo nguy cơ thiếu hàng. Ý này chưa được đặc tả nên chưa thiết kế.
+
+### 4.4. Gợi ý nhập
+
+**Mục đích:** trả lời "ngày mai nhập bao nhiêu" và cho thấy vì sao.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `GET /api/v1/products/{id}/recommendation?c_d=&c_t=`: lượng nhập đề xuất, mức phân vị α, dãy phân vị dự báo, ngày được dự báo, phương pháp, cảnh báo. `GET` và `PUT /api/v1/products/{id}/costs`: chi phí đã lưu. |
+| Biểu mẫu | Hai ô số: chi phí một đơn vị dư (`c_d`), chi phí một đơn vị thiếu (`c_t`). |
+| Kiểm tra biểu mẫu | Cả hai phải là số, **lớn hơn 0**. Sai thì báo ngay dưới ô và không gọi API. Lý do của điều kiện này ở [Mô-đun C, mục 4](Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra). |
+| Rỗng | Chưa đặt chi phí: hiện dãy phân vị dự báo và mời nhập chi phí, chưa hiện lượng nhập. Không tự điền chi phí mặc định như thể người dùng đã chọn. |
+| Lỗi | Lượt xử lý chưa xong hoặc thất bại: dẫn về màn hình 1. |
+
+**Luồng đổi chi phí:**
+
+1. Người dùng gõ vào ô. Giá trị đang gõ là trạng thái giao diện.
+2. Sau khi ngừng gõ một nhịp ngắn và giá trị hợp lệ, frontend gọi lại `GET .../recommendation` với chi phí mới. Khóa truy vấn chứa cả `c_d` và `c_t`, nên mỗi cặp chi phí có kết quả riêng trong bộ nhớ đệm.
+3. Trong lúc chờ, giữ kết quả cũ trên màn hình và làm mờ nhẹ, tránh nhấp nháy.
+4. Đây là **xem thử**, chưa lưu. Chỉ khi bấm "Lưu chi phí" mới gọi `PUT .../costs`.
+
+Yêu cầu này nhẹ vì backend chỉ tra trong dãy phân vị đã lưu, không chạy mô hình (xem [Kiến trúc hệ thống, mục 4](Kien-truc-he-thong.md#4-luồng-xuyên-suốt)).
+
+**Lời giải thích** được ghép ở frontend từ các trường API trả về, theo mẫu câu cố định. Ví dụ với số giả định:
+
+> Chi phí thiếu (6.000 đ) gấp ba chi phí dư (2.000 đ), nên hệ thống chọn mức mà nhu cầu ngày mai dự kiến không vượt quá trong khoảng 75% trường hợp: **40 túi**. Mức giữa (50%) là 36 túi.
+
+Phía dưới lời giải thích cần một dòng cố định nêu giả định: con số chưa trừ hàng tồn từ hôm trước và chưa làm tròn theo quy cách đặt hàng.
+
+### 4.5. So sánh kịch bản
+
+**Mục đích:** cho thấy trên lịch sử, gợi ý của mô hình so với các cách tính đơn giản thế nào dưới cùng một giả định chi phí.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `GET /api/v1/products/{id}/scenarios?c_d=&c_t=`: với mỗi phương pháp gồm sai số dự báo (MAE, WAPE, bias), tỷ lệ ngày dư, tỷ lệ ngày thiếu, tổng chi phí mô phỏng. |
+| Biểu mẫu | Cùng hai ô chi phí và cùng quy tắc kiểm tra như màn hình 4. |
+| Hiển thị | Bảng so sánh các phương pháp và biểu đồ cột tổng chi phí. |
+| Đổi chi phí | Gọi lại API. Sai số dự báo không đổi theo chi phí, chỉ các cột dư, thiếu và chi phí đổi. |
+| Rỗng | Lịch sử quá ngắn để backtest: nói rõ cần thêm bao nhiêu ngày (số do API trả). |
+| Cần ghi chú trên màn hình | Đây là **chi phí mô phỏng trên lịch sử**, không phải tiền tiết kiệm thật. Kết quả trên ngày có hết hàng dựa vào nhu cầu ước lượng nên kém chắc chắn hơn, API trả riêng hai nhóm ngày. |
+
+Giải thích các chỉ số ở [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md). Cách tính ở [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md).
+
+## 5. Điểm tích hợp với backend
+
+- Nguồn tham chiếu kiểu dữ liệu là tài liệu OpenAPI do backend sinh ra. Khi backend chưa có, dùng các ví dụ JSON trong [Backend và API](Backend-va-API.md) để dựng giao diện với dữ liệu giả.
+- Mọi thay đổi tên trường hoặc kiểu ở API phải báo cho người làm frontend trước khi gộp mã.
+- Frontend biết địa chỉ backend qua một biến môi trường lúc đóng gói (xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md#4-cấu-hình)).
+
+## 6. Vấn đề còn bỏ ngỏ
+
+- Tải tệp mới thay hay nối dữ liệu cũ.
+- Có cần cho xem nhiều mặt hàng cùng lúc trên màn hình gợi ý (một bảng lượng nhập cho cả cửa hàng) không. Hồ sơ nói "một cửa hàng có thể xem nhiều mặt hàng trên cùng giao diện" nhưng chưa mô tả cách.
+- Có cần gợi ý cách ước tính `c_d` và `c_t` cho người dùng không (xem [Mô-đun C, mục 6](Mo-dun-C-Quyet-dinh-nhap-hang.md#6-vấn-đề-còn-bỏ-ngỏ)).
+- Ngôn ngữ giao diện: mặc định là tiếng Việt, chưa có yêu cầu đa ngôn ngữ.
