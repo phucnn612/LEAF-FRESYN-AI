@@ -61,9 +61,11 @@ Cách cài đặt, chạy và đóng góp vào dự án.
 
 Kế hoạch từng giai đoạn và những việc chưa quyết.
 
-- [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): công việc bốn tuần sau vòng ý tưởng.
-- [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): câu hỏi phỏng vấn và kết quả thu được.
-- [Thí điểm](06-Lo-trinh/Thi-diem.md): kế hoạch dùng thử ở cửa hàng thật.
+- [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
+- [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
+- [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): Phase 10, câu hỏi phỏng vấn và kết quả thu được.
+- [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
+- [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.
 - [Vấn đề còn bỏ ngỏ](06-Lo-trinh/Van-de-con-bo-ngo.md): những điểm cần nhóm xác nhận.
 
 ## 07. Cuộc thi

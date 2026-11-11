@@ -1,12 +1,229 @@
 # Kế hoạch MVP
 
-**Thời gian:** 4 tuần sau vòng ý tưởng.
+Kế hoạch chi tiết cho **Phase 0 đến 9**, từ kho mã trống tới bản dự thi chạy được. Bản đồ chung, thứ tự cắt khi gần hạn và các phase sau MVP nằm ở [Lộ trình tổng thể](Lo-trinh-tong-the.md). Đọc file đó trước nếu chưa biết phase là gì.
 
-**Mục tiêu:** chạy được luồng từ CSV đến gợi ý nhập cho nhiều mặt hàng tại một cửa hàng, kèm so sánh với cách cơ sở.
+**Mục tiêu MVP:** chạy được luồng từ CSV đến gợi ý nhập cho nhiều mặt hàng tại một cửa hàng, kèm so sánh với phương pháp cơ sở và chi phí mô phỏng.
 
-| Tuần | Công việc |
-|---|---|
-| 1 | Khảo sát dữ liệu và baseline |
-| 2 | Mô hình và backtest |
-| 3 | API và giao diện |
-| 4 | Đánh giá, slide và video |
+> **Trạng thái:** đề xuất để nhóm duyệt. Hạn dự thi chưa có ngày cụ thể nên không có số tuần cho từng phase. Khung bốn tuần trong hồ sơ dự thi (tuần 1 khảo sát dữ liệu và baseline, tuần 2 mô hình và backtest, tuần 3 API và giao diện, tuần 4 đánh giá, slide, video) khớp thô với các phase như sau: tuần 1 là Phase 0 đến 2, tuần 2 là Phase 3 đến 6, tuần 3 là Phase 7 và 8, tuần 4 là Phase 9. Đây là phép đối chiếu để tham khảo, không phải cam kết.
+
+## Luồng làm việc của một phase
+
+Mọi phase đi theo cùng một nhịp. Người nhận việc cứ theo nhịp này, không cần hỏi lại.
+
+```mermaid
+flowchart LR
+    A["1. Đọc tài liệu<br/>liên quan"] --> B["2. Viết kiểm thử<br/>hoặc tiêu chí xong"]
+    B --> C["3. Làm"]
+    C --> D{"Đạt tiêu chí<br/>xong khi?"}
+    D -- "chưa" --> C
+    D -- "đạt" --> E["4. Ghi bằng chứng<br/>vào bảng theo dõi"]
+    E --> F["5. Nhóm xác nhận<br/>rồi đóng phase"]
+```
+
+## Bản chạy xuyên suốt cần đạt
+
+Đây là điều Phase 0 đến 8 cùng nhau tạo ra. Mỗi mũi tên là một phase.
+
+```mermaid
+flowchart LR
+    CSV["Tệp CSV<br/>Phase 1"] --> CHK["Kiểm tra tệp<br/>Phase 1, 7"]
+    CHK --> A["A. Phục hồi<br/>Phase 4"]
+    A --> B["B. Dự báo<br/>Phase 5, 6"]
+    B --> DB[("Lưu phân vị<br/>Phase 7")]
+    DB --> C["C. Chọn lượng nhập<br/>Phase 3"]
+    COST["Chi phí dư, thiếu<br/>do người dùng nhập"] --> C
+    C --> UI["Màn hình<br/>gợi ý nhập<br/>Phase 8"]
+    UI -. "đổi chi phí:<br/>chỉ tính lại C" .-> COST
+
+    classDef heavy fill:#ffe0b2,stroke:#ef6c00,color:#1a1a1a
+    classDef light fill:#bfe3c0,stroke:#2e7d32,color:#1a1a1a
+    class A,B heavy
+    class C light
+```
+
+Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là bước nhẹ, chạy lại mỗi lần đổi chi phí mà không chạy lại mô hình. Chi tiết ở [Kiến trúc hệ thống](../03-Ky-thuat/Kien-truc-he-thong.md#4-luồng-xuyên-suốt).
+
+---
+
+## Phase 0. Kho mã và quy trình
+
+**Mảng:** Hạ tầng, Backend. **Ưu tiên:** Bắt buộc.
+
+**Mục đích:** có chỗ đứng vững để mọi người cùng viết mã mà không giẫm lên nhau.
+
+- [ ] Gộp nhánh `feat/backend-setup` vào `main` sau khi được rà soát.
+- [ ] Điền `pyproject.toml` của `FRESYN-ml`, cài được gói `fresyn_ml`, chạy được pytest.
+- [ ] Thêm quy trình GitHub Actions chạy pytest cho `FRESYN-ml` và `FRESYN-backend`.
+- [ ] Thống nhất quy ước nhánh và commit, ghi vào [Quy ước đóng góp](../05-Huong-dan/Quy-uoc-dong-gop.md).
+- [ ] Rà `CLAUDE.md` và `AGENTS.md` cho đúng Fresyn. Trên `main`, `CLAUDE.md` nhắc `AROS-backend`, "patient data" và RLS, rõ ràng chép từ dự án khác. Nhánh `feat/backend-setup` đã đổi tên tệp này thành `AGENTS.md`; chưa kiểm tra nội dung còn nhắc dự án khác không.
+
+**Xong khi:** một người mới clone kho, làm theo hướng dẫn, chạy pytest xanh ở máy; CI xanh trên GitHub.
+
+**Đọc trước:** [Kiểm thử và triển khai](../03-Ky-thuat/Kiem-thu-va-trien-khai.md), [Bảo mật, mục 4](../03-Ky-thuat/Bao-mat.md#4-secret-và-cấu-hình).
+
+## Phase 1. Hợp đồng dữ liệu
+
+**Mảng:** Dữ liệu, ML. **Ưu tiên:** Bắt buộc.
+
+**Mục đích:** mọi người cùng hiểu một tệp dữ liệu hợp lệ trông thế nào.
+
+- [ ] Tải tập con 50 đến 200 chuỗi của FreshRetailNet-50K bằng một script tái lập được (cố định quy tắc chọn, ghi phiên bản và mã băm đầu ra).
+- [ ] **Kiểm tra ý nghĩa giá trị 1 của `hours_stock_status`** bằng cách so với `stock_hour6_22_cnt`. Ghi kết quả. Đây là việc phải làm trước khi viết mô-đun A.
+- [ ] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
+- [ ] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung, và bộ kiểm tra tệp.
+- [ ] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
+
+**Xong khi:** tệp mẫu qua bộ kiểm tra; mỗi loại tệp sai (thiếu cột, sai ngày, trùng khóa) bị từ chối đúng lý do; ba tài liệu dữ liệu không còn rỗng.
+
+**Phối hợp:** đây cũng là Phase 03 trong lộ trình backend. Làm một lần, chia sẻ kết quả (xem [Lộ trình tổng thể, mục 6](Lo-trinh-tong-the.md#6-đối-chiếu-với-lộ-trình-backend)).
+
+**Đọc trước:** [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Mô-đun A, mục 2](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#2-đầu-vào-và-đầu-ra).
+
+## Phase 2. Khung đánh giá
+
+**Mảng:** ML. **Ưu tiên:** Bắt buộc (2a, tối thiểu), nên có (2b, đầy đủ).
+
+**Mục đích:** có thước đo trước khi có mô hình, để mọi phương pháp sau này so công bằng.
+
+**2a. Tối thiểu (làm trước Phase 4):**
+
+- [ ] Các hàm MAE, WAPE, bias.
+- [ ] Cách chia dữ liệu theo thứ tự thời gian (90 ngày huấn luyện, 7 ngày đánh giá, giữ như bộ gốc).
+- [ ] Một backtest cho một phương pháp cơ sở (trung bình trượt 7 ngày).
+- [ ] Bài kiểm thử "cắt tương lai": xóa dữ liệu từ ngày D trở đi không làm đổi đặc trưng và nhu cầu phục hồi của các ngày trước D.
+- [ ] Hàm giả lập hết hàng trên ngày còn hàng cả ngày (để kiểm chứng mô-đun A).
+
+**2b. Đầy đủ (làm dày sau Phase 9 nếu gần hạn):**
+
+- [ ] Hai phương pháp cơ sở còn lại: cùng ngày tuần trước, LightGBM học thẳng trên lượng bán.
+- [ ] Kiểm tra hiệu chỉnh phân vị.
+- [ ] Tách kết quả theo nhóm sản phẩm và mức độ hết hàng.
+- [ ] Nhật ký chạy ghi phiên bản dữ liệu, mã, cấu hình, hạt giống.
+
+**Xong khi (2a):** một lệnh chạy backtest cho phương pháp cơ sở, hai lần chạy cho cùng một con số, bài "cắt tương lai" qua.
+
+**Đọc trước:** [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md), [Pipeline học máy, mục 4](../03-Ky-thuat/Pipeline-hoc-may.md#4-quy-tắc-thời-gian).
+
+## Phase 3. Mô-đun C
+
+**Mảng:** ML. **Ưu tiên:** Bắt buộc.
+
+**Mục đích:** biến dãy phân vị và chi phí thành lượng nhập. Làm trước vì nhỏ nhất và mọi gợi ý đều phụ thuộc vào nó.
+
+- [ ] Công thức `α = c_t / (c_t + c_d)` và nội suy giữa hai mức phân vị.
+- [ ] Từ chối chi phí bằng 0, âm hoặc không phải số.
+- [ ] Viết thành chuỗi bước: tra phân vị (làm xong), tồn kho và quy cách (để trống, có chỗ nối).
+- [ ] Hàm chi phí mô phỏng cho backtest.
+- [ ] Toàn bộ bài kiểm thử liệt kê ở [Mô-đun C, mục 4](../03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra).
+
+**Xong khi:** các bài kiểm thử qua, gồm hai ví dụ nội suy ra 40 và khoảng 37,3.
+
+## Phase 4. Mô-đun A
+
+**Mảng:** ML. **Ưu tiên:** Bắt buộc.
+
+**Mục đích:** phục hồi nhu cầu của ngày bị hết hàng.
+
+- [ ] Giao diện chung cho mọi cách phục hồi.
+- [ ] Phương pháp tỷ lệ tích lũy theo giờ, chỉ dùng các ngày trước ngày đang phục hồi.
+- [ ] Ràng buộc kết quả không nhỏ hơn lượng đã bán.
+- [ ] Các cách dự phòng khi thiếu dữ liệu (xem [Mô-đun A, mục 7](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu)).
+- [ ] Kiểm chứng bằng giả lập hết hàng của Phase 2a: ghi sai số phục hồi.
+
+**Xong khi:** hai ví dụ 40 túi tính tay ra đúng; có số đo sai số phục hồi đầu tiên (kèm lưu ý kết quả có thể lạc quan).
+
+**Cắt được:** LightGBM theo giờ và phương pháp đối chứng của tác giả (làm sau nếu còn thời gian).
+
+## Phase 5. Lát mỏng xuyên suốt
+
+**Mảng:** ML. **Ưu tiên:** Bắt buộc.
+
+**Mục đích:** có bản chạy đầu tiên từ đầu đến cuối, dù còn thô. Đây là **Mốc trình diễn 1**.
+
+- [ ] Một hàm điều phối nhận bảng bán hàng, trả nhu cầu phục hồi và dãy phân vị (xem [Pipeline học máy, mục 8](../03-Ky-thuat/Pipeline-hoc-may.md#8-giao-diện-gọi-từ-backend)).
+- [ ] Dự báo tạm bằng **phân vị thực nghiệm** của nhu cầu phục hồi các ngày trước, ghi phương pháp là `fallback_baseline`.
+- [ ] Một lệnh chạy cả luồng trên tệp CSV mẫu, in lượng nhập từng mặt hàng.
+- [ ] Bài kiểm thử đầu cuối trên bộ dữ liệu nhỏ tự tạo.
+
+**Xong khi:** một lệnh duy nhất ra lượng nhập cho tệp mẫu; hàm điều phối đã đặt tên và kiểu dữ liệu để backend gọi.
+
+**Vì sao đặt trước Phase 6:** nếu mô hình B gặp khó hoặc hết thời gian, nhóm vẫn có sản phẩm trình diễn được.
+
+## Phase 6. Mô-đun B
+
+**Mảng:** ML. **Ưu tiên:** Nên có.
+
+**Mục đích:** thay phân vị thực nghiệm bằng mô hình học máy, và chứng minh nó tốt hơn.
+
+- [ ] Đặc trưng: biến trễ, trung bình trượt, lịch, khuyến mãi, mặt hàng, lịch sử hết hàng (xem [Mô-đun B, mục 4](../03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md#4-đặc-trưng)).
+- [ ] LightGBM hồi quy phân vị, một mô hình cho mỗi mức trong lưới.
+- [ ] Sắp xếp lại phân vị bị chéo, đưa giá trị âm về 0.
+- [ ] Lưu mô hình kèm `metadata.json` (phiên bản dữ liệu, mã, cấu hình, hạt giống).
+- [ ] **Đo thời gian và bộ nhớ của một lượt xử lý.** Con số này quyết định cách chạy nền và nền tảng triển khai.
+- [ ] So với ba phương pháp cơ sở bằng khung của Phase 2.
+
+**Xong khi:** có bảng so sánh với phương pháp cơ sở; có số đo thời gian và bộ nhớ; đủ thông tin để chốt [QĐ-04 và QĐ-09](../03-Ky-thuat/Quyet-dinh-ky-thuat.md) bằng số đo.
+
+**Nâng cấp không đổi hợp đồng:** mô hình mới thay phân vị thực nghiệm, cùng kiểu đầu ra, nên backend và frontend không phải sửa.
+
+## Phase 7. Backend
+
+**Mảng:** Backend. **Ưu tiên:** Bắt buộc (phần tối thiểu), nên có (phần còn lại).
+
+**Mục đích:** biến hàm điều phối của Phase 5 thành dịch vụ mà giao diện gọi được.
+
+- [ ] Chốt tập bảng tối thiểu, có khóa cửa hàng: cửa hàng, bộ dữ liệu, mặt hàng, lượng bán theo ngày và theo giờ, lượt xử lý, nhu cầu phục hồi, phân vị, chi phí. Xem [Lưu trữ dữ liệu](../03-Ky-thuat/Luu-tru-du-lieu.md).
+- [ ] Migration cho các bảng đó.
+- [ ] Tải tệp, kiểm tra, lưu; tạo lượt xử lý chạy nền, ghi trạng thái.
+- [ ] Các endpoint của Mốc 2: tải tệp, trạng thái lượt xử lý, danh sách mặt hàng, gợi ý nhập, chi phí. Màn hình 3 và 5 cần thêm hai endpoint còn lại.
+- [ ] Định dạng lỗi thống nhất, đánh dấu lượt `running` thành `failed` khi backend khởi động lại.
+- [ ] Test API: một trường hợp đúng và mỗi mã lỗi một trường hợp.
+
+**Xong khi:** gọi API bằng tệp CSV mẫu ra được gợi ý nhập; tải tệp sai nhận đúng mã lỗi; test API qua.
+
+**Đọc trước:** [Backend và API](../03-Ky-thuat/Backend-va-API.md), [Lưu trữ dữ liệu](../03-Ky-thuat/Luu-tru-du-lieu.md). Chi tiết backend theo từng bước nằm trong lộ trình backend (xem [Lộ trình tổng thể, mục 6](Lo-trinh-tong-the.md#6-đối-chiếu-với-lộ-trình-backend)).
+
+## Phase 8. Frontend
+
+**Mảng:** Frontend. **Ưu tiên:** Bắt buộc (màn 1, 2, 4), nên có (màn 3, 5).
+
+**Mục đích:** để chủ cửa hàng dùng được. Đây là **Mốc trình diễn 2**.
+
+**8a. Dựng với dữ liệu giả** (làm được ngay khi hợp đồng API được duyệt):
+
+- [ ] Khởi tạo dự án, lớp gọi API tách riêng, kiểu dữ liệu theo ví dụ JSON trong tài liệu.
+- [ ] Màn hình 1 (nhập CSV), 2 (chọn mặt hàng), 4 (gợi ý nhập và đổi chi phí), theo thứ tự đó.
+- [ ] Đủ ba trạng thái tải, rỗng, lỗi cho mọi khối dữ liệu.
+
+**8b. Nối API thật:**
+
+- [ ] Thay dữ liệu giả bằng API, hỏi trạng thái lượt xử lý định kỳ.
+- [ ] Màn hình 3 (phân tích hết hàng) và 5 (so sánh kịch bản) nếu còn thời gian.
+
+**Xong khi:** đi hết luồng tải tệp → chọn mặt hàng → nhập chi phí → đổi chi phí → thấy lượng nhập đổi, trên trình duyệt, bằng API thật.
+
+**Đọc trước:** [Giao diện người dùng](../03-Ky-thuat/Giao-dien-nguoi-dung.md).
+
+## Phase 9. Đóng gói và dự thi
+
+**Mảng:** Hạ tầng, cả nhóm. **Ưu tiên:** Bắt buộc. Đây là **Mốc trình diễn 3**.
+
+- [ ] Docker Compose chạy cả hệ thống (cơ sở dữ liệu, backend, frontend) ở máy cá nhân.
+- [ ] Điền [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md) và [Chạy dự án](../05-Huong-dan/Chay-du-an.md) bằng những lệnh **đã chạy thử thành công**.
+- [ ] Chạy thực nghiệm trên tập lớn hơn, ghi bảng số vào `04-Thuc-nghiem`. Phân biệt rõ sai số dự báo, chi phí mô phỏng và kết quả vận hành (chưa có).
+- [ ] Viết [Thuyết minh](../07-Cuoc-thi/Thuyet-minh.md), [Nội dung slide](../07-Cuoc-thi/Noi-dung-slide.md), [Kịch bản video](../07-Cuoc-thi/Kich-ban-video.md). Dùng thì dự kiến cho phần chưa có kết quả; ghi rõ ví dụ giả định.
+- [ ] Ghi công Dingdong-Inc và giấy phép CC BY 4.0 trong báo cáo, kho mã, demo và đồ thị.
+
+**Xong khi:** một thành viên khác làm theo hướng dẫn trên máy sạch và chạy được luồng chính; có bảng số cho báo cáo.
+
+**Không tuyên bố:** tỷ lệ giảm lãng phí, mức tăng lợi nhuận hay số tiền tiết kiệm. Chưa có số đo nào ở cửa hàng thật.
+
+---
+
+## Điều cần làm ngay
+
+Ba việc không phụ thuộc phase nào và chặn nhiều thứ phía sau:
+
+1. **Ghi ngày hạn dự thi** vào đầu [Lộ trình tổng thể](Lo-trinh-tong-the.md).
+2. **Ghi người phụ trách** từng phase vào bảng theo dõi.
+3. **Điền `.gitignore`** trước khi ai đó tải dữ liệu về `FRESYN-ml/data/` hoặc tạo `.env`. Trên nhánh `feat/backend-setup` tệp này đã có nội dung; kiểm tra nó bao gồm các thư mục dữ liệu và mô hình của `FRESYN-ml`.
