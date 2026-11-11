@@ -1,67 +1,76 @@
-# CLAUDE.md
+# AGENTS.md
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+Hướng dẫn giảm các lỗi lập trình thường gặp của mô hình ngôn ngữ. Kết hợp với hướng dẫn riêng của dự án khi cần.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**Đánh đổi:** Ưu tiên thận trọng hơn tốc độ. Với việc đơn giản, hãy tự cân nhắc.
 
-## 1. Think Before Coding
+## 1. Suy nghĩ trước khi viết mã
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**Nêu rõ giả định, điều chưa hiểu và các đánh đổi.**
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+Trước khi triển khai:
 
-## 2. Simplicity First
+- Nói rõ các giả định. Nếu chưa chắc, hãy hỏi.
+- Nếu có nhiều cách hiểu, hãy trình bày các cách đó trước khi chọn.
+- Nếu có cách đơn giản hơn, hãy nói rõ. Phản biện khi có lý do.
+- Nếu có điểm chưa rõ, hãy dừng, nêu cụ thể điểm đó và hỏi.
 
-**Minimum code that solves the problem. Nothing speculative.**
+## 2. Ưu tiên sự đơn giản
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+**Viết lượng mã tối thiểu đủ giải quyết vấn đề. Tránh làm trước theo phỏng đoán.**
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+- Chỉ làm các tính năng được yêu cầu.
+- Tránh tạo lớp trừu tượng cho mã chỉ dùng một lần.
+- Chỉ thêm tính linh hoạt hoặc tùy chọn cấu hình khi được yêu cầu.
+- Bỏ qua xử lý lỗi cho các tình huống không thể xảy ra.
+- Nếu đã viết 200 dòng mà 50 dòng là đủ, hãy viết lại.
 
-## 3. Surgical Changes
+Tự hỏi liệu một kỹ sư giàu kinh nghiệm có thấy cách làm quá phức tạp không. Nếu có, hãy đơn giản hóa.
 
-**Touch only what you must. Clean up only your own mess.**
+## 3. Giới hạn phạm vi thay đổi
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
+**Chỉ sửa phần cần thiết và dọn những gì thay đổi của bạn khiến dư thừa.**
 
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+Khi sửa mã hiện có:
 
-The test: Every changed line should trace directly to the user's request.
+- Tránh chỉnh mã, chú thích hoặc định dạng ở phần lân cận.
+- Giữ nguyên những phần đang hoạt động và nằm ngoài yêu cầu.
+- Theo phong cách hiện có, kể cả khi bạn thường viết khác.
+- Nếu thấy mã không dùng đến nằm ngoài phạm vi, hãy báo lại và giữ nguyên.
 
-## 4. Goal-Driven Execution
+Khi thay đổi của bạn làm một phần không còn được dùng:
 
-**Define success criteria. Loop until verified.**
+- Xóa các import, biến hoặc hàm trở nên dư thừa do thay đổi của bạn.
+- Giữ mã dư thừa đã có từ trước, trừ khi được yêu cầu xóa.
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+Mỗi dòng thay đổi phải liên quan trực tiếp đến yêu cầu của người dùng.
 
-For multi-step tasks, state a brief plan:
+## 4. Làm việc theo mục tiêu kiểm chứng được
+
+**Đặt tiêu chí hoàn thành và kiểm tra đến khi đạt.**
+
+- “Thêm kiểm tra dữ liệu” → “Viết kiểm thử cho đầu vào sai và sửa đến khi đạt”.
+- “Sửa lỗi” → “Viết kiểm thử tái hiện lỗi và sửa đến khi đạt”.
+- “Tái cấu trúc X” → “Đảm bảo kiểm thử đạt trước và sau khi sửa”.
+
+Với việc có nhiều bước, nêu kế hoạch ngắn:
+
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+1. [Bước] → kiểm chứng bằng [phép kiểm tra]
+2. [Bước] → kiểm chứng bằng [phép kiểm tra]
+3. [Bước] → kiểm chứng bằng [phép kiểm tra]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Tiêu chí cụ thể giúp bạn tự kiểm tra và tiếp tục. Tiêu chí mơ hồ như “làm cho chạy được” khiến bạn phải hỏi lại nhiều lần.
 
----
+Hướng dẫn này có hiệu quả khi diff ít thay đổi thừa, ít phải viết lại do làm quá phức tạp và các câu hỏi được đặt trước khi triển khai.
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+## Graphify
 
----
+Khi bắt đầu phiên, kiểm tra `graphify-out/graph.json`. Nếu có, dùng
+`graphify query` để định hướng khi tìm hiểu kiến trúc, luồng dữ liệu,
+hoặc quan hệ giữa các tệp. Đối chiếu với mã và tài liệu trước khi sửa.
+
+Nếu chưa có đồ thị, tiếp tục làm việc trực tiếp với repo. Chạy
+`/graphify` để tạo đồ thị cục bộ khi cần, hoặc `/graphify --update`
+để cập nhật sau khi mã hoặc tài liệu thay đổi đáng kể.

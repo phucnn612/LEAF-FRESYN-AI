@@ -9,7 +9,7 @@
 | 1. Nhập CSV | Tải tệp lịch sử bán và thông tin hết hàng | Biết tệp dùng được hay cần sửa chỗ nào |
 | 2. Quản lý sản phẩm | Chọn một mặt hàng | Lịch sử và kết quả của mặt hàng đó |
 | 3. Phân tích hết hàng | Xem mặt hàng hết khi nào, thường xuyên ra sao | Phần bán quan sát và phần nhu cầu ước lượng thêm |
-| 4. Gợi ý nhập | Xem dự báo ngày mai, chỉnh chi phí dư/thiếu | Lượng nhập đề xuất kèm lời giải thích |
+| 4. Gợi ý nhập | Xem dự báo cho ngày đích, chỉnh chi phí dư/thiếu | Mức hàng nên có cho ngày được hiển thị, kèm đơn vị |
 | 5. So sánh kịch bản | So gợi ý với các cách tính đơn giản, đổi giả định chi phí | Sai số, mức dư/thiếu và tổng chi phí mô phỏng |
 
 Thứ tự dùng tự nhiên là 1 → 2 → (3, 4, 5 cho mặt hàng đã chọn). Màn hình 3, 4, 5 chỉ có dữ liệu sau khi lượt xử lý của tệp vừa tải chạy xong.
@@ -58,8 +58,8 @@ Mỗi khối lấy dữ liệu từ API phải có đủ:
 ### Quy tắc hiển thị con số
 
 - **Phân biệt số đo và số ước lượng.** Lượng bán là số đo. Nhu cầu phục hồi, dự báo và lượng nhập đề xuất là ước lượng. Trên biểu đồ dùng kiểu nét hoặc màu khác nhau và ghi chú rõ.
-- **Luôn kèm đơn vị** (kg, túi, bó). Nếu dữ liệu không có đơn vị thì ghi "đơn vị". Với dữ liệu FreshRetailNet-50K, lượng bán đã chuẩn hóa nên phải ghi "đơn vị chuẩn hóa" và **không** hiển thị số tiền tuyệt đối như thể là tiền thật. Xem [giới hạn của bộ dữ liệu](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md).
-- **Không làm tròn thay người dùng.** Quy cách đặt hàng chưa được chốt, nên hiển thị số API trả về và để người dùng tự quyết.
+- **Luôn kèm đơn vị của mã hàng** (kg, túi, bó). Với `normalized`, hiển thị “đơn vị chuẩn hóa” và dùng đơn vị kịch bản cho chi phí. [Giới hạn của bộ dữ liệu](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md).
+- Hiển thị mức hàng do API trả về, giữ nguyên đơn vị bán và phần lẻ.
 - **Hiện cảnh báo API gửi kèm.** Ví dụ: mặt hàng có quá ít lịch sử nên dùng cách tính đơn giản.
 
 ## 4. Chi tiết từng màn hình
@@ -73,12 +73,12 @@ Mỗi khối lấy dữ liệu từ API phải có đủ:
 | Dữ liệu từ API | `POST /api/v1/datasets` (gửi tệp), `GET /api/v1/datasets/{id}` (trạng thái lượt xử lý), `GET /api/v1/datasets/active` (bộ dữ liệu đang dùng). |
 | Kiểm tra tại frontend | Có chọn tệp, đuôi `.csv`, kích thước dưới giới hạn. Chỉ để phản hồi nhanh. Backend kiểm tra lại toàn bộ. |
 | Đang tải | Hai giai đoạn khác nhau: "đang gửi tệp" rồi "đang xử lý", kèm tên bước hiện tại do API trả về (phục hồi, dự báo, backtest). Hỏi lại trạng thái vài giây một lần cho tới khi xong. |
-| Rỗng | Chưa có bộ dữ liệu nào: giải thích tệp cần có gì, dẫn tới [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). |
-| Lỗi tệp | API trả danh sách lỗi theo dòng và cột. Hiển thị dạng bảng: dòng nào, cột nào, sai gì, cần sửa thành gì. Không chỉ báo "tệp không hợp lệ". |
+| Rỗng | Cho tải tệp mẫu và xem [đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), gồm cách ghi ngày, số và đơn vị. |
+| Lỗi tệp | Hiển thị tổng số lỗi và tối đa 100 lỗi chi tiết với dòng, cột và hướng dẫn sửa. Ví dụ, yêu cầu đổi ngày sang `YYYY-MM-DD` nếu tệp dùng định dạng địa phương. |
 | Lỗi xử lý | Lượt xử lý thất bại: hiện lý do và nút chạy lại. |
 | Sau khi xong | Tóm tắt: số mặt hàng, khoảng ngày, số ngày có hết hàng. Nút sang danh sách sản phẩm. |
 
-**[Chưa quyết định]** Tải tệp mới thì thay toàn bộ dữ liệu cũ hay nối thêm. Thiết kế tạm dùng: thay toàn bộ ([QĐ-07](Quyet-dinh-ky-thuat.md)). Màn hình cần cảnh báo điều này trước khi gửi.
+Mỗi lần tải là một bản chụp đầy đủ. Báo cho người dùng trước khi gửi. Mỗi cửa hàng chỉ xử lý một lượt tại một thời điểm. Lượt mới thành công thì thay kết quả đang hiển thị. Nếu lỗi, người dùng vẫn xem được kết quả thành công trước đó và có thể tạo lượt mới bằng nút chạy lại. [QĐ-07](Quyet-dinh-ky-thuat.md).
 
 ### 4.2. Quản lý sản phẩm
 
@@ -86,7 +86,7 @@ Mỗi khối lấy dữ liệu từ API phải có đủ:
 
 | Mục | Nội dung |
 |---|---|
-| Dữ liệu từ API | `GET /api/v1/products`: mỗi mặt hàng có mã, tên, đơn vị, số ngày lịch sử, số ngày có hết hàng, cờ "đã có gợi ý". |
+| Dữ liệu từ API | `GET /api/v1/products` cung cấp mã, tên tùy chọn, đơn vị và lịch sử theo sản phẩm. Nếu thiếu tên thì hiển thị mã. Nếu cùng mã đổi đơn vị, yêu cầu đối soát trước khi dùng chi phí cũ. |
 | Trạng thái giao diện | Ô tìm kiếm, cột sắp xếp. Lọc và sắp xếp làm ở frontend vì danh sách một cửa hàng ngắn. |
 | Rỗng | Chưa tải dữ liệu: dẫn về màn hình 1. |
 | Hành động | Bấm một dòng để sang màn hình 3, 4 hoặc 5 của mặt hàng đó. |
@@ -102,22 +102,22 @@ Tên màn hình là "quản lý" nhưng hồ sơ chỉ mô tả việc **chọn*
 | Dữ liệu từ API | `GET /api/v1/products/{id}/demand`: theo từng ngày gồm lượng bán quan sát, nhu cầu phục hồi, số giờ hết hàng, cờ "có bị che khuất". `GET /api/v1/products/{id}/stockouts`: tần suất hết hàng theo giờ trong ngày và theo thứ trong tuần. |
 | Biểu đồ chính | Cột chồng theo ngày: phần dưới là lượng bán quan sát, phần trên là phần ước lượng thêm. Hai phần khác màu, có chú thích "ước lượng". |
 | Biểu đồ phụ | Giờ nào trong ngày hay hết hàng. |
-| Rỗng | Mặt hàng không có ngày nào hết hàng: nói rõ "Mặt hàng này chưa ghi nhận lần hết hàng nào, lượng bán chính là nhu cầu quan sát được". Đây là kết quả hợp lệ, không phải lỗi. |
+| Trạng thái hàng | Hiển thị “còn hàng” khi đủ cờ xác nhận cho cả khung bán. Ngày thiếu tín hiệu để kết luận được ghi “chưa biết”, kèm cảnh báo khi thiếu dữ liệu để phục hồi. |
 | Cần ghi chú trên màn hình | Phần ước lượng thêm không kiểm đếm được bằng giao dịch. Xem [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md). |
 
 Bản thảo luận của nhóm có nêu ý cảnh báo nguy cơ thiếu hàng. Ý này chưa được đặc tả nên chưa thiết kế.
 
 ### 4.4. Gợi ý nhập
 
-**Mục đích:** trả lời "ngày mai nhập bao nhiêu" và cho thấy vì sao.
+**Mục đích:** hiển thị “Mức hàng nên có cho ngày …” cùng ngày đích và đơn vị do API trả về.
 
 | Mục | Nội dung |
 |---|---|
 | Dữ liệu từ API | `GET /api/v1/products/{id}/recommendation?c_d=&c_t=`: lượng nhập đề xuất, mức phân vị α, dãy phân vị dự báo, ngày được dự báo, phương pháp, cảnh báo. `GET` và `PUT /api/v1/products/{id}/costs`: chi phí đã lưu. |
-| Biểu mẫu | Hai ô số: chi phí một đơn vị dư (`c_d`), chi phí một đơn vị thiếu (`c_t`). |
+| Biểu mẫu | Nhập hai chi phí dương trên cùng đơn vị bán. Gợi ý chi phí dư bằng giá vốn trừ giá trị thu hồi, chi phí thiếu bằng giá bán trừ giá vốn. Có thể dùng tỷ lệ để thử kịch bản. |
 | Kiểm tra biểu mẫu | Cả hai phải là số, **lớn hơn 0**. Sai thì báo ngay dưới ô và không gọi API. Lý do của điều kiện này ở [Mô-đun C, mục 4](Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra). |
 | Rỗng | Chưa đặt chi phí: hiện dãy phân vị dự báo và mời nhập chi phí, chưa hiện lượng nhập. Không tự điền chi phí mặc định như thể người dùng đã chọn. |
-| Lỗi | Lượt xử lý chưa xong hoặc thất bại: dẫn về màn hình 1. |
+| Lỗi | Nếu lượt mới lỗi, giữ gợi ý và ngày đích của lượt thành công đang dùng. Nếu chưa có kết quả thành công, dẫn về màn hình nhập CSV. |
 
 **Luồng đổi chi phí:**
 
@@ -132,7 +132,7 @@ Yêu cầu này nhẹ vì backend chỉ tra trong dãy phân vị đã lưu, kh�
 
 > Chi phí thiếu (6.000 đ) gấp ba chi phí dư (2.000 đ), nên hệ thống chọn mức mà nhu cầu ngày mai dự kiến không vượt quá trong khoảng 75% trường hợp: **40 túi**. Mức giữa (50%) là 36 túi.
 
-Phía dưới lời giải thích cần một dòng cố định nêu giả định: con số chưa trừ hàng tồn từ hôm trước và chưa làm tròn theo quy cách đặt hàng.
+Ghi ngày đích là ngày liền sau ngày cuối dữ liệu. Bên cạnh kết quả hiển thị “Giả định hàng về trước giờ mở cửa. Mức này chưa trừ hàng tồn và chưa làm tròn theo thùng hoặc bó.”
 
 ### 4.5. So sánh kịch bản
 
@@ -142,7 +142,7 @@ Phía dưới lời giải thích cần một dòng cố định nêu giả đ�
 |---|---|
 | Dữ liệu từ API | `GET /api/v1/products/{id}/scenarios?c_d=&c_t=`: với mỗi phương pháp gồm sai số dự báo (MAE, WAPE, bias), tỷ lệ ngày dư, tỷ lệ ngày thiếu, tổng chi phí mô phỏng. |
 | Biểu mẫu | Cùng hai ô chi phí và cùng quy tắc kiểm tra như màn hình 4. |
-| Hiển thị | Bảng so sánh các phương pháp và biểu đồ cột tổng chi phí. |
+| Hiển thị | Bảng so sánh trên cùng tập mã hàng–ngày và biểu đồ chi phí. Hiện số ngày có kết quả trên tổng số ngày đánh giá. |
 | Đổi chi phí | Gọi lại API. Sai số dự báo không đổi theo chi phí, chỉ các cột dư, thiếu và chi phí đổi. |
 | Rỗng | Lịch sử quá ngắn để backtest: nói rõ cần thêm bao nhiêu ngày (số do API trả). |
 | Cần ghi chú trên màn hình | Đây là **chi phí mô phỏng trên lịch sử**, không phải tiền tiết kiệm thật. Kết quả trên ngày có hết hàng dựa vào nhu cầu ước lượng nên kém chắc chắn hơn, API trả riêng hai nhóm ngày. |
@@ -157,7 +157,5 @@ Giải thích các chỉ số ở [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md).
 
 ## 6. Vấn đề còn bỏ ngỏ
 
-- Tải tệp mới thay hay nối dữ liệu cũ.
 - Có cần cho xem nhiều mặt hàng cùng lúc trên màn hình gợi ý (một bảng lượng nhập cho cả cửa hàng) không. Hồ sơ nói "một cửa hàng có thể xem nhiều mặt hàng trên cùng giao diện" nhưng chưa mô tả cách.
-- Có cần gợi ý cách ước tính `c_d` và `c_t` cho người dùng không (xem [Mô-đun C, mục 6](Mo-dun-C-Quyet-dinh-nhap-hang.md#6-vấn-đề-còn-bỏ-ngỏ)).
 - Ngôn ngữ giao diện: mặc định là tiếng Việt, chưa có yêu cầu đa ngôn ngữ.

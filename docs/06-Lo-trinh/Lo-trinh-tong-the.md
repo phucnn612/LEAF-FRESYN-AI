@@ -204,14 +204,14 @@ Mỗi phase giao một thứ dùng được ngay, và để sẵn một chỗ n�
 
 ## 6. Đối chiếu với lộ trình backend
 
-Bản [lộ trình backend](Lo-trinh-backend.md) 11 phase và [ERD đề xuất](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) đã được đưa có chọn lọc từ nhánh `docs/backend-roadmap` vào nhánh làm việc này, chưa gộp vào `main`. Hai lộ trình đánh số phase khác nhau (phase 03 và 04 của backend không phải Phase 3 và 4 của lộ trình chung); khi viết chung, dùng tiền tố **BE-03** cho phase backend. **Hai lộ trình bổ sung cho nhau, không thay thế nhau**: lộ trình đó là đường chi tiết của mảng backend, còn tài liệu này là bản đồ chung cho cả dự án.
+[Lộ trình backend](Lo-trinh-backend.md) có 11 phase. Khi viết chung, dùng tiền tố **BE-03**, **BE-04** để phân biệt phase của backend với Phase 3, 4 của toàn dự án.
 
 | Phase backend ([chi tiết](Lo-trinh-backend.md)) | Tương ứng trong lộ trình chung | Ghi chú |
 |---|---|---|
 | 01 Foundation | Phase 0 (phần backend) | Đã rà soát và gộp vào `main` ngày 11/11/2026. Docker và PostgreSQL chưa được chạy thử trong lần rà soát đó. |
 | 02 Requirements and ERD | Phase 1 và đầu Phase 7 | ERD là đề xuất chưa duyệt. |
 | 03 Data exploration | Phase 1 | Cùng một việc. Nên làm **một lần**, không làm hai lần ở hai mảng. |
-| 04 Finalize schema | Cổng giữa Phase 1 và Phase 7 | Backend và ML cùng duyệt hợp đồng dữ liệu. |
+| 04 Finalize schema | Cổng giữa Phase 1 và Phase 7 | Áp dụng hợp đồng MVP và duyệt schema bằng luồng trình diễn và backtest. |
 | 05 Database implementation | Phase 7 | |
 | 06 CSV import | Phase 7 (đặc tả ở Phase 1) | |
 | 07 Core services and API | Phase 7 | |
@@ -223,7 +223,7 @@ Bản [lộ trình backend](Lo-trinh-backend.md) 11 phase và [ERD đề xuất]
 **Ba điểm cần nhóm backend xác nhận**, vì khi hạn gần chúng quyết định tốc độ:
 
 1. **Bao nhiêu phase backend phải xong trước khi frontend làm việc được?** Lộ trình backend đi tuần tự qua 8 phase trước khi nối giao diện. Đề xuất ở đây là frontend dựng bằng dữ liệu giả ngay khi hợp đồng API được duyệt, nên không phải chờ.
-2. **ERD 11 bảng chưa phải lược đồ được duyệt.** Bản đề xuất nằm trên nhánh làm việc hiện tại, chưa có trên `main`. Duyệt nó cùng kết quả Phase 1, theo bốn điểm ghi ở [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md#về-kỹ-thuật). Không viết migration trước khi duyệt.
+2. **Duyệt schema trước migration.** Kiểm tra 11 bảng theo luồng trình diễn, gồm tình huống tải bộ mới lỗi mà vẫn xem được kết quả cũ, và các truy vấn backtest. Xem [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md).
 3. **Quy tắc "không tự chuyển phase, chờ yêu cầu riêng"** trong lộ trình backend: cần nhóm xác định ai là người ra yêu cầu, để không thành điểm nghẽn khi hạn gần.
 
 **Danh sách đồng bộ tài liệu từ nhánh `docs/backend-roadmap`** (theo đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)):
@@ -244,7 +244,7 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 | Phase | Trạng thái | Bằng chứng / ghi chú | Người phụ trách |
 |---|---|---|---|
 | 0 | Đang làm | Nền backend đã vào `main` (commit `ef54c6b`): một endpoint `/health`, cấu hình cơ sở dữ liệu, 1 bài test chạy qua, Compose có PostgreSQL. Đã có `.gitignore` và CI chạy pytest của backend (lần chạy đầu tiên trên GitHub qua ngày 11/11/2026). **Còn thiếu:** CI ML và quy ước nhánh/commit cần nhóm rà soát; gói `fresyn_ml` đã cài thử trên nhánh làm việc. | Chưa ghi |
-| 1 | Chờ rà soát | Có từ điển, CSV 0.1, audit mẫu 50 chuỗi, fixture và 6 test validator qua; contract/ERD cần nhóm duyệt. | Backend và ML |
+| 1 | Chờ rà soát | Có từ điển, CSV 0.1, audit mẫu 50 chuỗi, fixture và 6 test validator ban đầu. Còn cập nhật validator theo đặc tả đã duyệt, đo hiệu năng và kiểm tra cờ theo giờ trên mẫu mở rộng. | Backend và ML |
 | 2 đến 6 | Chưa bắt đầu | Các gói trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. | Chưa ghi |
 | 7 | Chưa bắt đầu | Chỉ có nền backend ở Phase 0; [lộ trình backend](Lo-trinh-backend.md). Schema chưa duyệt. | Backend |
 | 8 | Chưa bắt đầu | `FRESYN-frontend/package.json` rỗng. | Chưa ghi |
@@ -257,5 +257,5 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 1. Mỗi phase kết thúc bằng một **tiêu chí "xong khi"** kiểm tra được. Không đóng phase nếu chưa có bằng chứng (kết quả test, tệp trong kho, số đo).
 2. Việc phát sinh mà chưa có trong lộ trình thì **thêm vào đây trước, làm sau**, để người khác thấy.
 3. Khi có hạn dự thi cụ thể, ghi vào đầu tài liệu và rà lại mục 4: mốc nào còn kịp.
-4. Các câu hỏi chưa chốt đưa vào [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md). Các lựa chọn kỹ thuật chờ duyệt nằm ở [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+4. Tra thiết kế MVP và các lựa chọn còn hoãn ở [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md). Câu hỏi cần bằng chứng POS thực tế nằm trong [Khảo sát cửa hàng](Khao-sat-cua-hang.md).
 5. **Mỗi trạng thái chỉ ghi ở một nơi** (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)). Trạng thái phase chung ghi ở mục 7 của tài liệu này. Trạng thái phase backend chi tiết ghi ở lộ trình backend. Trạng thái quyết định ghi ở Quyết định kỹ thuật. Tài liệu khác chỉ dẫn liên kết, không chép lại, để không có chuyện một nơi ghi "Xong" còn nơi khác ghi "chờ duyệt".

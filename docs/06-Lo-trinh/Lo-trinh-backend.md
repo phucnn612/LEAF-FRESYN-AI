@@ -1,6 +1,6 @@
 # Lộ trình phát triển Backend FRESYN
 
-> Cập nhật: 11/11/2026. Đây là tài liệu kế hoạch và theo dõi, không phải phê duyệt của nhóm. Phase 03 được người phụ trách Backend/ML yêu cầu thực hiện trên nhánh làm việc; Phase 04 vẫn cần nhóm duyệt. Nguồn là Backend Development Master Plan do người dùng cung cấp, [tài liệu kỹ thuật](../03-Ky-thuat/README.md) và kiểm tra repo local.
+> Ngày 11/11/2026, nhóm Fresyn duyệt thiết kế MVP một cửa hàng. BE-04 áp dụng các quyết định đó để duyệt lược đồ vật lý trước migration.
 
 ## Quy ước trạng thái
 
@@ -14,7 +14,7 @@
 |---|---|---|---|---|
 | 01 Foundation | FastAPI, môi trường, PostgreSQL, SQLAlchemy/Alembic, health, test, Docker. | Môi trường phát triển và Docker. | Backend, Swagger, DB, health, tests hoạt động. | Chờ rà soát — có bằng chứng ban đầu; xem mục 2. |
 | 02 Requirements & ERD | Phân tích MVP, ERD, khóa, ràng buộc, câu hỏi nghiệp vụ. | Tài liệu hiện có. | Có ERD để nhóm thảo luận; đánh dấu điều chưa chốt. | Chờ rà soát — ERD là bản đề xuất chưa duyệt. |
-| 03 Data exploration | Khảo sát FreshRetailNet-50K, tập con tái lập, kiểm tra chất lượng, mapping, hợp đồng dữ liệu. | Quyền truy cập nguồn, môi trường và giới hạn dữ liệu; xem mục 4. | Data dictionary, CSV spec, báo cáo chất lượng, mẫu kiểm thử, đề xuất contract và thay đổi ERD có bằng chứng. | Chờ rà soát — đã có mẫu, audit, CSV 0.1 và validator; cần nhóm duyệt contract. |
+| 03 Data exploration | Khảo sát FreshRetailNet-50K, chất lượng, ánh xạ và hợp đồng dữ liệu. | Dữ liệu mẫu có nguồn và điều kiện sử dụng rõ ràng. | Từ điển, CSV, fixture và báo cáo chất lượng có thể đối chiếu. | Chờ rà soát kết quả đo bổ sung theo giờ. |
 | 04 Finalize schema | Đối chiếu ERD với dữ liệu; thống nhất CSV, sản phẩm, dữ liệu thiếu, vòng đời, phân vị, đơn vị và contract. | Phase 03 và quyết định của nhóm/backend/ML. | Schema được nhóm phê duyệt; không còn vấn đề mở ảnh hưởng migration; backend–ML đồng thuận contract. | Chưa bắt đầu. |
 | 05 Database implementation | SQLAlchemy models, khóa, constraints, index, Alembic, schemas cần thiết, tests. | **Phase 04 được nhóm phê duyệt.** | Migration upgrade/downgrade, schema khớp ERD, kiểm thử ràng buộc trên PostgreSQL. | Chưa bắt đầu. |
 | 06 CSV import | Parser, validation, mapping, transaction, lỗi, fixtures và tests. | Phase 04–05 và CSV contract đã duyệt. | Import đúng, từ chối dữ liệu sai, rollback, không ghi dở dang hoặc trùng trái quy tắc. | Chưa bắt đầu. |
@@ -38,7 +38,7 @@
 
 `GET /health` hiện chỉ xác nhận ứng dụng phản hồi, **không kiểm tra DB**; tài liệu kỹ thuật đề xuất `/api/v1/health` có kiểm tra DB. Đây là khác biệt đã nhận diện, chưa thay đổi API hay tự quyết định contract. Swagger 200 bằng TestClient không chứng minh triển khai mạng đã sẵn sàng. Các nhận xét cũ trong docs rằng toàn bộ backend rỗng không còn phản ánh trạng thái repo hiện tại.
 
-**Phase 02:** [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) đề xuất 11 bảng, khóa, ràng buộc và vấn đề cần duyệt; hiện chưa thấy bằng chứng nhóm phê duyệt. Bản ERD đã được đưa vào nhánh làm việc này để nhóm review, chưa được phê duyệt. [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md) và [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md) đã có bản khảo sát/đề xuất trên nhánh làm việc. Chưa có phê duyệt schema để migration.
+**Phase 02.** [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) mô tả 11 bảng ứng viên. Backend và ML đối chiếu thiết kế với [Data Contract](../03-Ky-thuat/Data-Contract-Backend-ML.md), luồng demo và backtest trước khi duyệt schema vật lý.
 
 ## 3. Blocker, phụ thuộc và quyết định
 
@@ -47,10 +47,10 @@
 | `.env.example` backend | Đã có trên `main`. | Giữ tệp mẫu đồng bộ với cấu hình khi thay đổi. |
 | Quyền truy cập và phiên bản FreshRetailNet-50K | Đã tải train/eval từ snapshot cố định, xác minh SHA-256 và giấy phép CC BY 4.0; dữ liệu lớn nằm ngoài Git. | Giữ revision/hash và kiểm tra lại nếu nguồn thay đổi. |
 | Tín hiệu hết hàng và cột CSV | Trong 4.850 dòng mẫu, cờ 1 khớp số giờ hết hàng `[6,22)`; CSV POS thật chưa có. | Không áp dụng quy ước của nguồn nghiên cứu cho POS khi chưa kiểm chứng. |
-| Data Contract | Kiểu/cột đầu vào đầu ra backend–ML, đơn vị và dữ liệu thiếu chưa được hai bên duyệt. | Soạn đề xuất dựa trên kết quả Phase 03, nhóm backend và ML duyệt ở Phase 04. |
-| ERD, active dataset/run và nhận diện sản phẩm | Các lựa chọn trong ERD vẫn là đề xuất, không có bằng chứng phê duyệt. | Thảo luận sau kết quả khảo sát; gate trước Phase 05. |
+| Data Contract | Đã chốt định dạng CSV, đơn vị theo SKU, ba trạng thái hết hàng và quy tắc làm tròn. | Cập nhật validator và thử đối soát đủ 24 giờ trước và sau khi ghi. |
+| ERD, active dataset/run và nhận diện sản phẩm | Mã POS ổn định trong cửa hàng, mỗi lần chạy lại tạo lượt mới. Thành công mới chuyển bộ dữ liệu và lượt phục vụ. | Kiểm tra khóa, ràng buộc chạy đồng thời và giao dịch công bố trong BE-04. |
 | Dữ liệu mẫu | Fixture 180 hàng từ nguồn CC BY 4.0, có ghi công; chỉ đại diện hai chuỗi của một cửa hàng. | Không dùng fixture để tuyên bố hiệu quả trên POS Việt Nam. |
-| Công cụ và phạm vi liên nhóm | Người phụ trách Backend và ML đã yêu cầu thực hiện trình tự; script, fixture và validator đặt trong `FRESYN-ml`. | Nhóm duyệt hợp đồng trước khi Backend tích hợp upload. |
+| Công cụ và phạm vi liên nhóm | Backend quản lý tệp, nhóm dữ liệu và ML quản lý validator. | Đo ca 73.000 dòng hợp lệ và sai hàng loạt trước khi tích hợp kiểm tra đồng bộ. |
 
 ## 4. Kế hoạch Phase 03 — Data Exploration & Data Engineering Foundation
 
@@ -90,5 +90,5 @@ Các tệp đã tạo trên nhánh làm việc:
 ## 5. Kiểm thử, quyết định và bước tiếp theo
 
 - **Kiểm thử đã thực hiện:** backend health 1 test trong lần rà soát trước; ML validator 6 test qua, audit 4.850 dòng mẫu đã chạy. Không huấn luyện mô hình.
-- **Quyết định:** chưa có quyết định nghiệp vụ hoặc phê duyệt schema mới. PostgreSQL và cách tổ chức ML theo thư viện là hướng làm việc trong kế hoạch, không xem các QĐ trong docs đã được nhóm duyệt.
-- **Bước tiếp theo:** nhóm duyệt [CSV 0.1](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Data Contract](../03-Ky-thuat/Data-Contract-Backend-ML.md) và [ERD](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md). Chỉ sau phê duyệt mới lập migration/API.
+- **Quyết định MVP ngày 11/11/2026.** Dùng PostgreSQL, gọi `fresyn_ml` như thư viện và trình diễn bằng Docker Compose trên máy với dữ liệu mẫu. [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+- **Bước tiếp theo.** Duyệt bảng và ràng buộc qua luồng tải CSV, xử lý, xem dự báo, đổi chi phí, tải bộ mới bị lỗi rồi truy cập lại kết quả cũ. Đối chiếu cả truy vấn backtest trước khi chuyển sang migration. [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md).

@@ -88,9 +88,9 @@ Dự báo thấp hơn thực tế bị phạt với trọng số α, dự báo c
 
 Đánh giá mô hình thuộc [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md). Tóm tắt những gì liên quan tới người viết mô-đun:
 
-- **So với ba phương pháp cơ sở:** trung bình 7 ngày gần nhất, cùng ngày tuần trước, và LightGBM học thẳng trên lượng bán. Đặc tả ở [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md) (chưa viết).
+- **So với ba phương pháp cơ sở.** Hai phương pháp dự báo điểm dùng phân vị của sai số quá khứ. LightGBM học trực tiếp trên lượng bán dự báo trên cùng lưới với mô hình dùng nhãn phục hồi. [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
 - **Chỉ số:** MAE, WAPE, bias cho mức giữa. Sai số nhu cầu chỉ tính trên những ngày còn hàng cả ngày, vì chỉ những ngày đó lượng bán mới là nhu cầu thật.
-- **Hiệu chỉnh phân vị [Đề xuất]:** với mỗi mức, đếm tỷ lệ ngày mà nhu cầu thật không vượt quá giá trị dự báo. Phân vị 80% được hiệu chỉnh tốt thì tỷ lệ này gần 80%. Chỉ số này chưa có trong kế hoạch của nhóm nhưng cần thiết, vì mô-đun C dựa hoàn toàn vào việc các phân vị đúng nghĩa.
+- **Hiệu chỉnh phân vị.** Với mỗi mức, đếm tỷ lệ ngày có nhu cầu quan sát không vượt quá dự báo. Trên các ngày có đủ kết quả, đối chiếu tỷ lệ này với mức phân vị tương ứng.
 
 **Bài kiểm thử phần mềm tối thiểu:**
 
@@ -113,8 +113,8 @@ Các ngưỡng số chưa chốt. Bảng đầy đủ ở [Pipeline học máy, 
 ## 9. Vấn đề còn bỏ ngỏ
 
 - Mô hình trong ứng dụng học từ dữ liệu cửa hàng hay dùng mô hình huấn luyện sẵn ([QĐ-04](Quyet-dinh-ky-thuat.md)).
-- Lưới phân vị cụ thể.
+- ML chọn lưới phân vị chung và số ngày sai số tối thiểu bằng backtest theo thời gian trước kỳ đánh giá cuối.
 - Danh sách đặc trưng cuối cùng và siêu tham số. Phụ thuộc thực nghiệm.
 - Khuyến mãi của ngày mai lấy từ đâu.
 - Có đưa nhãn ước lượng (ngày bị che khuất) vào huấn luyện với trọng số thấp hơn không.
-- Dự báo xa hơn một ngày, nếu thời gian giao hàng dài hơn giả định.
+- Khảo sát thời gian giao thực tế trước khi xem xét dự báo xa hơn một ngày sau MVP.

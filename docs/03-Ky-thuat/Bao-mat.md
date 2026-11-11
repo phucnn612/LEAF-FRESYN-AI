@@ -1,6 +1,6 @@
 # Bảo mật
 
-> **Trạng thái:** đánh giá và đề xuất. **Đã có:** `.gitignore` loại trừ `.env`, dữ liệu và mô hình; `FRESYN-backend/.env.example`; cổng PostgreSQL trong Compose chỉ mở ở `127.0.0.1`. **Chưa có:** cấu hình `.gitleaks.toml` (rỗng) và mã xác thực. Danh sách công nghệ của nhóm có "JWT và băm mật khẩu" ở dạng dự kiến. Tài liệu này **không chốt** cơ chế đăng nhập.
+> Nhóm đã duyệt bản trình diễn cục bộ bằng dữ liệu mẫu, chưa có đăng nhập. Cổng PostgreSQL trong Compose chỉ mở ở `127.0.0.1`. `.gitignore` loại trừ `.env`, dữ liệu và mô hình.
 
 ## 1. Hệ thống cần bảo vệ gì
 
@@ -21,7 +21,7 @@
 | Trên mạng công khai, chỉ với dữ liệu công khai (tệp trích từ FreshRetailNet-50K) | Bất kỳ ai có đường dẫn | Không bắt buộc để bảo vệ dữ liệu. Nhưng người lạ có thể tải tệp lên và ghi đè bản trình diễn. |
 | Trên mạng công khai với **dữ liệu cửa hàng thật** | Bất kỳ ai có đường dẫn | **Bắt buộc**, trước khi tải tệp thật đầu tiên lên. |
 
-**[Đề xuất]** MVP sau vòng ý tưởng không làm đăng nhập ([QĐ-05](Quyet-dinh-ky-thuat.md)). Lý do:
+**[Đã chốt cho MVP]** Bản trình diễn chạy bằng Docker Compose tại máy với dữ liệu mẫu và chưa có đăng nhập. [QĐ-05](Quyet-dinh-ky-thuat.md).
 
 - Phạm vi MVP là một điểm bán. Không có khái niệm nhiều người dùng hay nhiều vai trò để phân quyền.
 - Bản trình diễn dùng dữ liệu công khai, vì chưa có dữ liệu cửa hàng Việt Nam.

@@ -36,26 +36,29 @@ Backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp (l�
 
 | Điểm chạm | Khi nào | Backend đưa vào | Backend nhận về |
 |---|---|---|---|
-| **Kiểm tra dữ liệu** | Khi nhận tệp, chạy đồng bộ | Bảng bán hàng đã đọc từ tệp | Danh sách lỗi theo dòng, cột và mã lỗi; rỗng nếu hợp lệ |
+| **Kiểm tra dữ liệu** | Khi nhận tệp, sau khi đạt phép đo thời gian ở mục 4.2 | Bảng CSV 0.1 đọc dưới dạng chuỗi | Tổng số lỗi và tối đa 100 lỗi chi tiết |
 | **Lượt xử lý** | Sau khi tải tệp hợp lệ, chạy nền | Bảng bán hàng theo giờ và theo ngày của bộ dữ liệu, cấu hình mô hình | Bảng nhu cầu phục hồi, bảng phân vị dự báo cho ngày mai, bảng phân vị backtest, thông tin phiên bản, danh sách cảnh báo theo mặt hàng |
-| **Quyết định** | Mỗi yêu cầu gợi ý hoặc so sánh kịch bản | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Lượng nhập, α, cảnh báo |
+| **Quyết định** | Mỗi yêu cầu gợi ý hoặc so sánh kịch bản | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Mức hàng nên có, α, cảnh báo |
 
-Tên hàm cụ thể chưa có vì chưa có mã. Giao diện gọi dự kiến được mô tả ở [Pipeline học máy, mục 8](Pipeline-hoc-may.md#8-giao-diện-gọi-từ-backend). Backend chuyển dữ liệu giữa bảng CSDL và DataFrame ở lớp service, `fresyn_ml` không đọc ghi CSDL.
+`fresyn_ml.data.validate_csv` đã có hàm kiểm tra nội dung. Giao diện cho lượt xử lý và quyết định được mô tả ở [Pipeline học máy](Pipeline-hoc-may.md). Backend chuyển dữ liệu giữa CSDL và DataFrame ở lớp service.
 
 ### Vòng đời một lượt xử lý
 
 ```mermaid
 stateDiagram-v2
-    [*] --> queued: tệp hợp lệ, đã lưu
+    [*] --> queued: tạo lượt mới khi tải hoặc chạy lại
     queued --> running: bắt đầu chạy nền
+    queued --> failed: backend khởi động lại trước khi chạy
     running --> succeeded: lưu xong kết quả
     running --> failed: lỗi trong A hoặc B
     running --> failed: backend khởi động lại giữa chừng
-    failed --> queued: người dùng bấm chạy lại
+    failed --> [*]
     succeeded --> [*]
 ```
 
-Khi `running`, lượt xử lý có thêm trường `step` cho biết đang ở bước nào: `recovery`, `features`, `forecast`, `backtest`. Kết quả chỉ được coi là dùng được khi trạng thái là `succeeded`. Ghi kết quả của một lượt vào CSDL phải trọn vẹn: hoặc đủ hết, hoặc không có gì.
+Mỗi lần chạy lại tạo một `run_id` mới cho cùng bộ dữ liệu và giữ nguyên lịch sử lượt trước. Mỗi cửa hàng chỉ có một lượt `queued` hoặc `running` tại một thời điểm. Hai yêu cầu đến đồng thời phải được phân xử trong giao dịch.
+
+Khi chạy, `step` ghi `recovery`, `features`, `forecast` hoặc `backtest`. Giao dịch xuất bản ghi đủ kết quả, đánh dấu lượt thành công và chuyển cả bộ dữ liệu lẫn lượt chạy đang phục vụ. Nếu thất bại, cặp bộ/lượt đã xuất bản vẫn hiển thị.
 
 ## 4. Hợp đồng API
 
@@ -73,22 +76,22 @@ Quy ước chung **[Đề xuất]**:
 |---|---|---|
 | `GET /api/v1/health` | Báo backend sống và nối được CSDL. **Hiện mã có `GET /health`**: chỉ báo backend sống, chưa kiểm tra CSDL và chưa có tiền tố `/api/v1`. | |
 | `POST /api/v1/datasets` | Gửi tệp CSV. Kiểm tra, lưu, tạo lượt xử lý. | 1 |
-| `GET /api/v1/datasets/active` | Bộ dữ liệu đang dùng và lượt xử lý mới nhất của nó. | 1 |
+| `GET /api/v1/datasets/active` | Bộ dữ liệu đang dùng và lượt thành công đã xuất bản của bộ đó. | 1 |
 | `GET /api/v1/datasets/{id}` | Trạng thái một bộ dữ liệu và lượt xử lý. | 1 |
-| `POST /api/v1/datasets/{id}/runs` | Chạy lại lượt xử lý sau khi thất bại. | 1 |
+| `POST /api/v1/datasets/{id}/runs` | Tạo một lượt mới cho bộ dữ liệu, trả ID mới. | 1 |
 | `GET /api/v1/products` | Danh sách mặt hàng kèm tóm tắt. | 2 |
 | `GET /api/v1/products/{id}/demand` | Lượng bán quan sát và nhu cầu phục hồi theo ngày. | 3 |
 | `GET /api/v1/products/{id}/stockouts` | Thống kê hết hàng theo giờ và theo thứ. | 3 |
 | `GET /api/v1/products/{id}/costs` | Chi phí đã lưu. | 4, 5 |
 | `PUT /api/v1/products/{id}/costs` | Lưu chi phí. | 4, 5 |
-| `GET /api/v1/products/{id}/recommendation` | Gợi ý nhập cho ngày mai. | 4 |
+| `GET /api/v1/products/{id}/recommendation` | Mức hàng nên có cho ngày đích. | 4 |
 | `GET /api/v1/products/{id}/scenarios` | So sánh các phương pháp trên lịch sử. | 5 |
 
 ### 4.2. Gửi tệp CSV
 
 `POST /api/v1/datasets`, thân yêu cầu dạng `multipart/form-data` với một trường `file`.
 
-Kiểm tra tệp chạy **đồng bộ** trong yêu cầu này, để người dùng biết ngay tệp có dùng được không. Backend tự kiểm tra an toàn tệp (kích thước, mã hóa, đọc được). Quy tắc về nội dung do nhóm dữ liệu và ML chốt và viết thành một hàm trong `fresyn_ml`; backend gọi hàm đó rồi chuyển kết quả thành phản hồi lỗi (đề xuất [QĐ-11](Quyet-dinh-ky-thuat.md)). Danh sách cột và quy tắc kiểm tra thuộc [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) và [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Hai tài liệu đó còn rỗng, nên backend chưa thể viết phần kiểm tra cho tới khi chúng được chốt.
+Backend kiểm tra kích thước, mã hóa, số dòng/cột và khả năng đọc tệp. `fresyn_ml.data.validate_csv` kiểm tra nội dung theo [CSV 0.1](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). Trước khi bật kiểm tra đồng bộ, đo hai bảng 73.000 dòng, một hợp lệ và một sai hàng loạt, rồi so với giới hạn chờ API. Chi tiết phép đo ban đầu ở [rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md).
 
 Tệp hợp lệ, trả `202 Accepted`:
 
@@ -106,22 +109,23 @@ Tệp hợp lệ, trả `202 Accepted`:
 }
 ```
 
-Tệp sai, trả `422` theo định dạng lỗi ở mục 5, với `details` liệt kê từng lỗi:
+Tệp sai trả `422/csv_invalid`. `total_errors` đếm mọi lỗi, `details` chứa tối đa 100 lỗi đầu.
 
 ```json
 {
   "error": {
     "code": "csv_invalid",
     "message": "Tệp có 2 lỗi cần sửa.",
+    "total_errors": 2,
     "details": [
-      { "row": 41, "column": "ngay", "problem": "invalid_date", "value": "31/02/2026" },
-      { "row": null, "column": "trang_thai_het_hang", "problem": "missing_column" }
+      { "row": 41, "column": "date", "code": "invalid_date" },
+      { "row": 52, "column": "sale_qty", "code": "invalid_quantity" }
     ]
   }
 }
 ```
 
-Tên cột trong ví dụ là giả định. Khi tệp sai, **không lưu gì** và bộ dữ liệu đang dùng không đổi.
+Khi tệp sai, backend từ chối toàn bộ tệp và giữ nguyên kết quả đang hiển thị.
 
 ### 4.3. Trạng thái lượt xử lý
 
@@ -170,7 +174,8 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
   "warnings": [],
   "assumptions": {
     "carryover_stock": "not_applied",
-    "pack_rounding": "not_applied"
+    "pack_rounding": "not_applied",
+    "delivery": "before_opening"
   }
 }
 ```
@@ -178,9 +183,9 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
 | Trường | Kiểu | Ý nghĩa |
 |---|---|---|
 | `target_date` | ngày | Ngày được dự báo. Hiện là ngày liền sau ngày cuối trong dữ liệu. |
-| `unit` | chuỗi | Đơn vị bán của mặt hàng, lấy từ dữ liệu. Có thể là `null`. |
+| `unit` | chuỗi | Đơn vị bán bắt buộc của mặt hàng trên bản chụp CSV. |
 | `alpha` | số, 0 đến 1 | Mức phân vị suy ra từ chi phí: `c_t / (c_t + c_d)`. |
-| `recommended_qty` | số ≥ 0 hoặc `null` | Mức hàng nên có cho ngày mai, cùng đơn vị với lượng bán. Chưa trừ tồn, chưa làm tròn. |
+| `recommended_qty` | số ≥ 0 hoặc `null` | “Mức hàng nên có cho ngày …” theo `target_date`, cùng đơn vị bán. Giả định giao trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo quy cách. |
 | `quantiles` | mảng | Dãy phân vị dự báo đã lưu, tăng dần theo `level`. Ví dụ rút gọn còn ba mức. |
 | `method` | chuỗi | `lightgbm_quantile` hoặc `fallback_baseline` khi mặt hàng không đủ dữ liệu. |
 | `warnings` | mảng mã | Ví dụ `short_history`, `alpha_clamped`, `no_stockout_signal`. Danh sách đầy đủ do `fresyn_ml` định nghĩa. |
@@ -222,7 +227,7 @@ Yêu cầu này phải trả nhanh: chỉ đọc dãy phân vị đã lưu và g
 
 Kết quả tách hai nhóm ngày theo đúng [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md): `uncensored_days` là ngày còn hàng cả ngày (lượng bán là nhu cầu thật), `censored_days` là ngày có hết hàng (nhu cầu là ước lượng). Sai số dự báo chỉ tính trên nhóm đầu.
 
-**[Chưa quyết định]** Các phương pháp cơ sở chỉ cho một con số dự báo, không cho dãy phân vị. Để áp "cùng quy tắc chọn lượng nhập" cho mọi phương pháp như kế hoạch yêu cầu, cần một cách biến dự báo điểm thành phân vị. Cách này chưa được đặc tả, và thuộc về [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md) (còn rỗng).
+Hai baseline trung bình 7 ngày và cùng ngày tuần trước dùng phân vị sai số lịch sử để tạo dãy phân vị. Khi thiếu lịch sử, trả trạng thái thiếu kết quả và báo tỷ lệ ngày so sánh được. Quy tắc thời gian và lưới chung nằm ở [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
 
 ## 5. Định dạng lỗi
 
@@ -253,11 +258,11 @@ Lỗi 500 không được trả chi tiết kỹ thuật (đường dẫn tệp, 
 
 | Trường hợp | Cách xử lý dự kiến |
 |---|---|
-| Hai tệp gửi gần như cùng lúc | Chỉ cho một lượt xử lý chạy tại một thời điểm. Tệp thứ hai nhận `run_in_progress`. |
-| Backend khởi động lại khi lượt đang chạy | Lúc khởi động, đánh dấu mọi lượt còn `running` thành `failed`. |
+| Tải tệp hoặc chạy lại khi cùng cửa hàng đã có lượt chờ/đang chạy | Trả `409/run_in_progress`. |
+| Backend khởi động lại giữa chừng | Ghi `failed` cho lượt chờ hoặc đang chạy của tiến trình đã dừng. Chạy lại tạo ID mới. |
 | Lượt xử lý thất bại | Bộ dữ liệu trước đó (nếu có) vẫn là bộ đang dùng. Người dùng không mất kết quả cũ. |
 | Một mặt hàng không đủ lịch sử | Lượt xử lý vẫn thành công. Mặt hàng đó dùng cách tính dự phòng và mang cảnh báo. Xem [Pipeline học máy, mục 9](Pipeline-hoc-may.md#9-khi-không-đủ-dữ-liệu). |
-| Tệp không có thông tin hết hàng theo giờ | **[Chưa quyết định]** Xem [Mô-đun A, mục 7](Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu). |
+| Tệp chỉ có doanh số ngày | Nhận dữ liệu ngày hợp lệ, giữ trạng thái hết hàng chưa biết. ML trả cảnh báo nếu thiếu tín hiệu để phục hồi. [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md). |
 | α nằm ngoài dãy phân vị đã lưu | Mô-đun C lấy mức gần nhất và trả cảnh báo `alpha_clamped`. |
 
 ## 7. Điểm tích hợp
@@ -270,11 +275,7 @@ Lỗi 500 không được trả chi tiết kỹ thuật (đường dẫn tệp, 
 
 Xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md). Tối thiểu cho backend: mỗi endpoint có một bài kiểm thử cho trường hợp đúng và một cho mỗi mã lỗi ở mục 5.
 
-## 9. Vấn đề còn bỏ ngỏ
+## 9. Chi tiết API cần hoàn thiện khi triển khai
 
-- Đặc tả cột CSV và quy tắc kiểm tra (thuộc `02-Du-lieu`).
-- Tải tệp mới thay hay nối dữ liệu cũ ([QĐ-07](Quyet-dinh-ky-thuat.md)).
-- Giới hạn kích thước tệp.
-- Endpoint health: giữ `/health` như mã hiện có, hay chuyển sang `/api/v1/health` có kiểm tra cơ sở dữ liệu như đề xuất. Người phụ trách backend quyết định.
-- Có cần đăng nhập không ([Bảo mật](Bao-mat.md)).
-- Cách biến dự báo điểm của phương pháp cơ sở thành phân vị.
+- Đặt giới hạn kích thước, số hàng/cột và thời gian chờ dựa trên phép đo tệp của một cửa hàng.
+- Backend quyết định giữ `/health` hay bổ sung `/api/v1/health` có kiểm tra cơ sở dữ liệu.

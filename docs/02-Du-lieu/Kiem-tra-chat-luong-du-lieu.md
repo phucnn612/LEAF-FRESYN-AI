@@ -23,5 +23,5 @@ Tái lập: từ thư mục gốc chạy `FRESYN-ml/.venv/bin/python FRESYN-ml/s
 
 ## Cần bổ sung
 
-- **Cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi.** Báo cáo hiện chỉ kiểm khung `[6,22)`. Từ các con số ở bảng trên suy ra khoảng 45% dòng (2.196/4.850) có cờ `1` ở giờ 22. Trên tệp mẫu hai chuỗi, cờ `1` cũng nhiều ở 0 đến 5 giờ trong khi lượng bán gần như bằng không; nhiều khả năng đó là giờ đóng cửa. Mô-đun A chỉ nên dùng cờ trong khung giờ bán. Xem [Rà soát hợp đồng dữ liệu](Ra-soat-hop-dong-du-lieu.md#5-phản-biện-và-đề-xuất-sửa).
-- **Mẫu nhiều cửa hàng.** Mẫu hiện là một cửa hàng lớn (ID 18). Quy ước khung 6 đến 21 giờ cần kiểm trên khoảng 10 cửa hàng.
+- **Phép đo trên 50 chuỗi.** Báo theo từng giờ và tách train/eval. Ghi số dòng có cờ đã biết, tỷ lệ cờ `1`, tổng lượng bán và lượng bán ở giờ mang cờ `1`. Đối chiếu trong và ngoài khung `[6,22)`. Phép đo ban đầu trên hai chuỗi gợi ý lượng bán thấp ngoài khung, còn ý nghĩa đóng cửa cần kiểm chứng. [Rà soát hợp đồng dữ liệu](Ra-soat-hop-dong-du-lieu.md).
+- **Mẫu nhiều cửa hàng.** Lặp phép đo trên khoảng 10 cửa hàng của cùng snapshot. Ghi tiêu chí chọn, số dòng từng cửa hàng và tỷ lệ khớp `stock_hour6_22_cnt` theo cửa hàng. Mô-đun A dùng giờ 06 đến hết 21 cho mẫu cửa hàng 18 đã kiểm tra. Xác minh riêng quy ước POS trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).

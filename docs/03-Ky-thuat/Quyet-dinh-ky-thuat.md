@@ -2,7 +2,7 @@
 
 Tài liệu này gom các lựa chọn kỹ thuật quan trọng vào một chỗ để nhóm duyệt. Mỗi quyết định ghi rõ bối cảnh, phương án được đề xuất, phương án bị loại và hệ quả.
 
-> **Trạng thái:** mọi quyết định dưới đây đang ở trạng thái **Đề xuất** hoặc **Hoãn**. Chưa có quyết định nào được nhóm xác nhận, và chưa có quyết định nào được triển khai. Không coi chúng là đã chốt.
+> Nhóm FRESYN xác nhận các quyết định MVP dưới đây ngày 11/11/2026 cho bản trình diễn một cửa hàng. Trạng thái triển khai ghi ở [lộ trình](../06-Lo-trinh/Lo-trinh-tong-the.md).
 
 ## Cách dùng
 
@@ -19,28 +19,28 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 | Mã | Quyết định | Trạng thái | Ảnh hưởng tới |
 |---|---|---|---|
-| [QĐ-01](#qđ-01-backend-gọi-fresyn_ml-như-một-thư-viện) | Backend gọi `fresyn_ml` như một thư viện, xử lý nền trong cùng tiến trình | Đề xuất | Backend, ML, hạ tầng |
-| [QĐ-02](#qđ-02-postgresql-cho-dữ-liệu-vận-hành) | PostgreSQL cho dữ liệu vận hành | Đề xuất | Backend, hạ tầng |
-| [QĐ-03](#qđ-03-lưu-dãy-phân-vị-tính-c-theo-yêu-cầu) | Lưu dãy phân vị, tính C theo yêu cầu ở backend | Đề xuất | Mọi phần |
+| [QĐ-01](#qđ-01-backend-gọi-fresyn_ml-như-một-thư-viện) | Backend gọi `fresyn_ml` như một thư viện, xử lý nền trong cùng tiến trình | Đã chốt | Backend, ML, hạ tầng |
+| [QĐ-02](#qđ-02-postgresql-cho-dữ-liệu-vận-hành) | PostgreSQL cho dữ liệu vận hành | Đã chốt | Backend, hạ tầng |
+| [QĐ-03](#qđ-03-lưu-dãy-phân-vị-tính-c-theo-yêu-cầu) | Lưu dãy phân vị, tính C theo yêu cầu ở backend | Đã chốt | Mọi phần |
 | [QĐ-04](#qđ-04-mô-hình-b-học-từ-dữ-liệu-cửa-hàng-tải-lên) | Mô hình B học từ dữ liệu cửa hàng tải lên | Đề xuất | ML, backend |
-| [QĐ-05](#qđ-05-mvp-chưa-có-đăng-nhập) | MVP chưa có đăng nhập | Đề xuất | Backend, frontend, bảo mật |
+| [QĐ-05](#qđ-05-mvp-chưa-có-đăng-nhập) | MVP chưa có đăng nhập | Đã chốt | Backend, frontend, bảo mật |
 | [QĐ-06](#qđ-06-dùng-fetch-không-dùng-axios-xgboost-chỉ-để-so-sánh) | Dùng `fetch`, không dùng Axios. XGBoost chỉ để so sánh | Đề xuất | Frontend, ML |
-| [QĐ-07](#qđ-07-mỗi-tệp-tải-lên-là-một-bản-chụp-đầy-đủ) | Mỗi tệp tải lên là một bản chụp đầy đủ, thay bộ cũ | Đề xuất | Backend, frontend |
+| [QĐ-07](#qđ-07-mỗi-tệp-tải-lên-là-một-bản-chụp-đầy-đủ) | Mỗi tệp tải lên là một bản chụp đầy đủ, thay bộ cũ | Đã chốt | Backend, frontend |
 | [QĐ-08](#qđ-08-phục-hồi-ngày-d-chỉ-dùng-dữ-liệu-trước-d) | Phục hồi ngày D chỉ dùng dữ liệu trước D | Đề xuất | ML |
 | [QĐ-09](#qđ-09-chưa-chọn-nền-tảng-triển-khai) | Chưa chọn nền tảng triển khai | Hoãn | Hạ tầng |
-| [QĐ-10](#qđ-10-ngày-mai-là-ngày-liền-sau-ngày-cuối-trong-dữ-liệu) | "Ngày mai" là ngày liền sau ngày cuối trong dữ liệu | Đề xuất | ML, backend, frontend |
-| [QĐ-11](#qđ-11-quy-tắc-kiểm-tra-dữ-liệu-viết-một-lần-trong-fresyn_ml-backend-áp-dụng) | Quy tắc kiểm tra dữ liệu viết một lần trong `fresyn_ml`, backend áp dụng | Đề xuất | Dữ liệu, ML, backend |
+| [QĐ-10](#qđ-10-ngày-mai-là-ngày-liền-sau-ngày-cuối-trong-dữ-liệu) | "Ngày mai" là ngày liền sau ngày cuối trong dữ liệu | Đã chốt | ML, backend, frontend |
+| [QĐ-11](#qđ-11-quy-tắc-kiểm-tra-dữ-liệu-viết-một-lần-trong-fresyn_ml-backend-áp-dụng) | Quy tắc kiểm tra dữ liệu viết một lần trong `fresyn_ml`, backend áp dụng | Đã chốt | Dữ liệu, ML, backend |
 | [QĐ-12](#qđ-12-mỗi-trạng-thái-chỉ-ghi-ở-một-nơi) | Mỗi trạng thái chỉ ghi ở một nơi | Đề xuất | Cả nhóm |
 
 ---
 
 ## QĐ-01. Backend gọi `fresyn_ml` như một thư viện
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** backend cần chạy A, B (nặng, khi tải tệp) và C (nhẹ, mỗi yêu cầu). Hồ sơ của nhóm nêu tách xử lý dữ liệu, phục hồi, dự báo và quyết định, nhưng không nói chúng chạy ở đâu.
 
-**Phương án đề xuất:** backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp. A và B chạy nền trong cùng tiến trình với API, trạng thái ghi vào cơ sở dữ liệu.
+**Phương án MVP:** backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp. A và B chạy nền trong cùng tiến trình với API, trạng thái ghi vào cơ sở dữ liệu.
 
 **Phương án bị loại:** tiến trình worker riêng với hàng đợi (thêm Redis hoặc RabbitMQ), hoặc dịch vụ ML riêng qua HTTP. Cả hai thêm thành phần phải chạy và theo dõi mà MVP một cửa hàng chưa cần.
 
@@ -52,11 +52,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-02. PostgreSQL cho dữ liệu vận hành
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** ứng dụng cần giữ dữ liệu đã nhập, kết quả xử lý và chi phí giữa các lần mở. Hồ sơ của nhóm ghi PostgreSQL là lựa chọn có điều kiện.
 
-**Phương án đề xuất:** PostgreSQL, truy cập qua SQLAlchemy, thay đổi lược đồ qua Alembic. Bộ dữ liệu nghiên cứu **không** vào cơ sở dữ liệu này.
+**Phương án MVP:** PostgreSQL, truy cập qua SQLAlchemy, thay đổi lược đồ qua Alembic. Bộ dữ liệu nghiên cứu **không** vào cơ sở dữ liệu này.
 
 **Phương án bị loại:** SQLite. Đủ cho lượng dữ liệu của một cửa hàng và không cần chạy máy chủ, nhưng là một tệp trên đĩa, nên mất trên nền tảng không giữ đĩa. Dùng SQLite ở máy cá nhân và PostgreSQL khi triển khai thì có nguy cơ lỗi do khác biệt giữa hai hệ.
 
@@ -68,11 +68,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-03. Lưu dãy phân vị, tính C theo yêu cầu
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** người dùng đổi chi phí nhiều lần trên màn hình gợi ý và so sánh kịch bản, và cần thấy kết quả ngay.
 
-**Phương án đề xuất:** mô-đun B dự báo một lưới mức phân vị cố định và lưu vào cơ sở dữ liệu. Mỗi lần đổi chi phí, backend đọc dãy đã lưu và gọi mô-đun C. Backtest cũng lưu phân vị theo từng ngày để tính lại chi phí mô phỏng mà không chạy lại mô hình.
+**Phương án MVP:** mô-đun B dự báo một lưới mức phân vị cố định và lưu vào cơ sở dữ liệu. Mỗi lần đổi chi phí, backend đọc dãy đã lưu và gọi mô-đun C. Backtest cũng lưu phân vị theo từng ngày để tính lại chi phí mô phỏng mà không chạy lại mô hình.
 
 **Phương án bị loại:**
 - Chạy mô hình ở đúng mức α mỗi lần đổi chi phí: chậm, và buộc phải giữ tệp mô hình luôn sẵn.
@@ -100,11 +100,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-05. MVP chưa có đăng nhập
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** danh sách công nghệ có "JWT và băm mật khẩu" ở dạng dự kiến. MVP phục vụ một điểm bán.
 
-**Phương án đề xuất:** không làm đăng nhập trong MVP. Điều kiện: không tải dữ liệu cửa hàng thật lên một bản chạy công khai.
+**Phương án MVP:** bản trình diễn cục bộ dùng dữ liệu mẫu và hoãn đăng nhập. Trước khi dùng dữ liệu thật trên môi trường công khai, nhóm phải có kiểm soát truy cập.
 
 **Phương án bị loại:** làm đăng nhập bằng tài khoản và JWT ngay. Tốn thời gian của tuần 3 mà chưa có người dùng thứ hai hay dữ liệu thật để bảo vệ.
 
@@ -128,11 +128,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-07. Mỗi tệp tải lên là một bản chụp đầy đủ
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** hồ sơ nói người dùng tải lịch sử bán từ POS hoặc Excel, không nói lần tải thứ hai xử lý thế nào.
 
-**Phương án đề xuất:** mỗi tệp chứa toàn bộ lịch sử. Tệp mới xử lý thành công thì thành bộ dữ liệu đang dùng, thay bộ cũ. Chi phí đã đặt cho mặt hàng được giữ lại.
+**Phương án MVP:** mỗi tệp chứa toàn bộ lịch sử. Mỗi lần chạy lại có ID mới. Mỗi cửa hàng có tối đa một lượt chờ hoặc đang chạy. Chỉ khi thành công, một giao dịch ghi kết quả và chuyển cả bộ dữ liệu lẫn lượt chạy đang hiển thị. Khi lỗi, người dùng vẫn xem được kết quả cũ. Giữ chi phí khi mã và đơn vị vẫn khớp, yêu cầu đối soát khi chúng đổi ý nghĩa.
 
 **Phương án bị loại:** nối thêm dữ liệu ngày mới vào lịch sử cũ. Sát với cách dùng hằng ngày hơn, nhưng phải xử lý ngày trùng, sửa dữ liệu cũ và khoảng trống giữa các lần tải.
 
@@ -162,7 +162,7 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 **Lý do hoãn:** chưa biết thời gian và bộ nhớ của một lượt xử lý. Gói miễn phí của Render có dịch vụ ngủ sau 15 phút, đĩa không bền và cơ sở dữ liệu hết hạn sau 30 ngày. Railway chưa được tra cứu.
 
-**Trong lúc chờ:** phát triển và trình diễn bằng Docker Compose ở máy cá nhân.
+**Môi trường MVP đã chốt:** phát triển và trình diễn bằng Docker Compose tại máy với dữ liệu mẫu. Chỉ hoãn lựa chọn nhà cung cấp công khai.
 
 **Điều kiện để quyết:** có số đo của một lượt xử lý thật, biết bản trình diễn có cần đường dẫn công khai không, và biết ngày thi.
 
@@ -170,11 +170,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-10. "Ngày mai" là ngày liền sau ngày cuối trong dữ liệu
 
-**Trạng thái:** Đề xuất.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** sản phẩm trả lời "ngày mai nhập bao nhiêu", nhưng dữ liệu vào hệ thống qua tệp tải lên chứ không theo thời gian thực. Thời điểm chủ cửa hàng chốt đơn và thời gian giao hàng chưa được biết.
 
-**Phương án đề xuất:** ngày được dự báo là ngày liền sau ngày cuối cùng có trong tệp. Giả định cửa hàng chốt đơn sau khi kết thúc ngày bán, và hàng về trước giờ mở cửa hôm sau.
+**Phương án MVP:** ngày được dự báo là ngày liền sau ngày cuối cùng có trong tệp. Giả định cửa hàng chốt đơn sau khi kết thúc ngày bán, và hàng về trước giờ mở cửa hôm sau.
 
 **Hệ quả:** nếu tệp cũ (ngày cuối cách hôm nay vài ngày), gợi ý là cho một ngày đã qua. Giao diện phải hiển thị rõ ngày được dự báo. Nếu cửa hàng chốt đơn giữa ngày hoặc giao hàng mất hơn một ngày, giả định này sai và mô-đun B phải dự báo xa hơn.
 
@@ -184,11 +184,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-11. Quy tắc kiểm tra dữ liệu viết một lần trong `fresyn_ml`, backend áp dụng
 
-**Trạng thái:** Đề xuất. Do người phụ trách backend nêu khi rà kế hoạch ngày 11/11/2026.
+**Trạng thái:** Đã chốt cho MVP, nhóm FRESYN xác nhận ngày 11/11/2026.
 
 **Bối cảnh:** [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md) đặt "bộ kiểm tra tệp" ở Phase 1 do mảng Dữ liệu và ML phụ trách, còn [Backend và API](Backend-va-API.md) giao backend kiểm tra CSV khi tải lên. Hai tài liệu không nói ai viết phần nào, nên có nguy cơ hai bên cùng viết hoặc không bên nào viết.
 
-**Phương án đề xuất:** nhóm dữ liệu và ML chốt quy tắc, backend áp dụng và trả lỗi cho tệp người dùng gửi. Việc kiểm tra chia ba lớp:
+**Phương án MVP:** nhóm dữ liệu và ML chốt quy tắc, backend áp dụng và trả lỗi cho tệp người dùng gửi. Việc kiểm tra chia ba lớp:
 
 | Lớp | Kiểm tra gì | Ai chốt quy tắc | Mã nằm ở | Khi không đạt |
 |---|---|---|---|---|
@@ -204,7 +204,7 @@ Lớp 2 là phần dùng chung: script nghiên cứu và backend gọi cùng m�
 
 **Hệ quả:** hàm kiểm tra lớp 2 là đầu ra của Phase 1 và backend phụ thuộc vào nó để làm phần nhập CSV. Bài kiểm thử quy tắc đặt ở `FRESYN-ml/tests/`; kiểm thử của backend chỉ lo lớp 1 và việc chuyển lỗi thành phản hồi.
 
-**Còn phải thống nhất:** tên hàm, khuôn của một lỗi (dòng, cột, mã lỗi, giá trị sai), và danh sách mã lỗi ban đầu.
+**Hợp đồng MVP:** `fresyn_ml.data.validate_csv` kiểm tra bảng đã đọc. Phản hồi API gồm `total_errors` và tối đa 100 phần tử `details` với `row`, `column`, `code`. Số dòng 1 chỉ header. Trước khi tích hợp đồng bộ, đo hai tệp 73.000 dòng (hợp lệ và sai hàng loạt), đối chiếu thời gian với giới hạn chờ API. [Đặc tả CSV 0.1](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 
 ## QĐ-12. Mỗi trạng thái chỉ ghi ở một nơi
 
@@ -219,7 +219,7 @@ Lớp 2 là phần dùng chung: script nghiên cứu và backend gọi cùng m�
 | Trạng thái phase chung (0 đến 15) | [Lộ trình tổng thể, mục 7](../06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái) | Dẫn liên kết, không chép lại. |
 | Trạng thái phase backend chi tiết (01 đến 11) | Lộ trình backend | Bảng chung không chép trạng thái backend; dòng Phase 0 và Phase 7 dẫn liên kết sang. |
 | Trạng thái quyết định kỹ thuật | Tài liệu này | Nhắc mã quyết định (QĐ-xx), không ghi "đã duyệt" hay "chờ duyệt". |
-| Câu hỏi chưa đủ thông tin | [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md) | Dẫn liên kết. |
+| Bằng chứng còn cần thu thập | [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md), [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md) | Ghi phép đo hoặc câu trả lời vào nguồn phụ trách. |
 
 Một bộ từ trạng thái dùng chung cho mọi bảng:
 
@@ -239,17 +239,13 @@ Quy tắc đóng phase: người phụ trách ghi bằng chứng và ngày vào 
 
 ---
 
-## Các điểm chưa đủ thông tin để đề xuất
+## Các quyết định MVP theo tài liệu phụ trách
 
-Những điểm sau không có trong bảng vì chưa có cơ sở để đề xuất phương án. Chúng cần thông tin từ nhóm hoặc từ khảo sát:
+| Nội dung nhóm đã chốt ngày 11/11/2026 | Nơi áp dụng và kiểm chứng |
+|---|---|
+| CSV 0.1, mã và đơn vị sản phẩm, ba trạng thái hết hàng, chuẩn số thập phân | [Đặc tả đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) và [hợp đồng Backend–ML](Data-Contract-Backend-ML.md). |
+| Dãy phân vị của hai phương pháp cơ sở dự báo điểm tính từ sai số lịch sử của chính phương pháp | [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md). ML chọn lưới và ngưỡng tối thiểu qua backtest theo thời gian. |
+| Hiển thị “Mức hàng nên có cho ngày …”, giả định hàng về trước mở cửa, chưa trừ tồn và chưa làm tròn theo quy cách. Chi phí dư và thiếu là đầu vào kịch bản | [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md). |
+| Duyệt ERD theo luồng tải CSV, dự báo, đổi chi phí và giữ kết quả cũ khi lượt mới lỗi | [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md). Backend và ML kiểm tra tập bảng, các trường và ràng buộc trước migration. |
 
-| Điểm | Thiếu gì | Ai có thể trả lời |
-|---|---|---|
-| Quy tắc tồn kho chuyển ngày | Hàng nào còn bán được sau mấy ngày | Khảo sát cửa hàng |
-| Thời gian giao hàng | Theo mặt hàng, theo nhà cung cấp | Khảo sát cửa hàng |
-| Quy cách đặt hàng | Thùng, bó, đơn vị tối thiểu | Khảo sát cửa hàng |
-| Đặc tả tệp CSV | Cột nào bắt buộc, tên gì, định dạng gì | Người phụ trách dữ liệu, sau khi xem tệp xuất từ POS thật |
-| Xử lý khi không có nhật ký hết hàng | Cửa hàng thật ghi nhận hết hàng thế nào | Khảo sát cửa hàng |
-| Cách biến dự báo điểm của phương pháp cơ sở thành phân vị | Chưa được đặc tả trong kế hoạch đánh giá | Người phụ trách ML |
-| Cách chủ cửa hàng ước tính chi phí dư và thiếu | Họ nghĩ về chi phí này thế nào | Khảo sát cửa hàng |
-| Ý nghĩa giá trị 1 trong `hours_stock_status` | Trang bộ dữ liệu không nói rõ | Kiểm tra trên dữ liệu ở tuần 1 |
+Theo dõi phép đo cờ ngoài giờ bán ở [báo cáo chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Tệp POS thực tế, cách ghi hết hàng, đơn vị, tồn chuyển ngày, giao hàng và chi phí của chủ cửa hàng thuộc [khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).

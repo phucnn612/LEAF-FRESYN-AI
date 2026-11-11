@@ -41,7 +41,7 @@ Hệ thống được thiết kế và xây dựng thế nào.
 - [Mô-đun C: Quyết định nhập hàng](03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md): chọn lượng nhập theo chi phí dư và thiếu.
 - [Bảo mật](03-Ky-thuat/Bao-mat.md): nhu cầu đăng nhập, kiểm tra tệp CSV và quản lý secret.
 - [Kiểm thử và triển khai](03-Ky-thuat/Kiem-thu-va-trien-khai.md): kiểm thử từng phần, các thành phần khi chạy và cấu hình.
-- [Quyết định kỹ thuật](03-Ky-thuat/Quyet-dinh-ky-thuat.md): các lựa chọn đang chờ nhóm xác nhận.
+- [Quyết định kỹ thuật](03-Ky-thuat/Quyet-dinh-ky-thuat.md): các phương án nhóm đã chốt cho MVP và các lựa chọn còn chờ.
 
 ## 04. Thực nghiệm
 
@@ -68,18 +68,17 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
 - [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
 - [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
-- [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): Phase 10, câu hỏi phỏng vấn và kết quả thu được.
+- [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): các giả định về POS và vận hành cần xác minh ở Phase 10.
 - [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
 - [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.
-- [Vấn đề còn bỏ ngỏ](06-Lo-trinh/Van-de-con-bo-ngo.md): những điểm cần nhóm xác nhận.
 
 ## 07. Cuộc thi
 
 Tài liệu nộp cho AI in Economics 2026.
 
-- [Thuyết minh](07-Cuoc-thi/Thuyet-minh.md): dàn ý bài thuyết minh dự thi.
-- [Nội dung slide](07-Cuoc-thi/Noi-dung-slide.md): dàn ý từng slide.
-- [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): dàn ý phân cảnh và lời.
+- [Thuyết minh](07-Cuoc-thi/Thuyet-minh.md): bài thuyết minh dự thi. Tạm để trống.
+- [Nội dung slide](07-Cuoc-thi/Noi-dung-slide.md): nội dung từng slide. Tạm để trống.
+- [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): phân cảnh và lời. Tạm để trống.
 
 ## 99. Ghi chú
 

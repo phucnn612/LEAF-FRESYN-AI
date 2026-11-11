@@ -8,7 +8,7 @@ Fresyn AI là công cụ giúp chủ cửa hàng thực phẩm tươi trả lờ
 
 **"Ngày mai nên nhập bao nhiêu cho từng mặt hàng?"**
 
-Hệ thống đọc lịch sử bán hàng của cửa hàng, ước lượng nhu cầu thật, dự báo nhu cầu ngày mai và đề xuất lượng nhập. Chủ cửa hàng xem lý do, thử các kịch bản và tự quyết định. Fresyn AI hỗ trợ ra quyết định, không quyết định thay.
+Hệ thống đọc lịch sử bán, ước lượng nhu cầu bị che khuất khi hết hàng và gợi ý mức hàng nên có cho ngày liền sau ngày cuối trong tệp. Chủ cửa hàng xem lý do, thử chi phí dư/thiếu và quyết định lượng đặt sau khi xét tồn còn dùng được, thời gian giao và quy cách đặt.
 
 | | |
 |---|---|
@@ -105,7 +105,7 @@ Nhóm dự kiến kiểm chứng bốn câu hỏi: có phục hồi đúng phầ
 ## 9. Đọc tiếp
 
 - [Mô hình kinh doanh](Mo-hinh-kinh-doanh.md)
-- [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md): những điểm cần nhóm xác nhận.
+- [Quyết định kỹ thuật cho MVP](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)
 - [Thuật ngữ](Thuat-ngu.md)
 - [Tài liệu tham khảo](../99-Ghi-chu/Tai-lieu-tham-khao.md)
 - [Mục lục toàn bộ tài liệu](../README.md)

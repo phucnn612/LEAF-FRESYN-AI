@@ -28,7 +28,7 @@ Vị trí mã dự kiến: `FRESYN-ml/src/fresyn_ml/recovery/`. Kết quả củ
 >
 > **Chỉ dùng cờ trong khung giờ bán.** Khoảng 45% dòng có cờ `1` ở giờ 22, và trên tệp mẫu hai chuỗi, cờ `1` cũng nhiều ở 0 đến 5 giờ trong khi lượng bán ở các giờ đó gần như bằng không. Nhiều khả năng đó là giờ đóng cửa hoặc không theo dõi, không phải hết hàng thật. Nếu A đọc cả 24 cờ, nó sẽ phục hồi nhu cầu cho các giờ không bán. Cần kiểm lại trên cả mẫu 50 chuỗi; xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#5-phản-biện-và-đề-xuất-sửa).
 
-Với tệp CSV của cửa hàng, các cột tương ứng theo [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) (đề xuất 0.1, chưa duyệt).
+Với POS thật, xác nhận giờ bán và cách ghi cờ với cửa hàng trước khi phục hồi. CSV 0.1 cho phép tệp chỉ có dữ liệu ngày. [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 
 **Đầu ra:** một dòng cho mỗi mặt hàng và mỗi ngày.
 
@@ -36,10 +36,10 @@ Với tệp CSV của cửa hàng, các cột tương ứng theo [Đặc tả CS
 |---|---|---|
 | Lượng quan sát | Số ≥ 0 | Tổng lượng bán cả ngày, giữ nguyên từ dữ liệu. |
 | Lượng phục hồi | Số ≥ lượng quan sát, hoặc thiếu | Ước lượng nhu cầu cả ngày. Cùng đơn vị với lượng bán. |
-| Có bị che khuất | Đúng/sai | Ngày đó có giờ hết hàng không. |
+| Có bị che khuất | Đúng/sai hoặc thiếu | Đúng nếu có ít nhất một giờ hết hàng trong khung bán, sai nếu mọi giờ trong khung đều xác nhận còn hàng, thiếu nếu chưa thể kết luận. |
 | Phương pháp | Chuỗi | Cách đã dùng, gồm cả cách dự phòng. |
 
-Ngày không có giờ hết hàng nào: lượng phục hồi bằng lượng quan sát.
+Khi mọi giờ trong khung bán đều xác nhận còn hàng, lượng phục hồi bằng lượng quan sát.
 
 ## 3. Ba phương pháp
 
@@ -93,7 +93,7 @@ Dùng phương pháp phục hồi trong bài báo và kho mã của tác giả F
 | Có lượng bán trong một giờ được đánh dấu hết hàng | Có thể xảy ra khi hàng hết giữa giờ. Vẫn tính lượng bán đó vào lượng quan sát. Ràng buộc trên bảo đảm kết quả không thấp hơn. |
 | Giờ có lượng bán bằng 0 nhưng còn hàng | **Không** coi là hết hàng. Lượng bán bằng 0 tự nó không chứng minh kệ trống. Chỉ tin trạng thái hết hàng. |
 | Các giờ còn hàng chiếm tỷ trọng rất nhỏ | Phép chia cho một số gần 0 cho kết quả phóng đại. Dưới một ngưỡng tỷ trọng (chưa chốt), không phục hồi ngày đó. Xem mục 7. |
-| Ngoài giờ mở cửa | Bộ dữ liệu đếm giờ hết hàng trong khoảng 6 đến 22 giờ. Giờ mở cửa của cửa hàng Việt Nam chưa biết. Tạm chỉ xét các giờ có trong khoảng mà dữ liệu coi là giờ bán. |
+| Ngoài giờ bán | Với mẫu FreshRetailNet đã kiểm tra, chỉ dùng cờ ở các giờ 06 đến hết 21. Thu thập giờ bán riêng cho POS thực tế. |
 
 ## 5. Quy tắc thời gian
 
@@ -127,12 +127,12 @@ Giới hạn của cách kiểm chứng này, đã được nhóm ghi nhận: k�
 | Mặt hàng chưa có ngày nào còn hàng cả ngày trước ngày D | Dùng nhịp mua chung của cả cửa hàng (hoặc của nhóm hàng nếu dữ liệu có nhóm). |
 | Cửa hàng cũng chưa có ngày nào như vậy | Không phục hồi. Lượng phục hồi bằng lượng quan sát, đánh dấu phương pháp là "không phục hồi". |
 | Ngày hết hàng gần như cả ngày | Không phục hồi, để trống lượng phục hồi. Ngày này không dùng làm nhãn huấn luyện cho B. |
-| **Tệp không có trạng thái hàng theo giờ** | **[Đề xuất]** Giữ ba trạng thái hết hàng: có, không, chưa biết. Khi không có tín hiệu, ngày đó là "chưa biết", **không** xếp ngầm vào nhóm không che khuất. A không phục hồi được ngày đó: lượng phục hồi để trống và cờ che khuất để trống, kèm cảnh báo `missing_stockout_signal`. B vẫn chạy được trên lượng bán quan sát, và giao diện báo rõ rằng gợi ý chưa tính phần nhu cầu bị bỏ lỡ. Không tự suy ra hết hàng từ các giờ bán bằng 0. Cách này theo ERD đề xuất và Data Contract; thay cho cách tạm trước đây (coi mọi ngày là không che khuất), vì cách đó che giấu việc thiếu tín hiệu. Chờ nhóm duyệt ([quyết định 4](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#3-mười-quyết-định-backend-và-ml-cần-thống-nhất)). |
-| Tệp chỉ có lượng bán theo ngày, không có theo giờ | Như trên: không chạy được A, cảnh báo `missing_hourly_sales`. |
+| Thiếu tín hiệu hết hàng | CSV vẫn được nhập. Giữ ô trống là chưa biết. Nếu tín hiệu thiếu khiến A không ước lượng được nhu cầu, để trống lượng phục hồi và cảnh báo `missing_stockout_signal`. Giao diện phân biệt dự báo chỉ dựa trên lượng bán quan sát. |
+| Thiếu lượng bán theo giờ | CSV vẫn được nhập. Nếu cần phục hồi phần bán bị che khuất nhưng thiếu lượng bán giờ, để trống lượng phục hồi và cảnh báo `missing_hourly_sales`. Vẫn giữ các cờ trạng thái đã biết. |
 
 ## 8. Vấn đề còn bỏ ngỏ
 
-- Ý nghĩa giá trị 1 của `hours_stock_status` (kiểm tra ở tuần 1).
+- Trước khi mở rộng quy ước 06–21 sang các cửa hàng khác, đo tỷ lệ cờ và lượng bán từng giờ trên toàn bộ mẫu 50 chuỗi và mẫu nhiều cửa hàng.
 - "Ngày tương đồng" để học nhịp mua là những ngày nào: mọi ngày còn hàng trước đó, hay chỉ những ngày cùng thứ, cùng loại ngày (thường, cuối tuần, lễ). Bắt đầu với mọi ngày, tách nhỏ hơn nếu dữ liệu đủ.
 - Ngưỡng tỷ trọng tối thiểu để còn phục hồi.
 - Phương pháp nào trong ba cách được chọn cho ứng dụng. Phụ thuộc kết quả thực nghiệm.

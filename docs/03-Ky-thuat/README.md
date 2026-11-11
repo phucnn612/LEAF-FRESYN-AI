@@ -8,12 +8,13 @@ Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng qu
 
 ## Cách đọc nhãn trạng thái
 
-Mỗi nội dung trong thư mục này mang một trong bốn nhãn:
+Các nhãn phân biệt thiết kế với tiến độ triển khai.
 
 | Nhãn | Nghĩa |
 |---|---|
 | **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Hiện chỉ nền backend mang nhãn này, xem bảng tình trạng bên dưới. |
-| **[Kế hoạch]** | Nhóm đã ghi trong hồ sơ dự thi hoặc trong các tài liệu `docs/` trước đó. |
+| **[Đã chốt cho MVP]** | Nhóm đã duyệt thiết kế cho bản trình diễn một cửa hàng ngày 11/11/2026. Tiến độ lập trình theo dõi riêng. |
+| **[Kế hoạch]** | Nhóm đã ghi trong hồ sơ dự thi hoặc trong các tài liệu trước đó. |
 | **[Đề xuất]** | Được đưa ra lần đầu trong bộ tài liệu kỹ thuật này, kèm lý do. Chưa được nhóm xác nhận. |
 | **[Chưa quyết định]** | Còn thiếu thông tin hoặc cần nhóm chọn. Không được lập trình như thể đã chốt. |
 
@@ -36,7 +37,7 @@ Các đề xuất quan trọng được gom lại ở [Quyết định kỹ thu�
 | [Mô-đun C: Quyết định nhập hàng](Mo-dun-C-Quyet-dinh-nhap-hang.md) | Từ chi phí dư/thiếu ra lượng nhập thế nào, cần kiểm tra điều kiện gì? |
 | [Bảo mật](Bao-mat.md) | Có cần đăng nhập không, kiểm tra tệp CSV, quản lý secret? |
 | [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md) | Kiểm thử gì ở đâu, hệ thống chạy gồm những gì, cấu hình nào? |
-| [Quyết định kỹ thuật](Quyet-dinh-ky-thuat.md) | Những lựa chọn nào đang chờ nhóm xác nhận? |
+| [Quyết định kỹ thuật](Quyet-dinh-ky-thuat.md) | Nhóm đã chốt phương án nào cho MVP, còn nội dung nào đang đề xuất hoặc hoãn? |
 
 ## Lộ trình đọc theo vai trò
 
@@ -78,7 +79,7 @@ Hai file này đã có nội dung cho backend và phần học máy, kèm ghi ch
 
 ## Tài liệu liên quan ngoài thư mục này
 
-- Dữ liệu: [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). Hai file sau đã có bản đề xuất ở nhánh làm việc.
+- Dữ liệu: [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV đầu vào cho MVP](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 - Đánh giá mô hình: [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md).
-- Việc chưa chốt ở cấp dự án: [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md).
+- Kiểm chứng giả định POS và vận hành thực tế trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
 - Từ chuyên môn: [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md).

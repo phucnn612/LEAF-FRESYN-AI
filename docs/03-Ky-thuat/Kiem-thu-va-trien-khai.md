@@ -63,7 +63,7 @@ Phần nghiên cứu ngoại tuyến (notebook, script) **không** thuộc bản
 
 | Cách | Dùng khi | Trạng thái |
 |---|---|---|
-| **Docker Compose ở máy cá nhân** | Phát triển, trình diễn | [Đã triển khai] một phần: mới có dịch vụ cơ sở dữ liệu. Backend và frontend chưa có trong Compose |
+| **Docker Compose ở máy cá nhân** | Phát triển và trình diễn MVP một cửa hàng với dữ liệu mẫu | Compose đã có PostgreSQL. Cần ghép backend và frontend rồi chạy kiểm thử đầu cuối. |
 | **Nền tảng thuê ngoài** (Vercel cho frontend, Render hoặc Railway cho backend và cơ sở dữ liệu) | Cần đường dẫn công khai | [Chưa quyết định]. Đánh giá ở [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không). |
 
 Những điểm cần giải quyết trước khi chọn nền tảng thuê ngoài:
@@ -103,7 +103,7 @@ Cách quản lý secret ở [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu
 | 2. Giao diện | Mở frontend, thấy trang nhập dữ liệu, không có lỗi gọi API. | Frontend được phục vụ và biết đúng địa chỉ backend. |
 | 3. Luồng chính | Tải một tệp CSV mẫu → chờ lượt xử lý `succeeded` → mở gợi ý nhập của một mặt hàng → đổi chi phí → thấy lượng nhập đổi theo. | Toàn bộ luồng A → B → C hoạt động. |
 
-Mức 3 cần một **tệp CSV mẫu** đặt trong kho. Tệp này chưa có. Có thể tạo bằng cách trích một cửa hàng từ FreshRetailNet-50K theo định dạng ở [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), kèm ghi công bộ dữ liệu.
+Mức 3 dùng [CSV mẫu 180 dòng](../../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv) có ghi công Dingdong-Inc. Nghiệm thu trên Docker Compose cục bộ bằng luồng tải CSV, xử lý, xem dự báo và đổi chi phí. Sau đó thử một lượt mới thất bại và xác nhận bản công bố trước đó vẫn đọc được.
 
 Khi một lượt xử lý thất bại, nơi xem đầu tiên là trường `error` của lượt đó (qua API) rồi tới nhật ký của backend.
 

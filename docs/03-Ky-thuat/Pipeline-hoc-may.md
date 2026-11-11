@@ -1,6 +1,6 @@
 # Pipeline học máy
 
-> **Trạng thái:** thiết kế. Sáu gói con trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng, `configs/*.yaml` rỗng, chưa có notebook, script hay mô hình nào. Ba mô-đun A, B, C, việc dùng LightGBM và quy tắc thời gian là **[Kế hoạch]** của nhóm. Danh sách đặc trưng cụ thể, cách lưu mô hình, giao diện gọi và các cách dự phòng là **[Đề xuất]**.
+> **Trạng thái:** thiết kế ML cho MVP. Đã có hàm kiểm tra CSV trong `fresyn_ml.data`. Các mô-đun A, B, C và các phép đánh giá được mô tả để triển khai.
 
 Tài liệu này mô tả phần chung của pipeline. Chi tiết từng mô-đun ở [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md), [Mô-đun B](Mo-dun-B-Du-bao-nhu-cau.md), [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md).
 
@@ -51,7 +51,7 @@ flowchart TD
     TR --> BT["Dãy phân vị backtest"]
     Q --> C["C. decision"]
     COST["c_d, c_t từ người dùng"] --> C
-    C --> OUT["Lượng nhập đề xuất"]
+    C --> OUT["Mức hàng nên có cho ngày đích"]
     BT --> EV["evaluation: chi phí mô phỏng"]
     COST --> EV
 ```
@@ -85,7 +85,7 @@ Bộ FreshRetailNet-50K có sẵn thời tiết thực đo của mọi ngày, k�
 
 **Cách kiểm chứng [Đề xuất]:** một bài kiểm thử "cắt tương lai". Tính đặc trưng cho ngày đích T hai lần: một lần với toàn bộ dữ liệu, một lần với dữ liệu đã xóa mọi thứ từ ngày T trở đi. Hai kết quả phải giống hệt nhau. Bài kiểm thử tương tự áp dụng cho nhu cầu phục hồi.
 
-**[Chưa quyết định]** Thời điểm chốt nhập thực tế của cửa hàng. Thiết kế tạm giả định chốt sau khi kết thúc ngày D và dự báo cho ngày D+1, nên dữ liệu ngày D có đủ. Nếu khảo sát cho thấy cửa hàng chốt đơn giữa ngày, dữ liệu ngày D chỉ có một phần và cách tạo đặc trưng phải đổi. Xem [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
+Trong MVP, ngày đích là ngày liền sau ngày cuối dữ liệu. Giả định chốt khi kết thúc ngày bán và hàng về trước khi mở cửa hôm sau. Xác minh mốc chốt và thời gian giao của POS thật trong [khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
 
 ## 5. Huấn luyện và suy luận
 
@@ -154,13 +154,13 @@ Quy tắc **[Đề xuất]**:
 
 ## 8. Giao diện gọi từ backend
 
-**[Đề xuất]** `fresyn_ml` cung cấp cho backend bốn hàm. Tên hàm là tạm, hai bên chốt khi viết.
+`validate_csv` là hàm kiểm tra nội dung dùng chung. Ba hàm xử lý mô hình bên dưới là giao diện đề xuất.
 
-| Hàm (tên tạm) | Nhận | Trả | Khi nào gọi |
+| Hàm | Nhận | Trả | Khi nào gọi |
 |---|---|---|---|
-| `validate_sales` | Bảng bán hàng đã đọc từ tệp | Danh sách lỗi (dòng, cột, mã lỗi, giá trị sai); rỗng nếu hợp lệ | Ngay khi nhận tệp, trước khi lưu |
+| `fresyn_ml.data.validate_csv` | Bảng bán hàng đã đọc từ tệp | Theo hợp đồng MVP, tổng số lỗi và tối đa 100 lỗi chi tiết gồm dòng, cột, mã lỗi | Sau khi backend đọc tệp, trước khi lưu. Đo lại hiệu năng trước khi tích hợp. |
 | `run_pipeline` | Bảng bán theo giờ, bảng bán theo ngày, cấu hình | Bảng nhu cầu phục hồi, bảng phân vị ngày mai, bảng phân vị backtest, cảnh báo theo mặt hàng, thông tin phiên bản | Chạy nền sau khi tải tệp |
-| `recommend` | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Lượng nhập, α, cảnh báo | Mỗi yêu cầu gợi ý |
+| `recommend` | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Mức hàng nên có cho ngày đích, α, cảnh báo | Mỗi yêu cầu gợi ý |
 | `simulate_costs` | Bảng phân vị backtest, giá trị thực, `c_d`, `c_t` | Tỷ lệ dư, thiếu, tổng chi phí theo phương pháp | Mỗi yêu cầu so sánh kịch bản |
 
 Các bảng trao đổi là DataFrame với cột tối thiểu:
@@ -170,7 +170,7 @@ Các bảng trao đổi là DataFrame với cột tối thiểu:
 | Bán theo giờ | mã mặt hàng, ngày, giờ (0 đến 23), lượng bán, có hết hàng không |
 | Bán theo ngày | mã mặt hàng, ngày, lượng bán, các cột bối cảnh nếu có |
 | Nhu cầu phục hồi | mã mặt hàng, ngày, lượng quan sát, lượng phục hồi, có bị che khuất không, phương pháp |
-| Phân vị | mã mặt hàng, ngày đích, phương pháp, mức phân vị, giá trị |
+| Phân vị | mã mặt hàng, ngày gốc dự báo, ngày đích, phương pháp, mức phân vị, giá trị |
 
 `run_pipeline` nên nhận một hàm báo tiến độ để backend cập nhật bước đang chạy (`recovery`, `features`, `forecast`, `backtest`).
 
@@ -183,7 +183,7 @@ Pipeline phải trả được kết quả cho mọi mặt hàng hoặc nói rõ
 | Mặt hàng có quá ít ngày lịch sử để tạo biến trễ | Không dùng LightGBM. Dùng phân vị thực nghiệm của các ngày đã có, hoặc không gợi ý nếu ít hơn một ngưỡng tối thiểu. | `short_history` |
 | Mặt hàng không có ngày nào còn hàng cả ngày | A không có nhịp mua riêng. Dùng nhịp mua chung của cửa hàng. | `shared_profile` |
 | Một ngày hết hàng gần như cả ngày | Phép chia trong A không ổn định. Không phục hồi ngày đó, đánh dấu thiếu và không dùng làm nhãn huấn luyện. | `unrecoverable_day` |
-| Tệp không có trạng thái hàng theo giờ | Không chạy được A. Xem [Mô-đun A, mục 7](Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu). | `no_stockout_signal` |
+| Thiếu tín hiệu hết hàng theo giờ | Giữ trạng thái chưa biết khi thiếu thông tin để kết luận. Nếu không thể phục hồi, để trống lượng phục hồi. [Mô-đun A, mục 7](Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu). | `missing_stockout_signal` |
 | Cả cửa hàng có quá ít dữ liệu để huấn luyện | Mọi mặt hàng dùng cách dự phòng. | `short_history` |
 
 Gợi ý sinh từ cách dự phòng phải mang `method: fallback_baseline` để giao diện nói rõ với người dùng.
@@ -205,4 +205,4 @@ Theo [trang bộ dữ liệu](https://huggingface.co/datasets/Dingdong-Inc/Fresh
 - Lưới mức phân vị cụ thể (xem [Mô-đun B, mục 6](Mo-dun-B-Du-bao-nhu-cau.md#6-suy-luận)).
 - Các ngưỡng "không đủ dữ liệu" ở mục 9.
 - Số ngày backtest K trong ứng dụng.
-- Ý nghĩa của giá trị 1 trong `hours_stock_status` (xem [Mô-đun A, mục 2](Mo-dun-A-Phuc-hoi-nhu-cau.md#2-đầu-vào-và-đầu-ra)).
+- Trước khi áp dụng quy ước giờ bán ngoài mẫu FreshRetailNet đã kiểm tra, đo theo giờ trên toàn mẫu 50 chuỗi và mẫu nhiều cửa hàng. [Mô-đun A, mục 2](Mo-dun-A-Phuc-hoi-nhu-cau.md#2-đầu-vào-và-đầu-ra).

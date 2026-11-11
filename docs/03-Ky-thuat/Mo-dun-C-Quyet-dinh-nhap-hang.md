@@ -1,6 +1,6 @@
 # Mô-đun C: Chọn lượng nhập theo chi phí
 
-> **Trạng thái:** thiết kế. `FRESYN-ml/src/fresyn_ml/decision/__init__.py` rỗng. Mô hình tồn kho một kỳ (newsvendor), công thức α và việc người dùng tự đặt chi phí là **[Kế hoạch]** của nhóm. Cách tra trong dãy phân vị, các điều kiện kiểm tra và cách xử lý biên là **[Đề xuất]**. Quy tắc về tồn kho, giao hàng và quy cách đặt là **[Chưa quyết định]**.
+> **Thiết kế MVP được nhóm duyệt ngày 11/11/2026.** Mô-đun C dùng bài toán tồn kho một kỳ và hai chi phí người dùng nhập để tính mức hàng nên có cho ngày đích. Mục 5 ghi các giả định vận hành. Nội suy và xử lý biên ở mục 3 là đề xuất triển khai.
 
 ## 1. Mô-đun này làm gì
 
@@ -25,7 +25,7 @@ Vị trí mã dự kiến: `FRESYN-ml/src/fresyn_ml/decision/`. Backend gọi m�
 | Tên | Kiểu | Ý nghĩa |
 |---|---|---|
 | α | Số trong khoảng 0 đến 1 | Mức phân vị được chọn. |
-| Lượng nhập | Số ≥ 0, cùng đơn vị với lượng bán | Mức hàng nên có cho ngày mai. |
+| `recommended_qty` | Số ≥ 0, cùng đơn vị với lượng bán | Mức hàng nên có cho ngày đích. |
 | Cảnh báo | Danh sách mã | Ví dụ `alpha_clamped` khi α nằm ngoài dãy phân vị. |
 
 ## 3. Công thức và vì sao đúng
@@ -113,7 +113,7 @@ c_d × max(q − D, 0) + c_t × max(D − q, 0)
 
 ## 5. Từ "mức hàng nên có" tới "lượng phải đặt"
 
-Con số mô-đun C trả về là **mức hàng nên có trên kệ cho ngày mai**, trong mô hình một kỳ: mỗi sáng kệ trống, hàng nhập về bán trong một ngày. Cửa hàng thật có thể khác ở ba điểm. Cả ba **chưa được nhóm chốt** và **chưa được áp dụng** trong thiết kế:
+API và giao diện ghi **“Mức hàng nên có cho ngày …”** với ngày đích bằng ngày liền sau ngày cuối trong bộ dữ liệu. MVP giả định hàng tới trước giờ mở cửa ngày đích. Kết quả chưa trừ tồn dùng được từ hôm trước và chưa làm tròn theo quy cách đặt. Bảng sau ghi các thông tin cần khảo sát để tính lượng đặt thực tế sau MVP.
 
 | Điểm | Thực tế có thể là | Ảnh hưởng tới lượng đặt | Cần gì để xử lý |
 |---|---|---|---|
@@ -121,14 +121,17 @@ Con số mô-đun C trả về là **mức hàng nên có trên kệ cho ngày m
 | **Thời gian giao hàng** | Đặt hôm nay, hai ngày sau mới có hàng. | Phải dự báo cho ngày hàng về chứ không phải ngày mai. | Thời gian giao theo mặt hàng hoặc nhà cung cấp, và dự báo xa hơn một ngày ở mô-đun B. |
 | **Quy cách đặt hàng** | Chỉ đặt được theo thùng 10 kg hoặc theo bó. | Lượng đặt phải làm tròn theo quy cách. | Quy cách theo mặt hàng, và quy tắc làm tròn lên hay xuống. |
 
-Không lập trình ba điểm này theo phỏng đoán. Cho tới khi nhóm chốt, API trả kèm trường `assumptions` nói rõ chúng chưa được áp dụng, và giao diện hiển thị điều đó (xem [Giao diện người dùng, mục 4.4](Giao-dien-nguoi-dung.md#44-gợi-ý-nhập)).
+API trả ngày đích và các giả định vận hành cùng `recommended_qty`. Giao diện hiển thị chúng cạnh con số gợi ý. [Giao diện người dùng](Giao-dien-nguoi-dung.md#44-gợi-ý-nhập).
 
-Khi thêm, cả ba nên là các bước riêng **sau** phép tra phân vị, để công thức lõi ở mục 3 không đổi.
+Khi mở rộng, thời gian giao quyết định ngày đích trước khi dự báo. Tồn dùng được và quy cách đặt được áp dụng sau bước chọn mức hàng.
 
-## 6. Vấn đề còn bỏ ngỏ
+## 6. Hướng dẫn ước tính chi phí trong demo
 
-- Ba điểm ở mục 5. Cũng có trong [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md).
-- **Chủ cửa hàng ước tính `c_d` và `c_t` thế nào.** Hồ sơ chỉ nói người dùng tự đặt hoặc thử các kịch bản. Một cách hiểu thường gặp của bài toán newsvendor là: chi phí dư bằng giá vốn trừ đi số tiền thu hồi được khi bán giảm giá, chi phí thiếu bằng phần lãi mất đi (giá bán trừ giá vốn). Cách hiểu này **chưa được nhóm chốt** và cần kiểm tra với cửa hàng thật trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md), vì chi phí thiếu còn có thể gồm việc mất khách về lâu dài.
+Với một đơn vị bán, người dùng có thể ước tính `c_d = giá vốn − giá trị thu hồi` và `c_t = giá bán − giá vốn`. Nhập hai chi phí dương cùng đơn vị. Đây là giả định kịch bản. Khi chỉ biết tỷ lệ, dùng hai trọng số dương, chẳng hạn `c_d = 1`, `c_t = 3` cho α = 0,75. Hiển thị chi phí theo đơn vị kịch bản khi dùng trọng số hoặc lượng bán `normalized`.
+Xác minh cách tính thực tế, giá trị thu hồi và lãi mất đi trong [khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
+
+Các chi tiết còn cần thử nghiệm:
+
 - Có hiển thị chi phí kỳ vọng của lượng nhập đề xuất không. Tính được gần đúng từ dãy phân vị, nhưng chưa có trong kế hoạch.
 - Nội suy tuyến tính hay cách tra khác giữa các mức.
 - Giá trị chi phí mặc định cho các kịch bản backtest trong `FRESYN-ml/configs/cost.yaml`. Kế hoạch đánh giá thử α từ 0,3 đến 0,9.

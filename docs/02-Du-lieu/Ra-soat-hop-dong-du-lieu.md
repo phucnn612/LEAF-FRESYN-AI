@@ -1,8 +1,8 @@
 # Rà soát hợp đồng dữ liệu (Phase 03 của lộ trình backend)
 
-Tài liệu này ghi kết quả rà soát đợt khảo sát dữ liệu và hợp đồng CSV, gồm bằng chứng đã có, các quyết định Backend và ML cần thống nhất, và những phản biện rút ra khi đối chiếu với mã. Nó thay thế báo cáo rà soát riêng từng nằm ở gốc kho.
+Tài liệu này ghi kết quả rà soát đợt khảo sát dữ liệu và hợp đồng CSV, gồm bằng chứng đã có, các quyết định MVP của nhóm, và những phản biện rút ra khi đối chiếu với mã. Nó thay thế báo cáo rà soát riêng từng nằm ở gốc kho.
 
-> **Trạng thái:** đề xuất để nhóm duyệt, ghi ngày 11/11/2026. Hợp đồng CSV 0.1, Data Contract và ERD đều chưa được duyệt. Mọi con số về dữ liệu nghiên cứu đến từ một mẫu **50 chuỗi của một cửa hàng** (ID 18). Các phép đo do người rà soát chạy trên máy cá nhân được ghi riêng ở mục 4.
+> **Trạng thái:** nhóm FRESYN đã duyệt hợp đồng CSV 0.1 và các lựa chọn MVP ngày 11/11/2026. Duyệt migration còn phụ thuộc việc đối chiếu ERD với ca trình diễn và backtest. Mọi con số về dữ liệu nghiên cứu đến từ một mẫu **50 chuỗi của một cửa hàng** (ID 18). Các phép đo do người rà soát chạy trên máy cá nhân được ghi riêng ở mục 4.
 
 **Cách gọi phase.** Lộ trình backend và lộ trình chung đánh số phase khác nhau, nên tài liệu này dùng tiền tố: **BE-03** là "Data exploration" của [lộ trình backend](../06-Lo-trinh/Lo-trinh-backend.md), **Phase 3** là mô-đun C của [lộ trình chung](../06-Lo-trinh/Lo-trinh-tong-the.md). Công việc của BE-03 tương ứng Phase 1 của lộ trình chung.
 
@@ -14,7 +14,7 @@ Tài liệu này ghi kết quả rà soát đợt khảo sát dữ liệu và h�
 - Có [ERD PostgreSQL đề xuất](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) và danh sách điểm lệch giữa ERD và CSV.
 - **6 bài kiểm thử của `fresyn_ml` qua.** Bản báo cáo gốc ghi bài kiểm thử đã qua ở lần trước mà không chạy lại. Ngày 11/11/2026 người rà soát chạy lại ở máy cá nhân (Python 3.14.7, Windows): 6 bài qua. CI của `FRESYN-ml` trên `main` cũng xanh.
 
-## 2. Vấn đề còn tồn tại và bằng chứng
+## 2. Hiện trạng ghi nhận trước khi nhóm duyệt MVP
 
 | Vấn đề | Bằng chứng và ý nghĩa |
 |---|---|
@@ -25,24 +25,24 @@ Tài liệu này ghi kết quả rà soát đợt khảo sát dữ liệu và h�
 | **Độ chính xác số chưa chốt** | Tổng bán theo giờ và theo ngày chênh tối đa khoảng `1,78e-15` do biểu diễn số. CSV cho sai lệch tối đa `0,000001`; ERD đề xuất `numeric(20,6)` nhưng chưa quy định cách làm tròn trước khi lưu. |
 | **Vòng đời dữ liệu và kết quả chưa chốt** | ERD đề xuất bộ dữ liệu active và lượt chạy `succeeded`, nhưng chưa quyết định đầy đủ retry, chạy đồng thời và lượt nào được phục vụ. |
 
-## 3. Mười quyết định Backend và ML cần thống nhất
+<a id="3-mười-quyết-định-backend-và-ml-cần-thống-nhất"></a>
 
-Phương án in đậm là **đề xuất cho MVP**, chưa được duyệt. Cột cuối nêu liên hệ với các quyết định đã ghi ở [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+## 3. Mười quyết định Backend và ML dùng cho MVP
 
-| # | Quyết định | Phương án và đánh đổi | Đề xuất MVP và ảnh hưởng ERD | Liên hệ |
-|---|---|---|---|---|
-| 1 | Tên sản phẩm có bắt buộc không? | **A. Cho phép thiếu tên:** nhập được dữ liệu nghiên cứu, giao diện cần cách hiển thị thay thế. B. Bắt buộc tên: dễ hiển thị nhưng phải bổ sung tên giả hoặc từ chối nguồn không có tên. | **Chọn A**; hiển thị mã sản phẩm khi thiếu tên, không lưu mã đó như tên thật. ERD: đổi `dataset_product.name` thành `NULL`. | |
-| 2 | Nhận diện sản phẩm qua các lần tải thế nào? | **A. Dùng `(store_id, external_code)` ổn định:** đơn giản, giữ được chi phí; phụ thuộc POS không tái sử dụng mã. B. Mỗi lần tải là sản phẩm mới: tránh ghép nhầm nhưng mất liên kết chi phí và lịch sử. | **Chọn A**, nhưng chặn hoặc yêu cầu đối soát khi cùng mã đổi ý nghĩa hoặc đơn vị; không tự chuyển chi phí. ERD: giữ khóa duy nhất của `product`, chốt quy tắc đối soát. Cần xác nhận từ phía sản phẩm và cửa hàng. | |
-| 3 | Đơn vị lượng bán quản lý thế nào? | **A. Bắt buộc đơn vị cho từng sản phẩm:** rõ nghĩa, khớp CSV 0.1; cần xử lý khi đơn vị đổi giữa các lần tải. B. Cho phép thiếu đơn vị: dễ nhận tệp hơn nhưng khó dùng chi phí và so sánh. | **Chọn A**; lưu `normalized` cho dữ liệu nghiên cứu và đơn vị thực tế do POS cung cấp. Không quy đổi tự động. ERD: cân nhắc `dataset_product.unit NOT NULL`. Xem phản biện ở mục 5. | |
-| 4 | Nhận tệp thiếu bán giờ hoặc tín hiệu hết hàng không? | **A. Nhận dữ liệu ngày hợp lệ, cảnh báo khả năng xử lý:** nhập được nhiều nguồn; mô-đun A có thể không phục hồi được. B. Bắt buộc đủ dữ liệu giờ và hết hàng: đầu vào rõ hơn nhưng nhiều POS không đáp ứng. | **Chọn A**; giữ ba trạng thái hết hàng: có, không, chưa biết. ERD: giữ `is_stockout NULL`; cân nhắc `sales_hourly.sale_qty NULL` hoặc tách bảng tín hiệu. Không biến thiếu thành `0`. | Sửa [Mô-đun A, mục 7](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu) |
-| 5 | Số giờ hết hàng và thời gian hiểu thế nào? | **A. Giữ cờ giờ và tính tổng theo khoảng đã ghi rõ:** tránh hiểu `[6,22)` là cả ngày. B. Chỉ lưu một tổng ngày: dễ đọc nhưng mất thông tin khoảng giờ. | **Chọn A**; lưu ngày theo lịch cửa hàng, giờ 0 đến 23 và múi giờ IANA; làm rõ giờ mở cửa, ngày đổi giờ và khoảng tính trước khi hỗ trợ POS. ERD: `store.timezone`, `sales_hourly`, cách lưu hoặc suy `sales_daily.stockout_hours`. Xem phản biện 1 ở mục 5. | |
-| 6 | Làm tròn và đối soát lượng bán ra sao? | **A. Quy định độ chính xác và làm tròn thống nhất trước khi ghi:** phù hợp `numeric`; cần xử lý khi tổng các giờ sau làm tròn khác ngày. B. Giữ số float: tiện cho ML nhưng khó đối soát chính xác trong cơ sở dữ liệu. | **Ưu tiên A**, giữ `numeric(20,6)` sau khi ML xác nhận đủ chính xác; chốt quy tắc nhập quá 6 chữ số thập phân và so sánh tổng giờ và ngày trước **và sau** chuyển đổi. | |
-| 7 | Mỗi CSV là toàn bộ lịch sử hay phần bổ sung? | **A. Mỗi tệp là một bản chụp đầy đủ:** đơn giản, dễ tái lập; cửa hàng phải xuất đủ lịch sử mỗi lần. B. Tệp bổ sung: tiện cho cập nhật nhỏ nhưng cần xử lý trùng, sửa lịch sử và ghép dữ liệu. | **Chọn A cho MVP**; giữ bộ dữ liệu cũ đến khi lượt xử lý bộ mới thành công. Cần xác nhận cách xuất dữ liệu với cửa hàng. | QĐ-07 |
-| 8 | Retry và chọn kết quả hiển thị thế nào? | **A. Retry tạo lượt mới:** dễ truy vết; cần lưu thêm lượt và chọn rõ lượt phục vụ. B. Dùng lại lượt cũ: ít bản ghi nhưng khó theo dõi lỗi và retry. | **Chọn A**; chỉ xuất bản kết quả thành công, chốt một lượt active cho mỗi bộ dữ liệu và quy tắc đồng thời trong giao dịch. ERD: `pipeline_run`, `run_product`, có thể thêm `active_run_id`. | |
-| 9 | Lưu dự báo và mốc thời gian ML thế nào? | **A. Lưu phân vị theo sản phẩm, ngày đích, phương pháp, mốc dự báo:** đổi chi phí không cần chạy lại mô hình; cần chốt lưới phân vị và metadata. B. Chỉ lưu lượng nhập cuối: ít dữ liệu nhưng khó đổi chi phí và kiểm tra lại. | **Chọn A**; lưu `forecast_origin_date`, phiên bản dữ liệu, mã, cấu hình, phương pháp. ML chốt lưới, cutoff và fallback; kiểm thử chống dùng dữ liệu tương lai ở Phase 2. | QĐ-03 |
-| 10 | Ai kiểm tra dữ liệu CSV? | **A. Backend kiểm tra tệp, ML cung cấp hàm kiểm tra nội dung dùng chung:** một bộ quy tắc; backend phụ thuộc gói ML. B. Mỗi bên tự kiểm tra: độc lập nhưng dễ lệch. | **Chọn A**. Phân biệt lỗi khiến tệp bị từ chối với cảnh báo "chưa đủ cho mô hình". Nơi lưu cảnh báo: `run_product.warnings`. Xem phản biện 2 ở mục 5. | QĐ-11 |
+| Nội dung | Phương án nhóm duyệt ngày 11/11/2026 |
+|---|---|
+| 1. Tên sản phẩm | Cho phép thiếu tên. Giao diện hiển thị mã nếu thiếu, giữ tên trống trong dữ liệu. |
+| 2. Mã sản phẩm | Dùng cặp cửa hàng và mã POS. Khi phát hiện mã đổi đơn vị hoặc được tái sử dụng, đối soát trước khi kế thừa chi phí. |
+| 3. Đơn vị | Mỗi dòng có `quantity_unit`, một đơn vị cho mỗi mã trong cùng bản chụp. `normalized` dành riêng cho nghiên cứu. |
+| 4. Tệp chỉ có doanh số ngày | Nhận dữ liệu ngày hợp lệ. Giữ cờ giờ ba trạng thái và phát cảnh báo khi thiếu tín hiệu phục hồi. |
+| 5. Giờ bán | Lưu ngày theo lịch cửa hàng, giữ cờ theo giờ. Với mẫu cửa hàng 18 dùng 06 đến hết 21. Mở rộng quy ước sau khi đo trên nhiều cửa hàng. Với POS thật cần xác minh giờ bán và quy ước ghi cờ. |
+| 6. Số lượng | Kiểm tra chênh lệch tổng giờ/ngày trước làm tròn bằng số thập phân với sai số tuyệt đối `0.000001`. Lưu sáu chữ số lẻ trong `numeric(20,6)`, tính cả sai số làm tròn của 24 giờ và ngày khi đối soát sau lưu. |
+| 7. Bản chụp | Mỗi CSV là toàn bộ lịch sử của một cửa hàng. Giữ bộ đang dùng cho đến khi bộ mới xử lý thành công. |
+| 8. Chạy lại | Tạo lượt mới, giữ lịch sử lỗi. Mỗi cửa hàng chỉ có một lượt xử lý tại một thời điểm. Chuyển bộ dữ liệu và lượt thành công cùng giao dịch sau khi ghi đủ kết quả. |
+| 9. Dự báo | Lưu các phân vị theo mặt hàng, ngày gốc, ngày đích, phương pháp và lượt chạy. Dùng cùng lưới khi so sánh. ML chọn lưới và ngưỡng đủ lịch sử bằng backtest theo thời gian. |
+| 10. Kiểm tra CSV | Backend kiểm tra an toàn tệp. Dữ liệu/ML duy trì quy tắc nội dung tại `fresyn_ml.data.validate_csv`. Trả tổng lỗi và tối đa 100 lỗi chi tiết. Đo lại hiệu năng trước tích hợp đồng bộ. |
 
-Hai nội dung cần thêm ý kiến của **sản phẩm và cửa hàng**, bên cạnh Backend và ML: tính ổn định của mã SKU, và khả năng xuất đủ lịch sử cùng tín hiệu hết hàng từ POS.
+Chi tiết hành vi và ca nghiệm thu nằm trong [CSV 0.1](Dac-ta-CSV-dau-vao.md) và [Data Contract](../03-Ky-thuat/Data-Contract-Backend-ML.md). Cách cửa hàng giữ mã SKU, xuất toàn bộ lịch sử và ghi hết hàng cần xác minh bằng tệp POS thật.
 
 ## 4. Phép đo bổ sung của người rà soát
 
@@ -74,9 +74,11 @@ Trong khung 6 đến 21 giờ của mẫu này, lượng bán ở các giờ b�
 | Ngày kiểu Việt Nam `01/06/2024` | `invalid_date` |
 | Tệp phân cách bằng dấu chấm phẩy | `missing_column` cho mọi cột, và `unsupported_column` |
 | Tên cột viết hoa (`SALE_QTY`) | `missing_column` và `unsupported_column` |
-| `1_000`, `1e3`, `+2` | **Hợp lệ** (đặc tả nói không ghi dấu ngăn nghìn) |
+| `1_000`, `1e3`, `+2` | Mã tại lần đo chấp nhận cả ba. Hợp đồng MVP đã duyệt yêu cầu từ chối. |
 
 ## 5. Phản biện và đề xuất sửa
+
+Các ghi nhận dưới đây xuất phát từ lần rà soát trước khi nhóm chốt MVP. Mục 3 ghi lựa chọn đã duyệt, mục 6 theo dõi công việc còn lại.
 
 **Phản biện 1: cờ hết hàng ngoài khung 6 đến 21 giờ có thể làm sai mô-đun A.** Báo cáo gốc dùng con số 2.654/4.850 chỉ để xác nhận khung giờ. Con số đó còn cho biết khoảng **45% dòng (2.196/4.850) có cờ `1` ở giờ 22** (train 2.064/4.500, eval 132/350). Đo trên tệp mẫu ở mục 4 cho thấy cờ `1` nhiều ở ngoài khung nhưng lượng bán ở đó gần như bằng không, nên nhiều khả năng chúng nghĩa là "đóng cửa" hoặc "không theo dõi", không phải hết hàng. Nếu mô-đun A đọc cả 24 cờ, nó sẽ "phục hồi" nhu cầu cho các giờ không bán. Đây là suy luận từ hai chuỗi và từ một con số tổng hợp; cần kiểm lại trên cả mẫu 50 chuỗi.
 
@@ -86,30 +88,24 @@ Trong khung 6 đến 21 giờ của mẫu này, lượng bán ở các giờ b�
 **Phản biện 2: hàm kiểm tra quá chậm cho thiết kế "kiểm tra đồng bộ khi tải lên".** [Backend và API](../03-Ky-thuat/Backend-va-API.md) để việc kiểm tra chạy ngay trong yêu cầu tải lên. 45 giây cho 73.000 dòng dễ vượt thời gian chờ của trình duyệt, và tệp sai hàng loạt trả về phản hồi hàng chục nghìn lỗi.
 
 - Viết lại vòng lặp từng dòng thành phép tính theo cột.
-- Giới hạn số lỗi trả về (ví dụ 100 lỗi đầu kèm tổng số lỗi).
+- Trả tổng số lỗi và tối đa 100 lỗi chi tiết.
 - Có bài kiểm thử đo thời gian trên bảng cỡ một cửa hàng.
 
-**Phản biện 3: đặc tả và mã lệch nhau.** Đặc tả ghi "không ghi dấu ngăn nghìn" nhưng mã nhận `1_000`. Ký hiệu khoa học (`1e3`) và dấu cộng đứng trước chưa được đặc tả. Cần chốt có cho phép không, rồi sửa mã hoặc đặc tả cho khớp.
+**Phản biện 3: đặc tả và mã lệch nhau.** Đặc tả ghi "không ghi dấu ngăn nghìn" nhưng mã nhận `1_000`. Tại thời điểm rà soát, đặc tả còn thiếu quy tắc cho `1e3` và `+2`. CSV 0.1 đã duyệt yêu cầu báo lỗi cho cả ba dạng, cần sửa mã.
 
 **Phản biện 4: người dùng đích có thể bị từ chối ngay tệp đầu tiên.** Excel cài định dạng Việt Nam thường xuất dấu `;`, số thập phân `2,5` và ngày `01/06/2024`. Cả ba đều bị từ chối theo đặc tả 0.1. Không cần đổi đặc tả ngay, nhưng câu hỏi "tệp xuất từ POS thật của cửa hàng trông thế nào" nên đứng đầu danh sách khảo sát ([Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md)).
 
-**Phản biện 5: quyết định 3 (bắt buộc cột đơn vị trên từng dòng) có thể khó với POS thật.** Tệp xuất từ POS thường không có cột đơn vị. Cân nhắc cho người dùng chọn đơn vị theo mặt hàng trên giao diện thay vì bắt buộc trong tệp. Cần khảo sát để biết.
+**Phản biện 5: quyết định 3 (bắt buộc cột đơn vị trên từng dòng) có thể khó với POS thật.** Tệp xuất từ POS thường không có cột đơn vị. MVP giữ cột đơn vị bắt buộc. Khảo sát tệp xuất thật trước khi xem xét thêm bước gán đơn vị khi nhập.
 
 **Phản biện 6: mẫu thiên lệch.** Chọn cửa hàng có nhiều sản phẩm nhất là chọn một cửa hàng lớn, không điển hình, và quy ước khung 6 đến 21 giờ mới được xác nhận trên một cửa hàng. Lấy thêm một mẫu nhỏ trải trên khoảng 10 cửa hàng cho biết quy ước này có đúng chung không với chi phí thấp.
 
 ## 6. Việc cần làm tiếp
 
-Phase 04 của lộ trình backend là giai đoạn thảo luận và hoàn thiện schema, nên không cần schema đã được duyệt để bắt đầu.
+- [x] Ghi nhận giới hạn của mẫu nghiên cứu, phép đo ban đầu và các chỗ lệch giữa hợp đồng CSV và bản thảo ERD.
+- [x] Nhóm duyệt CSV 0.1, hợp đồng Backend–ML và các quy tắc MVP tại mục 3.
+- [ ] Dữ liệu/ML sửa `validate_csv` cho đúng quy tắc số, đếm đủ lỗi và chỉ giữ tối đa 100 chi tiết. Cùng Backend chạy lại hai ca hiệu năng ở mục 4 và so với giới hạn chờ của API trước khi dùng đồng bộ.
+- [ ] Dữ liệu/ML đo cờ và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và mẫu nhiều cửa hàng. Ghi phạm vi và kết quả vào [báo cáo chất lượng](Kiem-tra-chat-luong-du-lieu.md).
+- [ ] Nhóm sản phẩm xác minh mã, đơn vị, định dạng xuất, giờ bán và tín hiệu hết hàng tại [khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
+- [ ] Backend và ML rà từng bảng của ERD theo ca trình diễn và backtest đã cam kết. Kiểm tra ngày có 24 lượng lẻ qua một lần ghi/đọc và ca tải bộ mới thất bại vẫn xem được lượt cũ. Ghi kết quả duyệt lược đồ trước khi chuyển BE-05.
 
-- [x] Có kết quả khảo sát, giới hạn mẫu và nguồn dữ liệu để đối chiếu.
-- [x] Có hợp đồng CSV, Data Contract và ERD ở dạng đề xuất.
-- [x] Có danh sách khác biệt cụ thể giữa hợp đồng CSV và ERD.
-- [ ] Backend và ML cùng rà soát các đề xuất; ghi người chịu trách nhiệm và các vấn đề cần hỏi sản phẩm và cửa hàng.
-- [ ] Kiểm tra lại các giả định cần dữ liệu POS thật; mục nào chưa xác minh được ghi rõ là giả định của MVP.
-- [ ] Sửa `validate_csv`: viết lại theo phép tính cột, giới hạn số lỗi trả về, thêm bài đo thời gian (phản biện 2).
-- [ ] Chốt quy tắc cho `1_000`, `1e3`, `+2` và sửa mã hoặc đặc tả (phản biện 3).
-- [ ] Đo cờ và lượng bán theo giờ trên cả mẫu 50 chuỗi và một mẫu nhiều cửa hàng; ghi vào báo cáo chất lượng (phản biện 1 và 6).
-- [ ] Trong BE-04: cập nhật thống nhất hợp đồng CSV, Data Contract, các quyết định kỹ thuật và ERD theo kết quả thảo luận.
-- [ ] **Để kết thúc BE-04 và bắt đầu BE-05:** nhóm phê duyệt schema và hợp đồng, đồng thời xử lý các vấn đề còn mở có ảnh hưởng tới migration.
-
-Trạng thái phase ghi ở [bảng theo dõi](../06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái), không ghi lại ở đây (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)).
+Trạng thái phase nằm ở [bảng theo dõi](../06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).

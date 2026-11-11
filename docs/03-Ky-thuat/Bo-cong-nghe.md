@@ -36,7 +36,7 @@ Cột "Hiện trạng" ghi những gì có trong kho ở commit `ef54c6b`. Cột
 | Python + FastAPI | `FRESYN-backend/app/main.py` có một endpoint `/health`. | Dùng. [Kế hoạch] | Cung cấp API. | Cùng ngôn ngữ với phần học máy nên gọi thẳng được `fresyn_ml`. | Không có. | Cần khi làm API (tuần 3) |
 | Pydantic | Pydantic Settings đã dùng cho cấu hình (`app/config.py`). Chưa có schema API. | Dùng. [Đề xuất] | Khai báo và kiểm tra dữ liệu vào ra của API. | Đi kèm FastAPI. | Không có. | Cần khi làm API |
 | OpenAPI + Swagger UI | Đã có sẵn tại `/docs` và `/openapi.json`. | Dùng. [Đề xuất] | Tài liệu API tự sinh. | FastAPI sinh sẵn từ schema, không tốn công. Frontend dùng làm nguồn tham chiếu. | Không có. | Có sẵn khi có API |
-| PostgreSQL | Có dịch vụ PostgreSQL 17 trong `FRESYN-infra/docker-compose.yml`. | Dùng cho dữ liệu vận hành. [Đề xuất, cần xác nhận] | Lưu mặt hàng, lịch sử bán đã nhập, kết quả, chi phí. | Xem mục 3.6. | Thêm một thứ phải chạy. | Cần khi làm API |
+| PostgreSQL | Compose đã có dịch vụ PostgreSQL 17. | Dùng cho dữ liệu vận hành. [Đã chốt cho MVP] | Lưu mặt hàng, lịch sử bán đã nhập, kết quả và chi phí. | Xem mục 3.6. | Cần dịch vụ cơ sở dữ liệu. | Cần khi làm API |
 | SQLAlchemy | Đã cấu hình (`app/database.py`), chưa có bảng. | Dùng. [Đề xuất] | Truy cập cơ sở dữ liệu từ Python. | Không phụ thuộc chặt vào một hệ CSDL, dễ đổi nếu nhóm chọn khác. | Thêm một lớp phải học. | Cần khi làm API |
 | Alembic | Đã cấu hình, chưa có migration. | Dùng. [Đề xuất] | Quản lý thay đổi cấu trúc bảng (migration). | Lược đồ sẽ đổi nhiều lần trong MVP, cần cách đổi có ghi lại. | Phải viết migration cho mỗi thay đổi. | Cần khi có bảng đầu tiên |
 | JWT + băm mật khẩu | Chưa có. | **Chưa làm trong MVP.** [Đề xuất, cần xác nhận] | Đăng nhập. | Xem mục 3.6. | | Để sau |
@@ -98,7 +98,7 @@ Xem bảng ở [Kiến trúc hệ thống, mục 5](Kien-truc-he-thong.md#5-vi�
 
 **PostgreSQL.** Nhu cầu cụ thể của MVP là giữ lại ba thứ giữa các lần mở ứng dụng: dữ liệu bán đã nhập, kết quả xử lý (nhu cầu phục hồi, phân vị), và chi phí người dùng đã đặt cho từng mặt hàng. Không có nơi lưu thì mỗi lần mở lại phải tải tệp và chờ xử lý lại.
 
-Trong hồ sơ, nhóm chỉ ghi PostgreSQL là lựa chọn có điều kiện, "nếu cần lưu người dùng hoặc lịch sử phiên". Lượng dữ liệu của một cửa hàng nhỏ đến mức SQLite (một tệp, không cần máy chủ) cũng chứa được. Tài liệu này đề xuất PostgreSQL vì hai lý do: nền tảng thuê ngoài thường không giữ tệp trên đĩa (xem 3.7), và dùng cùng một hệ CSDL ở máy cá nhân lẫn khi triển khai tránh được lỗi khác biệt. Đây là điểm cần nhóm xác nhận ([QĐ-02](Quyet-dinh-ky-thuat.md)).
+Nhóm chọn PostgreSQL để dùng cùng hệ cơ sở dữ liệu từ lúc phát triển đến bản demo. Tập bảng và ràng buộc được duyệt qua luồng trình diễn và backtest trước khi tạo migration. [QĐ-02](Quyet-dinh-ky-thuat.md).
 
 Trong hai tuần đầu (dữ liệu, mô hình, backtest) **không cần cơ sở dữ liệu nào**. Phần nghiên cứu đọc và ghi tệp Parquet.
 

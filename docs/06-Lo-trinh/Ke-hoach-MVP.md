@@ -4,7 +4,7 @@ Kế hoạch chi tiết cho **Phase 0 đến 9**, từ kho mã trống tới b�
 
 **Mục tiêu MVP:** chạy được luồng từ CSV đến gợi ý nhập cho nhiều mặt hàng tại một cửa hàng, kèm so sánh với phương pháp cơ sở và chi phí mô phỏng.
 
-> **Trạng thái:** đề xuất để nhóm duyệt. Hạn dự thi chưa có ngày cụ thể nên không có số tuần cho từng phase. Khung bốn tuần trong hồ sơ dự thi (tuần 1 khảo sát dữ liệu và baseline, tuần 2 mô hình và backtest, tuần 3 API và giao diện, tuần 4 đánh giá, slide, video) khớp thô với các phase như sau: tuần 1 là Phase 0 đến 2, tuần 2 là Phase 3 đến 6, tuần 3 là Phase 7 và 8, tuần 4 là Phase 9. Đây là phép đối chiếu để tham khảo, không phải cam kết.
+> Nhóm Fresyn chốt 10 phương án thiết kế cho MVP một cửa hàng ngày 11/11/2026. Các ô bên dưới theo dõi việc triển khai và kiểm chứng. Lịch bốn tuần trong hồ sơ dự thi là dự kiến, chờ ngày thi cụ thể.
 
 ## Luồng làm việc của một phase
 
@@ -71,8 +71,8 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 - [x] **Kiểm tra ý nghĩa giá trị 1 của `hours_stock_status`** bằng cách so với `stock_hour6_22_cnt`. Ghi kết quả. Đây là việc phải làm trước khi viết mô-đun A.
 - [x] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
 - [x] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung.
-- [ ] Duyệt quy tắc kiểm tra dữ liệu đã được đề xuất và viết thành hàm trong `fresyn_ml.data`: nhận bảng đã đọc, trả danh sách lỗi theo dòng, cột và mã lỗi. Backend sẽ gọi hàm này khi nhận tệp. Kiểm tra an toàn tệp (kích thước, mã hóa) là việc của backend ở Phase 7. Xem đề xuất [QĐ-11](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
-- [ ] Sửa `validate_csv` sau rà soát: viết lại theo phép tính cột (hiện 45 giây cho 73.000 dòng), giới hạn số lỗi trả về, chốt quy tắc cho `1_000`, `1e3`, `+2`. Xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#6-việc-cần-làm-tiếp).
+- [x] Chốt CSV 0.1 và trách nhiệm kiểm tra. Backend đọc tệp, nhóm dữ liệu và ML quản lý quy tắc nội dung trong `fresyn_ml.data`. Xem [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
+- [ ] Sửa `validate_csv` để từ chối `1_000`, `1e3`, `+2`, trả tổng số lỗi và tối đa 100 lỗi chi tiết. Chạy lại hai ca 73.000 dòng (hợp lệ và sai hàng loạt), so với giới hạn chờ của API trước khi tích hợp kiểm tra đồng bộ. Xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md).
 - [ ] Đo cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và một mẫu nhiều cửa hàng, vì cờ ngoài khung 6 đến 21 giờ có thể là giờ đóng cửa.
 - [x] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
 
@@ -92,7 +92,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 - [ ] Các hàm MAE, WAPE, bias.
 - [ ] Cách chia dữ liệu theo thứ tự thời gian (90 ngày huấn luyện, 7 ngày đánh giá, giữ như bộ gốc).
-- [ ] Một backtest cho một phương pháp cơ sở (trung bình trượt 7 ngày).
+- [ ] Backtest cuốn chiếu cho trung bình 7 ngày. Tạo phân vị từ sai số lịch sử quan sát được của chính phương pháp, ghi số ngày hiệu chỉnh và tỷ lệ ngày có kết quả. Xem [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
 - [ ] Bài kiểm thử "cắt tương lai": xóa dữ liệu từ ngày D trở đi không làm đổi đặc trưng và nhu cầu phục hồi của các ngày trước D.
 - [ ] Hàm giả lập hết hàng trên ngày còn hàng cả ngày (để kiểm chứng mô-đun A).
 
@@ -115,7 +115,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 - [ ] Công thức `α = c_t / (c_t + c_d)` và nội suy giữa hai mức phân vị.
 - [ ] Từ chối chi phí bằng 0, âm hoặc không phải số.
-- [ ] Viết thành chuỗi bước: tra phân vị (làm xong), tồn kho và quy cách (để trống, có chỗ nối).
+- [ ] Trả mức hàng nên có cho ngày sau ngày cuối trong tệp, kèm giả định hàng về trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo thùng/bó.
 - [ ] Hàm chi phí mô phỏng cho backtest.
 - [ ] Toàn bộ bài kiểm thử liệt kê ở [Mô-đun C, mục 4](../03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra).
 
@@ -175,11 +175,11 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** biến hàm điều phối của Phase 5 thành dịch vụ mà giao diện gọi được.
 
-- [ ] Duyệt ERD cùng kết quả Phase 1, rồi chốt tập bảng cho bản trình diễn. Bản đề xuất 11 bảng nằm trên nhánh làm việc hiện tại và chưa phải lược đồ được duyệt; các điểm cần xem ghi ở [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md#về-kỹ-thuật). Sơ đồ sơ bộ ở [Lưu trữ dữ liệu](../03-Ky-thuat/Luu-tru-du-lieu.md). Không viết migration trước khi duyệt.
+- [ ] Đối chiếu 11 bảng trong [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) với từng bước tải CSV → xử lý → xem dự báo → đổi chi phí → tải bộ mới lỗi → xem lại kết quả cũ và nhu cầu backtest. Duyệt tập bảng, trường và ràng buộc phục vụ các bước đó trước migration.
 - [ ] Migration cho các bảng đó.
-- [ ] Tải tệp: backend kiểm tra an toàn tệp, gọi hàm kiểm tra dữ liệu của `fresyn_ml` (đề xuất QĐ-11), trả lỗi theo dòng và cột, rồi lưu. Tạo lượt xử lý chạy nền, ghi trạng thái.
+- [ ] Backend đọc CSV, gọi `validate_csv` và trả lỗi theo hợp đồng. Mỗi cửa hàng có tối đa một lượt đang xử lý. Retry tạo lượt mới. Khi thành công, công bố đồng thời bộ dữ liệu và lượt chạy trong một giao dịch.
 - [ ] Các endpoint của Mốc 2: tải tệp, trạng thái lượt xử lý, danh sách mặt hàng, gợi ý nhập, chi phí. Màn hình 3 và 5 cần thêm hai endpoint còn lại.
-- [ ] Định dạng lỗi thống nhất, đánh dấu lượt `running` thành `failed` khi backend khởi động lại.
+- [ ] Định dạng lỗi thống nhất. Khi backend khởi động lại, đánh dấu các lượt `queued` và `running` còn dang dở là `failed`.
 - [ ] Test API: một trường hợp đúng và mỗi mã lỗi một trường hợp.
 
 **Xong khi:** gọi API bằng tệp CSV mẫu ra được gợi ý nhập; tải tệp sai nhận đúng mã lỗi; test API qua.
@@ -203,7 +203,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 - [ ] Thay dữ liệu giả bằng API, hỏi trạng thái lượt xử lý định kỳ.
 - [ ] Màn hình 3 (phân tích hết hàng) và 5 (so sánh kịch bản) nếu còn thời gian.
 
-**Xong khi:** đi hết luồng tải tệp → chọn mặt hàng → nhập chi phí → đổi chi phí → thấy lượng nhập đổi, trên trình duyệt, bằng API thật.
+**Xong khi:** trên trình duyệt, người dùng tải tệp, chọn mặt hàng và đổi chi phí để xem “Mức hàng nên có cho ngày …” qua API thật. Sau khi một lượt xử lý mới thất bại, người dùng vẫn xem được kết quả thành công trước đó.
 
 **Đọc trước:** [Giao diện người dùng](../03-Ky-thuat/Giao-dien-nguoi-dung.md).
 

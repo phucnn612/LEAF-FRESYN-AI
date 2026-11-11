@@ -1,65 +1,69 @@
 @AGENTS.md
 
+## 5. Giao việc cho Codex
 
-## 5. Delegating to Codex
+Máy này đã cài Codex CLI (`codex`, đăng nhập qua ChatGPT). Codex tự đọc `AGENTS.md`
+và `.codex/config.toml`, nên bạn có thể bỏ phần lặp lại quy tắc dự án trong bản giao việc.
 
-The Codex CLI (`codex`, signed in via ChatGPT) is installed on this machine. Codex reads `AGENTS.md`
-and `.codex/config.toml` on its own, so do not repeat project rules in your briefs.
+**Bạn điều phối công việc.** Tự lập kế hoạch, giao việc và kiểm chứng kết quả trước khi báo người dùng.
+Dùng kết quả từ Codex làm đầu vào để tự đánh giá và viết câu trả lời cuối.
 
-**You are the orchestrator.** You plan, delegate, and verify the result yourself before reporting
-to the user. Codex's output is input to your judgment, never a final answer.
+### Việc nên giao
 
-### What to delegate
+- **Rà soát độc lập** để lấy ý kiến từ một mô hình khác về diff, nhất là phần backend, kiểm tra CSV và quy tắc tránh dùng dữ liệu tương lai trong pipeline ML.
+- **Triển khai có đặc tả rõ ràng** trên các tệp bạn không sửa, ví dụ thêm endpoint hoặc viết kiểm thử từ đặc tả.
+- **Thay đổi theo quy tắc trên nhiều tệp**, như tái cấu trúc hoặc sửa hàng loạt lỗi ruff/mypy.
+- **Gỡ lỗi khó** sau khi bạn đã thử hai cách mà vẫn chưa giải quyết được.
 
-Delegate to Codex when the task is:
-- **Independent review**: a second opinion from a different model on a diff, especially backend,
-  CSV validation, and the no-future-data rule of the ML pipeline.
-- **Well-specified implementation** with a clear spec and files that do not overlap with your work
-  (e.g. add an endpoint, write tests from a spec).
-- **Mechanical multi-file work**: refactors, or fixing many ruff/mypy errors in bulk.
-- **Stubborn debugging**: you have already tried 2 approaches and neither worked.
+Tự làm các việc sau:
 
-Keep for yourself:
-- Planning, task breakdown, and architecture decisions.
-- UI/UX and design work, and any Vietnamese user-facing copy.
-- Anything that needs a question to the user, or depends heavily on this conversation's context.
-- Small jobs of a few commands (writing the brief costs more than doing it).
-- The final verification: read the diff, run the tests, report.
+- Lập kế hoạch, chia việc và quyết định kiến trúc.
+- Thiết kế UI/UX và viết nội dung tiếng Việt cho người dùng.
+- Các việc cần hỏi người dùng hoặc phụ thuộc nhiều vào ngữ cảnh của cuộc trò chuyện này.
+- Việc nhỏ chỉ cần vài lệnh, khi tự làm nhanh hơn viết bản giao việc.
+- Kiểm chứng cuối cùng bằng cách đọc diff, chạy kiểm thử và báo cáo.
 
-### How to call it
+### Cách gọi Codex
 
-Pass the prompt via stdin, write Codex's final message to a file in this session's scratchpad
-(`$SCRATCH` below stands for that path), and run it in the background (`run_in_background`),
-because one run can take several minutes.
+Truyền lời nhắc qua stdin, ghi phản hồi cuối của Codex vào tệp trong thư mục tạm của phiên
+(`$SCRATCH` là đường dẫn đó) và chạy nền (`run_in_background`) vì mỗi lượt có thể mất vài phút.
 
 ```bash
-# Review uncommitted changes (read-only)
+# Rà soát thay đổi chưa commit ở chế độ chỉ đọc
 codex exec review --uncommitted -o "$SCRATCH/codex-review.md"
 
-# Read-only question or analysis
+# Hỏi hoặc phân tích ở chế độ chỉ đọc
 cat "$SCRATCH/brief.md" | codex exec -s read-only --ephemeral --color never -o "$SCRATCH/codex-out.md" -
 
-# Implementation: only after the user approved delegating file writes
+# Triển khai sau khi người dùng đồng ý giao quyền ghi tệp
 cat "$SCRATCH/brief.md" | codex exec -s workspace-write --color never -o "$SCRATCH/codex-out.md" -
 
-# Continue the previous session (do not use --ephemeral on the first run)
-codex exec resume --last -o "$SCRATCH/codex-out.md" "Follow-up question..."
+# Tiếp tục phiên trước. Lượt đầu cần chạy không có --ephemeral
+codex exec resume --last -o "$SCRATCH/codex-out.md" "Câu hỏi tiếp theo..."
 ```
 
-Write each brief to a file. It must stand on its own and include:
-- The goal.
-- Files and directories Codex may touch, and files it must not touch.
-- The definition of done: concrete test commands (for the backend, see `FRESYN-backend/README.md`).
-- Explicit rules: do not commit or push, answer in Vietnamese, and list the files changed and
-  commands run.
+Ghi mỗi bản giao việc vào một tệp có đủ thông tin để đọc độc lập:
 
-### Safety rules
+- Mục tiêu.
+- Tệp và thư mục Codex được phép sửa, cùng những tệp cần giữ nguyên.
+- Tiêu chí hoàn thành và lệnh kiểm thử cụ thể. Với backend, xem `FRESYN-backend/README.md`.
+- Quy tắc rõ ràng về việc không commit hoặc push, trả lời bằng tiếng Việt, liệt kê tệp đã đổi và lệnh đã chạy.
 
-- Default to `-s read-only`. Use `workspace-write` only for file writes the user has approved.
-  Never use `danger-full-access` or any `--dangerously-bypass-*` flag.
-- Never let Codex and you edit the same file. For large or parallel writes, add `--worktree`.
-- Never put secrets, `.env` values, or a real store's sales data in a brief.
-  `FRESYN-backend/.env` holds `DATABASE_URL`, so any brief that runs tests must tell Codex
-  not to point it at a database that holds real store data.
-- Treat Codex's output as unverified: read `git diff`, re-run the tests, and judge each review
-  finding on its merits before reporting it or acting on it. Say clearly which parts Codex did.
+### Quy tắc an toàn
+
+- Mặc định dùng `-s read-only`. Chỉ dùng `workspace-write` khi người dùng đã duyệt việc ghi tệp.
+  Không dùng `danger-full-access` hay cờ `--dangerously-bypass-*`.
+- Tránh để Codex và bạn sửa cùng một tệp. Với thay đổi lớn hoặc song song, dùng `--worktree`.
+- Không đưa thông tin bí mật, giá trị trong `.env` hay dữ liệu bán hàng thật vào bản giao việc.
+  `FRESYN-backend/.env` chứa `DATABASE_URL`, nên khi giao chạy kiểm thử, yêu cầu Codex tránh cơ sở dữ liệu chứa dữ liệu cửa hàng thật.
+- Tự kiểm chứng kết quả của Codex. Đọc `git diff`, chạy lại kiểm thử và xem xét từng phát hiện trước khi báo cáo hoặc sửa. Nói rõ phần việc Codex đã thực hiện.
+
+## Graphify
+
+Khi bắt đầu phiên, kiểm tra `graphify-out/graph.json`. Nếu có, dùng
+`graphify query` để định hướng khi tìm hiểu kiến trúc, luồng dữ liệu,
+hoặc quan hệ giữa các tệp. Đối chiếu với mã và tài liệu trước khi sửa.
+
+Nếu chưa có đồ thị, tiếp tục làm việc trực tiếp với repo. Chạy
+`/graphify` để tạo đồ thị cục bộ khi cần, hoặc `/graphify --update`
+để cập nhật sau khi mã hoặc tài liệu thay đổi đáng kể.

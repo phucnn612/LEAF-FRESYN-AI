@@ -8,10 +8,10 @@
 
 Phỏng vấn cửa hàng ở TP.HCM để biết:
 
-- Họ đặt hàng lúc nào.
-- Họ có dữ liệu gì.
+- Cửa hàng chốt đơn lúc nào, hàng thực tế đến lúc nào, và mặt hàng nào phải đặt theo bó hoặc theo thùng? Xin một ví dụ có lượng tồn còn bán được hôm sau và quy cách nhà cung cấp chấp nhận.
+- POS có xuất được toàn bộ lịch sử không? Đối chiếu tên cột, dấu phân cách, số thập phân và ngày trong tệp mẫu với CSV 0.1. Ghi lại cả trường hợp phải chuyển đổi thủ công.
 - Họ ghi nhận hết hàng ra sao, có ghi theo giờ không, và giờ mở và đóng cửa.
-- Đơn vị bán của từng mặt hàng, và POS có xuất cột đơn vị không.
-- Họ ước tính chi phí dư/thiếu thế nào.
+- POS ghi đơn vị ở đâu? Mã hàng có bị dùng lại hoặc đổi từ kg sang bó không? Đối chiếu hai lần xuất nếu cửa hàng cung cấp được.
+- Với một mặt hàng cụ thể, cửa hàng ước tính được giá vốn, giá bán và giá thu hồi khi bán giảm giá không? Ghi cách họ ước tính một đơn vị dư hoặc thiếu để đối chiếu với giả định chi phí trong demo.
 
 Bảng các câu hỏi cần trả lời và phần của hệ thống mà mỗi câu trả lời ảnh hưởng tới nằm ở [Giai đoạn mở rộng, Phase 10](Giai-doan-mo-rong.md#phase-10-khảo-sát-cửa-hàng).

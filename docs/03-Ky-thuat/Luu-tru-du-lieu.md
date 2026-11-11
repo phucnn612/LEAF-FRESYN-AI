@@ -1,6 +1,6 @@
 # Lưu trữ dữ liệu
 
-> **Trạng thái:** thiết kế đề xuất. Backend đã cấu hình SQLAlchemy và Alembic (`FRESYN-backend/app/database.py`, `FRESYN-backend/alembic/`) và Compose có PostgreSQL, nhưng chưa có mô hình bảng hay migration nào. Sơ đồ quan hệ dưới đây là **dự kiến**, chưa được triển khai. Nền backend hiện dùng PostgreSQL; lựa chọn này vẫn cần nhóm xác nhận ([QĐ-02](Quyet-dinh-ky-thuat.md)).
+> Nhóm đã chốt PostgreSQL cho MVP. SQLAlchemy, Alembic và dịch vụ PostgreSQL trong Compose đã có cấu hình. Sơ đồ dưới đây giải thích các quan hệ chính. Dùng [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) để duyệt bảng và ràng buộc trước migration.
 
 ## 1. Bốn loại dữ liệu, bốn nơi lưu
 
@@ -135,10 +135,10 @@ Sơ đồ dùng bảng dài (mỗi giờ một dòng) vì dễ truy vấn và kh
 
 ## 4. Quy tắc ghi dữ liệu
 
-- **Kết quả của một lượt xử lý được ghi trọn vẹn.** Các dòng `recovered_demand` và `forecast_quantile` của một lượt nằm trong cùng một giao dịch với việc đổi trạng thái sang `succeeded`.
+- Khi xử lý thành công, ghi kết quả A/B, đặt lượt thành `succeeded` và chuyển bộ dữ liệu cùng lượt đang phục vụ trong một giao dịch. Khi lỗi, giữ nguyên bộ và lượt đã công bố.
 - **Kết quả luôn mang `run_id`.** Mọi con số hiển thị truy được về lượt xử lý, phiên bản mã và cấu hình đã sinh ra nó.
 - **Không sửa dữ liệu bán đã nhập.** Muốn sửa thì tải tệp mới.
-- **[Chưa quyết định]** Tải tệp mới thì thay hay nối dữ liệu cũ. Sơ đồ hỗ trợ cả hai vì dữ liệu bán gắn với `dataset_id`. Thiết kế tạm dùng: mỗi tệp là một bản chụp đầy đủ, bộ mới thành công thì thành bộ đang dùng ([QĐ-07](Quyet-dinh-ky-thuat.md)).
+- Mỗi tệp tải lên là một bản chụp đầy đủ. Chạy lại tạo lượt mới. Mỗi cửa hàng có tối đa một lượt `queued` hoặc `running`. [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md).
 - **[Chưa quyết định]** Giữ bao nhiêu bộ dữ liệu cũ và khi nào xóa.
 
 ## 5. Migration
@@ -160,8 +160,7 @@ Quy tắc **[Đề xuất]** khi dùng Alembic:
 
 ## 7. Vấn đề còn bỏ ngỏ
 
-- PostgreSQL hay SQLite cho MVP ([QĐ-02](Quyet-dinh-ky-thuat.md)).
 - Kho tệp cho CSV gốc và mô hình đặt ở đâu khi triển khai lên nền tảng không giữ đĩa.
 - Danh sách cột đầy đủ của `sales_daily` (phụ thuộc đặc tả CSV).
 - Chính sách giữ và xóa bộ dữ liệu cũ.
-- Bảng người dùng: chưa thiết kế vì chưa quyết định có đăng nhập ([Bảo mật](Bao-mat.md)).
+- MVP chạy cục bộ với dữ liệu mẫu và chưa cần bảng người dùng. [Bảo mật](Bao-mat.md).

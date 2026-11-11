@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> **Trạng thái:** thiết kế. Mới có nền backend, chưa có chức năng nghiệp vụ nào (xem [bảng tình trạng](README.md#bảng-tình-trạng-triển-khai)). Ba mô-đun A, B, C và bộ khung FastAPI + React là **[Kế hoạch]** của nhóm. Cách các phần gọi nhau, cách chia việc theo thời điểm và cách lưu kết quả là **[Đề xuất]** của tài liệu này.
+> **Trạng thái.** Nhóm đã chốt kiến trúc MVP một cửa hàng. Backend gọi `fresyn_ml` như thư viện, lưu dữ liệu vận hành và phân vị trong PostgreSQL. Hiện repo có nền backend. [Bảng tình trạng triển khai](README.md#bảng-tình-trạng-triển-khai).
 
 ## 1. Hệ thống trong một đoạn
 
@@ -43,7 +43,7 @@ Hai ranh giới quan trọng nhất:
 
 ## 3. Backend gọi phần học máy thế nào
 
-**[Đề xuất]** Backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp trong cùng tiến trình. Lượt xử lý nặng (A và B) chạy nền trong tiến trình đó, trạng thái được ghi vào cơ sở dữ liệu để frontend hỏi lại.
+Backend gọi trực tiếp thư viện `fresyn_ml`. A và B chạy nền trong tiến trình backend. Frontend hỏi trạng thái theo ID lượt chạy. Mỗi cửa hàng có tối đa một lượt đang chờ hoặc đang chạy. [Backend và API](Backend-va-API.md#vòng-đời-một-lượt-xử-lý).
 
 | Phương án | Ưu điểm | Nhược điểm | Kết luận cho MVP |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Hai ranh giới quan trọng nhất:
 
 Tài liệu FastAPI nêu rằng `BackgroundTasks` hợp với việc nhỏ chạy cùng tiến trình, còn tính toán nền nặng thì nên cân nhắc công cụ như Celery ([FastAPI, Background Tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/)). Lượt xử lý của Fresyn nằm giữa hai mức đó. Thời gian chạy thực tế **chưa được đo**. Nếu đo thấy lượt xử lý kéo dài hoặc làm API đứng, chuyển sang phương án worker. Vì backend chỉ gọi một hàm điều phối duy nhất của `fresyn_ml`, việc chuyển này không đụng tới logic A, B, C.
 
-Hệ quả cần xử lý: khi backend khởi động, mọi lượt xử lý còn ở trạng thái "đang chạy" phải được đánh dấu thất bại, để người dùng biết cần chạy lại.
+Khi backend khởi động lại, đánh dấu các lượt `queued` hoặc `running` còn dang dở là `failed`. Chạy lại tạo ID mới. Kết quả đã công bố vẫn phục vụ người dùng cho đến khi một lượt khác thành công.
 
 ## 4. Luồng xuyên suốt
 
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ### Vì sao đổi chi phí không cần chạy lại mô hình
 
-Mô-đun B không trả một con số mà trả cả một dãy mức: nhu cầu ngày mai ở phân vị 10%, 15%, ..., 95%. Dãy này chỉ phụ thuộc dữ liệu bán hàng, không phụ thuộc chi phí. Chi phí chỉ quyết định **lấy mức nào** trong dãy (xem [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md)). Vì vậy **[Đề xuất]** lưu cả dãy phân vị một lần, rồi mỗi lần đổi chi phí chỉ tra lại trong dãy.
+Mô-đun B trả một dãy phân vị. Backend lưu dãy cùng ngày gốc, ngày đích và phương pháp. Khi chi phí đổi, mô-đun C tra lại dãy đã lưu để tính mức hàng nên có. ML chọn các mức cụ thể qua backtest. [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md).
 
 Màn hình so sánh kịch bản hoạt động cùng cách: backtest lưu các phân vị dự báo cho từng ngày lịch sử, đổi chi phí thì chỉ cộng lại chi phí mô phỏng.
 
@@ -125,9 +125,9 @@ Màn hình so sánh kịch bản hoạt động cùng cách: backtest lưu các 
 
 ## 6. Giả định ảnh hưởng tới kiến trúc
 
-Các điểm sau chưa được nhóm chốt. Thiết kế hiện tại chọn cách hiểu đơn giản nhất và ghi rõ để dễ sửa:
+Nhóm dùng các giả định sau cho bản trình diễn MVP.
 
-| Điểm chưa chốt | Cách hiểu tạm dùng | Ảnh hưởng nếu thay đổi |
+| Nội dung | Giả định MVP | Ảnh hưởng nếu thay đổi |
 |---|---|---|
 | "Ngày mai" là ngày nào | Ngày liền sau ngày cuối cùng có trong tệp CSV. | Nếu chủ cửa hàng chốt đơn giữa ngày, dữ liệu ngày hiện tại chưa đủ, phải đổi cách tạo đặc trưng. |
 | Thời gian giao hàng | Đặt hôm nay, có hàng trước giờ mở cửa ngày mai. | Nếu giao chậm hơn, phải dự báo xa hơn một ngày. |
@@ -135,7 +135,7 @@ Các điểm sau chưa được nhóm chốt. Thiết kế hiện tại chọn c
 | Quy cách đặt hàng (thùng, bó) | Chưa làm tròn theo quy cách. | Thêm bước làm tròn trong C. |
 | Cửa hàng không ghi nhận giờ hết hàng | Không chạy được A. Xem [Mô-đun A, mục 7](Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu). | Cần cách suy ra hết hàng hoặc bỏ qua A. |
 
-Các điểm này cũng có trong [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md).
+Các giả định vận hành sẽ được đối chiếu với POS và cách đặt hàng thực tế trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
 
 ## 7. Cấu trúc kho mã
 
