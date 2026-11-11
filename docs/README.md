@@ -1,0 +1,80 @@
+# Tài liệu dự án Fresyn AI
+
+Đây là mục lục của thư mục `docs/`. Nếu bạn mới tham gia, hãy đọc [Tổng quan dự án](01-Tong-quan/Tong-quan-du-an.md) trước.
+
+> Một số file vẫn là khung trống và sẽ được viết dần.
+
+## 01. Tổng quan
+
+Dự án là gì, giải quyết vấn đề gì và cho ai.
+
+- [Tổng quan dự án](01-Tong-quan/Tong-quan-du-an.md): bài toán, ba mô-đun, phạm vi MVP và lộ trình.
+- [Mô hình kinh doanh](01-Tong-quan/Mo-hinh-kinh-doanh.md): khách hàng, nguồn thu, kênh tiếp cận và chi phí.
+- [Thuật ngữ](01-Tong-quan/Thuat-ngu.md): giải thích các từ chuyên môn dùng trong dự án.
+
+## 02. Dữ liệu
+
+Dữ liệu đầu vào, ý nghĩa từng trường và cách kiểm tra.
+
+- [Bộ dữ liệu FreshRetailNet-50K](02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md): nguồn, phiên bản, giấy phép và giới hạn.
+- [Từ điển dữ liệu](02-Du-lieu/Tu-dien-du-lieu.md): tên, kiểu và ý nghĩa của từng trường.
+- [Đặc tả CSV đầu vào](02-Du-lieu/Dac-ta-CSV-dau-vao.md): định dạng tệp mà cửa hàng tải lên.
+- [Kiểm tra chất lượng dữ liệu](02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md): các quy tắc phát hiện dữ liệu thiếu, sai hoặc trùng.
+
+## 03. Kỹ thuật
+
+Hệ thống được thiết kế và xây dựng thế nào.
+
+- [Kiến trúc hệ thống](03-Ky-thuat/Kien-truc-he-thong.md): các thành phần và luồng dữ liệu giữa chúng.
+- [Mô-đun A: Phục hồi nhu cầu](03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md): ước lượng nhu cầu bị bỏ lỡ khi hết hàng.
+- [Mô-đun B: Dự báo nhu cầu](03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md): dự báo nhu cầu ngày mai theo nhiều mức phân vị.
+- [Mô-đun C: Quyết định nhập hàng](03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md): chọn lượng nhập theo chi phí dư và thiếu.
+- [Đặc tả API](03-Ky-thuat/Dac-ta-API.md): các endpoint của backend.
+- [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP.
+- [Quyết định kỹ thuật](03-Ky-thuat/Quyet-dinh-ky-thuat/): mỗi quyết định quan trọng một file, ghi lý do chọn.
+
+## 04. Thực nghiệm
+
+Cách kiểm chứng và kết quả thu được.
+
+- [Kế hoạch đánh giá](04-Thuc-nghiem/Ke-hoach-danh-gia.md): câu hỏi cần trả lời, chỉ số và cách chia dữ liệu.
+- [Phương pháp cơ sở](04-Thuc-nghiem/Phuong-phap-co-so.md): các cách tính đơn giản dùng làm mốc so sánh.
+- [Nhật ký thực nghiệm](04-Thuc-nghiem/Nhat-ky-thuc-nghiem.md): mỗi lần chạy đã thử gì và ra sao.
+- [Kết quả](04-Thuc-nghiem/Ket-qua/): bảng số và đồ thị của từng lần chạy.
+
+## 05. Hướng dẫn
+
+Cách cài đặt, chạy và đóng góp vào dự án.
+
+- [Cài đặt môi trường](05-Huong-dan/Cai-dat-moi-truong.md): những thứ cần cài trước khi chạy.
+- [Chạy dự án](05-Huong-dan/Chay-du-an.md): lệnh chạy phần học máy, backend và frontend.
+- [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): cách đặt tên nhánh, viết commit và review.
+- [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng.
+
+## 06. Lộ trình
+
+Kế hoạch từng giai đoạn và những việc chưa quyết.
+
+- [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): công việc bốn tuần sau vòng ý tưởng.
+- [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): câu hỏi phỏng vấn và kết quả thu được.
+- [Thí điểm](06-Lo-trinh/Thi-diem.md): kế hoạch dùng thử ở cửa hàng thật.
+- [Vấn đề còn bỏ ngỏ](06-Lo-trinh/Van-de-con-bo-ngo.md): những điểm cần nhóm xác nhận.
+
+## 07. Cuộc thi
+
+Tài liệu nộp cho AI in Economics 2026.
+
+- [Thuyết minh](07-Cuoc-thi/Thuyet-minh.md): bài thuyết minh dự thi.
+- [Nội dung slide](07-Cuoc-thi/Noi-dung-slide.md): dàn ý từng slide.
+- [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): lời thoại và cảnh quay.
+
+## 99. Ghi chú
+
+- [Tài liệu tham khảo](99-Ghi-chu/Tai-lieu-tham-khao.md): bài báo, bộ dữ liệu và nguồn đã dẫn.
+- [Biên bản họp](99-Ghi-chu/Bien-ban-hop/): mỗi buổi họp một file.
+
+## Quy ước đặt tên
+
+- Tên thư mục và file viết tiếng Việt không dấu, nối bằng gạch ngang, ví dụ `Tu-dien-du-lieu.md`.
+- Thư mục cấp một có số thứ tự ở đầu để giữ đúng thứ tự đọc.
+- Khi thêm file mới, hãy thêm một dòng vào mục lục này.
