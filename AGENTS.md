@@ -65,6 +65,24 @@ Tiêu chí cụ thể giúp bạn tự kiểm tra và tiếp tục. Tiêu chí m
 
 Hướng dẫn này có hiệu quả khi diff ít thay đổi thừa, ít phải viết lại do làm quá phức tạp và các câu hỏi được đặt trước khi triển khai.
 
+## Tra cứu tài liệu theo nhiệm vụ
+
+Khi nhận việc trong dự án, tự xác định phần nào của tài liệu có thể ảnh hưởng đến kết quả. Với việc liên quan đến thiết kế, nghiệp vụ, dữ liệu hoặc lộ trình, đọc các mục liên quan trước khi sửa. Nếu yêu cầu đã nêu đúng tệp hoặc mục, bắt đầu từ đó. Với việc đơn giản như sửa chính tả, chỉ mở tệp cần sửa và phần ngữ cảnh xung quanh.
+
+1. **Định vị.** Dùng `docs/README.md` làm mục lục. Tìm trong `docs/` bằng tên phase, thuật ngữ nghiệp vụ, mã quyết định, tên endpoint, hàm hoặc trường dữ liệu. Dùng `rg -n` để tìm tiêu đề và đoạn khớp. Nếu có đồ thị Graphify, dùng nó để tìm tài liệu và mối liên hệ, rồi mở nguồn gốc để xác nhận.
+2. **Đọc đúng mục.** Đọc đoạn khớp cùng tiêu đề, trạng thái và các mục cần để hiểu điều kiện áp dụng. Theo liên kết khi tài liệu đích giải thích hợp đồng, quyết định, phụ thuộc hoặc tiêu chí nghiệm thu của việc đang làm. Chỉ mở rộng tìm kiếm nếu còn câu hỏi có thể thay đổi cách làm.
+3. **Đối chiếu trước khi sửa.** Với thay đổi kỹ thuật, đọc các mục liên quan trong `docs/03-Ky-thuat/` và áp dụng quyết định đã chốt cho đúng phạm vi. Dùng mã và kiểm thử để xác nhận hiện trạng. Một thiết kế đã duyệt vẫn có thể chưa được triển khai. Giữ đúng trạng thái của các phương án đề xuất hoặc hoãn. Nếu yêu cầu, đặc tả và mã mâu thuẫn, chỉ rõ điểm lệch và phần bị ảnh hưởng. Hỏi khi việc chọn cách hiểu sẽ đổi hợp đồng, phạm vi hoặc tiêu chí nghiệm thu.
+4. **Dừng khi đủ căn cứ.** Bắt đầu làm khi đã biết mục tiêu, ràng buộc, phụ thuộc và cách kiểm chứng liên quan. Mở lại tài liệu nếu phát hiện phụ thuộc mới. Khi báo cáo, dẫn mục đã dùng nếu mục đó giải thích một quyết định quan trọng hoặc điểm còn vướng.
+
+### Khi người dùng giao một phase
+
+- **Phase 0–9 của dự án:** đọc đúng mục trong [Kế hoạch MVP](docs/06-Lo-trinh/Ke-hoach-MVP.md) và dòng trạng thái tương ứng trong [Lộ trình tổng thể](docs/06-Lo-trinh/Lo-trinh-tong-the.md).
+- **Phase 10–15 của dự án:** đọc đúng mục trong [Giai đoạn mở rộng](docs/06-Lo-trinh/Giai-doan-mo-rong.md), dòng trạng thái trong Lộ trình tổng thể và tài liệu riêng của phase nếu có.
+- **BE-01 đến BE-11:** đọc dòng phase và phần chi tiết liên quan trong [Lộ trình backend](docs/06-Lo-trinh/Lo-trinh-backend.md). Nếu cách gọi phase còn mơ hồ và các cách hiểu dẫn đến công việc khác nhau, xác nhận lộ trình trước khi sửa.
+- Từ mục phase, lần theo các đặc tả liên quan để xác định đầu vào, phạm vi, điều kiện phụ thuộc và tiêu chí hoàn thành. Đối chiếu những phần đã có trong repo để tránh làm lại. Chỉ cập nhật trạng thái ở lộ trình tương ứng khi có bằng chứng kiểm chứng và đã đáp ứng điều kiện đóng phase.
+
+Ví dụ: với **BE-04**, đọc mục BE-04, sau đó tra các phần liên quan trong ERD PostgreSQL, Data Contract Backend–ML và Quyết định kỹ thuật. Với lỗi **CSV bị từ chối**, tìm mã lỗi trong đặc tả CSV, hợp đồng API và mã validator. Chỉ đọc lộ trình nếu lỗi ảnh hưởng đến phạm vi hoặc tiêu chí hoàn thành của một phase.
+
 ## Graphify
 
 Khi bắt đầu phiên, kiểm tra `graphify-out/graph.json`. Nếu có, dùng
