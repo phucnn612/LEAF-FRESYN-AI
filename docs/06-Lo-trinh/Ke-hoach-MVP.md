@@ -53,7 +53,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 - [x] Gộp nhánh `feat/backend-setup` vào `main` (xong ngày 11/11/2026, commit `ef54c6b`).
 - [ ] Điền `pyproject.toml` của `FRESYN-ml`, cài được gói `fresyn_ml`, chạy được pytest.
-- [ ] Quy trình GitHub Actions chạy pytest. Phần `FRESYN-backend` đã có (`.github/workflows/backend-tests.yml`, chưa chạy lần nào trên GitHub). Phần `FRESYN-ml` thêm khi gói cài được.
+- [ ] Quy trình GitHub Actions chạy pytest. Phần `FRESYN-backend` đã có (`.github/workflows/backend-tests.yml`, lần chạy đầu tiên trên GitHub qua ngày 11/11/2026). Phần `FRESYN-ml` thêm khi gói cài được.
 - [ ] Thống nhất quy ước nhánh và commit, ghi vào [Quy ước đóng góp](../05-Huong-dan/Quy-uoc-dong-gop.md).
 - [x] Rà `CLAUDE.md` và `AGENTS.md` cho đúng Fresyn (đã sửa các chỗ nhắc dự án khác trong `CLAUDE.md` ngày 11/11/2026).
 

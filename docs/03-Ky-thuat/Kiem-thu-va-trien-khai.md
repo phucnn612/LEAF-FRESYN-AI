@@ -1,6 +1,6 @@
 # Kiểm thử và triển khai
 
-> **Trạng thái:** phần lớn là thiết kế. **Đã có:** một bài kiểm thử backend (`FRESYN-backend/tests/test_health.py`), `FRESYN-backend/Dockerfile`, dịch vụ PostgreSQL trong `FRESYN-infra/docker-compose.yml`, và quy trình CI `.github/workflows/backend-tests.yml`. **Chưa có:** kiểm thử cho học máy và frontend, `Dockerfile` của frontend (rỗng). **Lệnh duy nhất đã chạy thử thành công** trong lần rà soát ngày 11/11/2026 là pytest của backend (1 bài qua, Python 3.14 trên Windows). Docker, kết nối PostgreSQL, migration và CI trên GitHub **chưa được chạy thử** trong lần rà soát đó. Lệnh chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md).
+> **Trạng thái:** phần lớn là thiết kế. **Đã có:** một bài kiểm thử backend (`FRESYN-backend/tests/test_health.py`), `FRESYN-backend/Dockerfile`, dịch vụ PostgreSQL trong `FRESYN-infra/docker-compose.yml`, và quy trình CI `.github/workflows/backend-tests.yml`. **Chưa có:** kiểm thử cho học máy và frontend, `Dockerfile` của frontend (rỗng). **Lệnh duy nhất đã chạy thử thành công** tính đến ngày 11/11/2026 là pytest của backend: 1 bài qua ở máy cá nhân (Python 3.14 trên Windows) và trong CI trên GitHub (Ubuntu). Docker, kết nối PostgreSQL và migration **chưa được chạy thử** trong lần rà soát đó. Lệnh chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md).
 
 ## 1. Kiểm thử phần mềm khác đánh giá mô hình
 
@@ -109,7 +109,7 @@ Khi một lượt xử lý thất bại, nơi xem đầu tiên là trường `er
 
 ## 6. CI
 
-Đã có `.github/workflows/backend-tests.yml`: mỗi lần đẩy mã lên `main` và mỗi yêu cầu gộp, quy trình cài backend theo `constraints.txt` rồi chạy pytest. Quy trình này chưa chạy lần nào trên GitHub. **[Đề xuất]** thêm dần theo thứ tự: pytest của `fresyn_ml` (khi gói cài được), kiểm tra kiểu và Vitest của frontend, quét secret bằng gitleaks.
+Đã có `.github/workflows/backend-tests.yml`: mỗi lần đẩy mã lên `main` và mỗi yêu cầu gộp, quy trình cài backend theo `constraints.txt` rồi chạy pytest. Lần chạy đầu tiên trên GitHub qua ngày 11/11/2026. **[Đề xuất]** thêm dần theo thứ tự: pytest của `fresyn_ml` (khi gói cài được), kiểm tra kiểu và Vitest của frontend, quét secret bằng gitleaks.
 
 Không đưa đánh giá mô hình vào CI. Nó cần bộ dữ liệu lớn và chạy lâu.
 

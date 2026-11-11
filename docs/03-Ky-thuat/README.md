@@ -59,7 +59,7 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chỉ có `.gitkeep`. | Chưa tải về kho |
 | Cơ sở dữ liệu | Alembic đã cấu hình (`FRESYN-backend/alembic/`), `FRESYN-infra/docker-compose.yml` có dịch vụ PostgreSQL. Chưa có bảng hay migration nào. | Đã có nền. Chưa có lược đồ |
 | Đóng gói | `FRESYN-backend/Dockerfile` và `FRESYN-infra/docker-compose.yml` (chỉ có cơ sở dữ liệu) đã có nội dung. `FRESYN-frontend/Dockerfile` rỗng. | Một phần. Chưa chạy thử trong lần rà soát ngày 11/11/2026 |
-| CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã có tệp. Chưa chạy lần nào trên GitHub |
+| CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã chạy: lần đầu tiên trên GitHub qua ngày 11/11/2026 |
 | Cấu hình chung | `.gitignore` và `FRESYN-backend/.env.example` đã có nội dung. `.env.example`, `.gitleaks.toml` và `.dockerignore` ở gốc kho còn rỗng. | Một phần |
 | Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` trống. | Mới có 1 bài cho backend |
 
