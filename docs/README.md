@@ -25,13 +25,19 @@ Dữ liệu đầu vào, ý nghĩa từng trường và cách kiểm tra.
 
 Hệ thống được thiết kế và xây dựng thế nào.
 
-- [Kiến trúc hệ thống](03-Ky-thuat/Kien-truc-he-thong.md): các thành phần và luồng dữ liệu giữa chúng.
+- [Mục lục kỹ thuật](03-Ky-thuat/README.md): phạm vi, lộ trình đọc theo vai trò và bảng tình trạng triển khai. Bắt đầu từ đây.
+- [Kiến trúc hệ thống](03-Ky-thuat/Kien-truc-he-thong.md): các thành phần, ranh giới và luồng xuyên suốt từ CSV tới gợi ý nhập.
+- [Bộ công nghệ](03-Ky-thuat/Bo-cong-nghe.md): đánh giá từng công nghệ, cái nào cần ngay và cái nào để sau.
+- [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP và dữ liệu mỗi màn hình cần.
+- [Backend và API](03-Ky-thuat/Backend-va-API.md): các lớp của backend, hợp đồng API đề xuất và định dạng lỗi.
+- [Lưu trữ dữ liệu](03-Ky-thuat/Luu-tru-du-lieu.md): loại dữ liệu nào lưu ở đâu và các bảng dự kiến.
+- [Pipeline học máy](03-Ky-thuat/Pipeline-hoc-may.md): quy tắc thời gian, huấn luyện, lưu mô hình và tính tái lập.
 - [Mô-đun A: Phục hồi nhu cầu](03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md): ước lượng nhu cầu bị bỏ lỡ khi hết hàng.
 - [Mô-đun B: Dự báo nhu cầu](03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md): dự báo nhu cầu ngày mai theo nhiều mức phân vị.
 - [Mô-đun C: Quyết định nhập hàng](03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md): chọn lượng nhập theo chi phí dư và thiếu.
-- [Đặc tả API](03-Ky-thuat/Dac-ta-API.md): các endpoint của backend.
-- [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP.
-- [Quyết định kỹ thuật](03-Ky-thuat/Quyet-dinh-ky-thuat/): mỗi quyết định quan trọng một file, ghi lý do chọn.
+- [Bảo mật](03-Ky-thuat/Bao-mat.md): nhu cầu đăng nhập, kiểm tra tệp CSV và quản lý secret.
+- [Kiểm thử và triển khai](03-Ky-thuat/Kiem-thu-va-trien-khai.md): kiểm thử từng phần, các thành phần khi chạy và cấu hình.
+- [Quyết định kỹ thuật](03-Ky-thuat/Quyet-dinh-ky-thuat.md): các lựa chọn đang chờ nhóm xác nhận.
 
 ## 04. Thực nghiệm
 
