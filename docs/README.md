@@ -20,7 +20,8 @@ Dữ liệu đầu vào, ý nghĩa từng trường và cách kiểm tra.
 - [Bộ dữ liệu FreshRetailNet-50K](02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md): nguồn, phiên bản, giấy phép và giới hạn.
 - [Từ điển dữ liệu](02-Du-lieu/Tu-dien-du-lieu.md): tên, kiểu và ý nghĩa của từng trường.
 - [Đặc tả CSV đầu vào](02-Du-lieu/Dac-ta-CSV-dau-vao.md): định dạng tệp mà cửa hàng tải lên.
-- [Kiểm tra chất lượng dữ liệu](02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md): các quy tắc phát hiện dữ liệu thiếu, sai hoặc trùng.
+- [Kiểm tra chất lượng dữ liệu](02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md): kết quả kiểm tra mẫu 50 chuỗi và các quy tắc phát hiện dữ liệu thiếu, sai hoặc trùng.
+- [Rà soát hợp đồng dữ liệu](02-Du-lieu/Ra-soat-hop-dong-du-lieu.md): bằng chứng, mười quyết định Backend và ML, phản biện sau khi đối chiếu với mã.
 
 ## 03. Kỹ thuật
 

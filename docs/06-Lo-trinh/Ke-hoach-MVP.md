@@ -72,6 +72,8 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 - [x] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
 - [x] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung.
 - [ ] Duyệt quy tắc kiểm tra dữ liệu đã được đề xuất và viết thành hàm trong `fresyn_ml.data`: nhận bảng đã đọc, trả danh sách lỗi theo dòng, cột và mã lỗi. Backend sẽ gọi hàm này khi nhận tệp. Kiểm tra an toàn tệp (kích thước, mã hóa) là việc của backend ở Phase 7. Xem đề xuất [QĐ-11](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+- [ ] Sửa `validate_csv` sau rà soát: viết lại theo phép tính cột (hiện 45 giây cho 73.000 dòng), giới hạn số lỗi trả về, chốt quy tắc cho `1_000`, `1e3`, `+2`. Xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#6-việc-cần-làm-tiếp).
+- [ ] Đo cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và một mẫu nhiều cửa hàng, vì cờ ngoài khung 6 đến 21 giờ có thể là giờ đóng cửa.
 - [x] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
 
 **Xong khi:** tệp mẫu qua bộ kiểm tra; mỗi loại tệp sai (thiếu cột, sai ngày, trùng khóa) bị từ chối đúng lý do; ba tài liệu dữ liệu không còn rỗng.

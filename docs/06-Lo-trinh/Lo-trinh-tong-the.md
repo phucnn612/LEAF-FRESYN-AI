@@ -204,7 +204,7 @@ Mỗi phase giao một thứ dùng được ngay, và để sẵn một chỗ n�
 
 ## 6. Đối chiếu với lộ trình backend
 
-Bản [lộ trình backend](Lo-trinh-backend.md) 11 phase và [ERD đề xuất](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) đã được đưa có chọn lọc từ nhánh `docs/backend-roadmap` vào nhánh làm việc này, chưa gộp vào `main`. **Hai lộ trình bổ sung cho nhau, không thay thế nhau**: lộ trình đó là đường chi tiết của mảng backend, còn tài liệu này là bản đồ chung cho cả dự án.
+Bản [lộ trình backend](Lo-trinh-backend.md) 11 phase và [ERD đề xuất](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) đã được đưa có chọn lọc từ nhánh `docs/backend-roadmap` vào nhánh làm việc này, chưa gộp vào `main`. Hai lộ trình đánh số phase khác nhau (phase 03 và 04 của backend không phải Phase 3 và 4 của lộ trình chung); khi viết chung, dùng tiền tố **BE-03** cho phase backend. **Hai lộ trình bổ sung cho nhau, không thay thế nhau**: lộ trình đó là đường chi tiết của mảng backend, còn tài liệu này là bản đồ chung cho cả dự án.
 
 | Phase backend ([chi tiết](Lo-trinh-backend.md)) | Tương ứng trong lộ trình chung | Ghi chú |
 |---|---|---|
