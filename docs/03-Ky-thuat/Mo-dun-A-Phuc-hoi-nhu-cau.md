@@ -21,12 +21,14 @@ Vị trí mã dự kiến: `FRESYN-ml/src/fresyn_ml/recovery/`. Kết quả củ
 | Đại lượng | Trường trong FreshRetailNet-50K | Kiểu | Ghi chú |
 |---|---|---|---|
 | Lượng bán theo giờ | `hours_sale` | 24 số thực | Đã chuẩn hóa, xem [Pipeline học máy, mục 10](Pipeline-hoc-may.md#10-giới-hạn-khi-diễn-giải-dữ-liệu-chuẩn-hóa). |
-| Trạng thái hết hàng theo giờ | `hours_stock_status` | 24 số nguyên 0 hoặc 1 | Xem cảnh báo bên dưới. |
-| Số giờ hết hàng từ 6 đến 22 giờ | `stock_hour6_22_cnt` | Số nguyên | Dùng để nhận ra ngày còn hàng cả ngày. |
+| Trạng thái hết hàng theo giờ | `hours_stock_status` | 24 số nguyên 0 hoặc 1 | `1` là hết hàng (đã xác minh, xem bên dưới). **Chỉ tin cờ trong khung giờ bán 6 đến 21.** |
+| Số giờ hết hàng, khung `[6,22)` (chỉ số giờ 6 đến 21) | `stock_hour6_22_cnt` | Số nguyên | Dùng để nhận ra ngày còn hàng cả khung giờ bán. |
 
-> **Cần kiểm tra trước khi viết mã:** trang bộ dữ liệu mô tả `hours_stock_status` là "trạng thái hết hàng theo giờ" nhưng **không nói rõ giá trị 1 nghĩa là hết hàng hay còn hàng**. Cách kiểm tra: `stock_hour6_22_cnt` được mô tả là số giờ hết hàng từ 6 đến 22 giờ, nên tổng các giá trị của `hours_stock_status` trong khoảng giờ đó phải bằng `stock_hour6_22_cnt` nếu 1 nghĩa là hết hàng. Ghi kết quả kiểm tra vào [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md). Hiểu ngược trường này sẽ làm sai toàn bộ mô-đun.
+> **Đã xác minh ngày 11/11/2026 trên mẫu 50 chuỗi của một cửa hàng:** `1` là hết hàng. Tổng cờ `1` ở chỉ số giờ 6 đến 21 khớp `stock_hour6_22_cnt` ở 4.850/4.850 dòng; hiểu ngược lại (`0` là hết hàng) chỉ khớp 158 dòng. Kết quả chỉ chắc cho snapshot và mẫu này, chưa chắc cho POS khác. Xem [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md).
+>
+> **Chỉ dùng cờ trong khung giờ bán.** Khoảng 45% dòng có cờ `1` ở giờ 22, và trên tệp mẫu hai chuỗi, cờ `1` cũng nhiều ở 0 đến 5 giờ trong khi lượng bán ở các giờ đó gần như bằng không. Nhiều khả năng đó là giờ đóng cửa hoặc không theo dõi, không phải hết hàng thật. Nếu A đọc cả 24 cờ, nó sẽ phục hồi nhu cầu cho các giờ không bán. Cần kiểm lại trên cả mẫu 50 chuỗi; xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#5-phản-biện-và-đề-xuất-sửa).
 
-Với tệp CSV của cửa hàng, các cột tương ứng theo [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) (chưa viết).
+Với tệp CSV của cửa hàng, các cột tương ứng theo [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) (đề xuất 0.1, chưa duyệt).
 
 **Đầu ra:** một dòng cho mỗi mặt hàng và mỗi ngày.
 
@@ -125,8 +127,8 @@ Giới hạn của cách kiểm chứng này, đã được nhóm ghi nhận: k�
 | Mặt hàng chưa có ngày nào còn hàng cả ngày trước ngày D | Dùng nhịp mua chung của cả cửa hàng (hoặc của nhóm hàng nếu dữ liệu có nhóm). |
 | Cửa hàng cũng chưa có ngày nào như vậy | Không phục hồi. Lượng phục hồi bằng lượng quan sát, đánh dấu phương pháp là "không phục hồi". |
 | Ngày hết hàng gần như cả ngày | Không phục hồi, để trống lượng phục hồi. Ngày này không dùng làm nhãn huấn luyện cho B. |
-| **Tệp không có trạng thái hàng theo giờ** | **[Chưa quyết định]** Đây là câu hỏi mở của dự án (xem [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md)). Không có tín hiệu hết hàng thì không biết giờ nào bị che khuất. Cách tạm: coi mọi ngày là không che khuất, chạy B trên lượng bán, và báo rõ cho người dùng rằng gợi ý chưa tính phần nhu cầu bị bỏ lỡ. Không tự suy ra hết hàng từ các giờ bán bằng 0. |
-| Tệp chỉ có lượng bán theo ngày, không có theo giờ | Như trên: không chạy được A. |
+| **Tệp không có trạng thái hàng theo giờ** | **[Đề xuất]** Giữ ba trạng thái hết hàng: có, không, chưa biết. Khi không có tín hiệu, ngày đó là "chưa biết", **không** xếp ngầm vào nhóm không che khuất. A không phục hồi được ngày đó: lượng phục hồi để trống và cờ che khuất để trống, kèm cảnh báo `missing_stockout_signal`. B vẫn chạy được trên lượng bán quan sát, và giao diện báo rõ rằng gợi ý chưa tính phần nhu cầu bị bỏ lỡ. Không tự suy ra hết hàng từ các giờ bán bằng 0. Cách này theo ERD đề xuất và Data Contract; thay cho cách tạm trước đây (coi mọi ngày là không che khuất), vì cách đó che giấu việc thiếu tín hiệu. Chờ nhóm duyệt ([quyết định 4](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#3-mười-quyết-định-backend-và-ml-cần-thống-nhất)). |
+| Tệp chỉ có lượng bán theo ngày, không có theo giờ | Như trên: không chạy được A, cảnh báo `missing_hourly_sales`. |
 
 ## 8. Vấn đề còn bỏ ngỏ
 

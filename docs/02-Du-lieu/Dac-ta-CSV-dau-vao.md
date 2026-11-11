@@ -28,3 +28,10 @@ Ví dụ sai: hai hàng cùng `SKU-01,2024-06-01` → `duplicate_product_date`; 
 **Mã lỗi hiện có:** `missing_column`, `unsupported_column`, `missing_hour_column`, `empty_table`, `required`, `inconsistent_unit`, `invalid_date`, `duplicate_product_date`, `invalid_quantity`, `hourly_sum_mismatch`, `invalid_stockout`. Backend dự kiến trả `422/csv_invalid` cùng danh sách này khi contract được duyệt; chưa có endpoint upload.
 
 **Cần nhóm chốt:** tên và đơn vị SKU POS, cách xử lý giờ mở/đóng cửa và ngày đổi giờ, ngưỡng làm tròn, tên sản phẩm có bắt buộc không, có hỗ trợ đổi đơn vị và nhiều lần upload cùng mã không. Quy tắc hiện tại chỉ xác nhận dữ liệu trong **một tệp**, không thay thế đối soát lịch sử qua các tệp.
+
+**Lệch đã biết giữa đặc tả và mã** (đo ngày 11/11/2026, xem [Rà soát hợp đồng dữ liệu](Ra-soat-hop-dong-du-lieu.md#4-phép-đo-bổ-sung-của-người-rà-soát)):
+
+- Đặc tả nói không ghi dấu ngăn nghìn, nhưng `validate_csv` nhận `1_000`. Mã cũng nhận `1e3` và `+2`, là các dạng chưa được đặc tả. Cần chốt cho phép hay không rồi sửa mã hoặc đặc tả cho khớp.
+- Hàm chạy 45 giây cho 73.000 dòng đủ cột giờ, và trả 73.000 lỗi cho tệp sai ở mọi dòng. Cần viết lại theo phép tính cột và giới hạn số lỗi trả về trước khi backend gọi đồng bộ.
+
+**Tệp xuất từ Excel Việt Nam có thể bị từ chối.** Excel cài định dạng Việt Nam thường xuất dấu `;` làm dấu phân cách, `2,5` làm số thập phân và `01/06/2024` làm ngày. Cả ba đều bị từ chối theo đặc tả 0.1. Tệp có BOM ở đầu thì đọc bình thường. Chưa có tệp xuất từ POS thật để kiểm tra.

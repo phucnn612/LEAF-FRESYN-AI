@@ -7,7 +7,7 @@
 1. Backend nhận tệp và kiểm tra an toàn: giới hạn byte/hàng/cột, UTF-8, CSV đọc được. Không chuyển dữ liệu người dùng trực tiếp thành câu SQL.
 2. Backend đọc mọi cột dưới dạng chuỗi, giữ ô trống. Gọi `validate_csv(frame)`; danh sách lỗi gồm `row` (dòng CSV, header = 1), `column`, `code`. Nếu có lỗi, cả tệp bị từ chối; không ghi một phần. Đây là hướng đề xuất của [QĐ-11](Quyet-dinh-ky-thuat.md#qđ-11-quy-tắc-kiểm-tra-dữ-liệu-viết-một-lần-trong-fresyn_ml-backend-áp-dụng), chưa phê duyệt.
 3. Sau khi hợp lệ, adapter chuyển `date` thành `date`, lượng bán sang số thập phân hữu hạn, `hour_stockout` trống sang `None`, 0/1 sang boolean. Adapter lưu theo phiên bản hợp đồng, không coi `normalized` là đơn vị vật lý. Chưa triển khai adapter/DB ở Phase 1.
-4. ML nhận bảng cho đúng một dataset/run và một cửa hàng, giữ khóa `(product_code, date)`; tập giờ nếu có gồm `(product_code, date, hour 0..23)`. Mô-đun A và B chỉ dùng lịch sử sẵn có trước ngày dự báo; train và eval tách theo thời gian. Quy tắc cắt tương lai cần test riêng ở Phase 2.
+4. ML nhận bảng cho đúng một dataset/run và một cửa hàng, giữ khóa `(product_code, date)`; tập giờ nếu có gồm `(product_code, date, hour 0..23)`. Mô-đun A chỉ dùng cờ hết hàng trong khung giờ bán (chỉ số giờ 6 đến 21 với dữ liệu nghiên cứu; với POS thật khung này cần chốt), vì cờ ngoài khung có nhiều khả năng nghĩa là đóng cửa. Mô-đun A và B chỉ dùng lịch sử sẵn có trước ngày dự báo; train và eval tách theo thời gian. Quy tắc cắt tương lai cần test riêng ở Phase 2.
 
 ## Bảng làm việc và trạng thái thiếu
 
@@ -18,6 +18,8 @@
 | Kết quả A (đề xuất) | `product_code`, `date`, `observed_qty`, `recovered_qty`, `is_censored`, `method`, `warnings` | `recovered_qty ≥ observed_qty` khi có; `is_censored: bool?` | `recovered_qty=None` nếu không phục hồi được; không đổi thành 0. |
 | Kết quả B (đề xuất) | `product_code`, `forecast_origin_date`, `target_date`, `quantile_level`, `value`, `method`, `warnings` | ngày đích sau ngày gốc; `0 < quantile_level < 1`; `value ≥ 0` | Không có phân vị khi sản phẩm không đủ điều kiện; cảnh báo. |
 | Kết quả C (đề xuất) | `product_code`, `target_date`, `cost_over`, `cost_under`, `alpha`, `recommended_qty`, `warnings` | hai chi phí dương, `alpha=cost_under/(cost_under+cost_over)`, lượng ≥ 0 | Không có gợi ý nếu thiếu phân vị/chi phí hợp lệ. |
+
+**Hiệu năng:** `validate_csv` hiện chạy 45 giây cho 73.000 dòng đủ cột giờ (đo ngày 11/11/2026 trên một máy). Backend chỉ nên gọi đồng bộ sau khi hàm được viết lại theo phép tính cột và giới hạn số lỗi trả về.
 
 Không bắt buộc ML xử lý được ngày chỉ có `sale_qty` mà thiếu giờ/status: import vẫn hợp lệ, mô-đun A báo `missing_hourly_sales` hoặc `missing_stockout_signal`. Các mã cảnh báo chính thức, dtype trong thư viện, độ chính xác/làm tròn, cách lưu phân vị và phương pháp fallback cần duyệt trước khi gắn API. Chi phí chỉ có ý nghĩa nếu cùng đơn vị với số lượng; fixture `normalized` **không dùng để tuyên bố tiền tiết kiệm**.
 

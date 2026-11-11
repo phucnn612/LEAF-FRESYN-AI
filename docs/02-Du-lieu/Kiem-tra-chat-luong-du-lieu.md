@@ -20,3 +20,8 @@ Khảo sát ngày 11/11/2026 trên snapshot chính thức `08c1fab7f9257bc73679d
 Kết quả 4.850/4.850 củng cố cách hiểu **`1` = hết hàng, khung giờ 06–21** cho snapshot và mẫu này. Không chứng minh dữ liệu POS khác dùng cùng quy ước. `sale_amount` đã chuẩn hóa nên mức cao/thấp không thể diễn giải thành kg hay doanh thu; giá trị lớn được giữ để phân tích, không tự xóa là outlier. Chưa đánh giá toàn bộ 50.000 chuỗi, mức độ sai lệch theo thành phố, SKU, hoặc chất lượng nhãn gốc.
 
 Tái lập: từ thư mục gốc chạy `FRESYN-ml/.venv/bin/python FRESYN-ml/scripts/explore_freshretailnet.py --series 50`. Tệp nguồn, tập con và `audit.json` nằm dưới `FRESYN-ml/data/` và bị Git bỏ qua. Tệp CSV nhỏ trong `tests/fixtures` gồm hai chuỗi train, 180 dòng; ghi công nguồn và CC BY 4.0 trong [`FRESYN-ml/README.md`](../../FRESYN-ml/README.md). Hash nguồn được ghim trong script; nếu nguồn thay đổi, script dừng khi hash không khớp. Bản audit không phải số đo hiệu quả mô hình.
+
+## Cần bổ sung
+
+- **Cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi.** Báo cáo hiện chỉ kiểm khung `[6,22)`. Từ các con số ở bảng trên suy ra khoảng 45% dòng (2.196/4.850) có cờ `1` ở giờ 22. Trên tệp mẫu hai chuỗi, cờ `1` cũng nhiều ở 0 đến 5 giờ trong khi lượng bán gần như bằng không; nhiều khả năng đó là giờ đóng cửa. Mô-đun A chỉ nên dùng cờ trong khung giờ bán. Xem [Rà soát hợp đồng dữ liệu](Ra-soat-hop-dong-du-lieu.md#5-phản-biện-và-đề-xuất-sửa).
+- **Mẫu nhiều cửa hàng.** Mẫu hiện là một cửa hàng lớn (ID 18). Quy ước khung 6 đến 21 giờ cần kiểm trên khoảng 10 cửa hàng.
