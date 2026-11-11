@@ -223,14 +223,21 @@ Trên nhánh `docs/backend-roadmap` (chưa gộp vào `main` tại thời điể
 **Ba điểm cần nhóm backend xác nhận**, vì khi hạn gần chúng quyết định tốc độ:
 
 1. **Bao nhiêu phase backend phải xong trước khi frontend làm việc được?** Lộ trình backend đi tuần tự qua 8 phase trước khi nối giao diện. Đề xuất ở đây là frontend dựng bằng dữ liệu giả ngay khi hợp đồng API được duyệt, nên không phải chờ.
-2. **ERD 11 bảng so với phần tối thiểu cho Mốc 2.** Tài liệu này chưa đọc kỹ ERD đó. Cần xác định tập bảng nhỏ nhất đủ cho luồng tải tệp → lượt xử lý → gợi ý nhập, và để phần còn lại sau.
+2. **ERD 11 bảng chưa phải lược đồ được duyệt.** Bản đề xuất nằm trên nhánh `docs/backend-roadmap`, chưa có trên `main`. Duyệt nó cùng kết quả Phase 1, theo bốn điểm ghi ở [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md#về-kỹ-thuật). Không viết migration trước khi duyệt.
 3. **Quy tắc "không tự chuyển phase, chờ yêu cầu riêng"** trong lộ trình backend: cần nhóm xác định ai là người ra yêu cầu, để không thành điểm nghẽn khi hạn gần.
 
-Khi nhánh `docs/backend-roadmap` được gộp, thêm liên kết tới tệp đó vào bảng trên. Tên tệp hiện bằng tiếng Anh; theo quy ước của `docs/` nên đổi thành tiếng Việt không dấu khi gộp.
+**Danh sách đồng bộ khi gộp nhánh `docs/backend-roadmap`** (theo đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)):
+
+- [ ] Đổi tên `Backend-Development-Roadmap.md` thành tiếng Việt không dấu theo quy ước của `docs/`, rồi thêm liên kết tới tệp đó vào bảng trên và vào mục lục `docs/README.md`.
+- [ ] Đổi bộ từ trạng thái của lộ trình backend sang bộ dùng chung ở mục 7.
+- [ ] Sửa trạng thái Phase 01 của lộ trình backend cho khớp thực tế: nền backend đã được rà soát và gộp vào `main` ngày 11/11/2026.
+- [ ] Bỏ phần trạng thái backend bị chép ở bảng mục 7, thay bằng liên kết sang lộ trình backend.
+- [ ] Các câu hỏi ở mục 5 của bản ERD: câu nào đã có đề xuất thì dẫn tới mã quyết định tương ứng, không ghi lại trạng thái.
+- [ ] Nhánh đó có tệp `docs.zip` ở gốc kho. Kiểm tra với người tạo xem có chủ ý không trước khi gộp.
 
 ## 7. Bảng theo dõi trạng thái
 
-Người nào làm xong một phase thì sửa dòng của phase đó. Trạng thái chỉ có bốn giá trị: **Chưa bắt đầu**, **Đang làm**, **Chờ rà soát** (đã có kết quả, chưa ai kiểm lại), **Xong** (có bằng chứng và đã được nhóm xác nhận).
+Người nào làm xong một phase thì sửa dòng của phase đó. Trạng thái chỉ có năm giá trị: **Chưa bắt đầu**, **Đang làm**, **Bị chặn** (không tiếp tục được vì thiếu một điều kiện cụ thể, ghi rõ điều kiện), **Chờ rà soát** (đã có kết quả, chưa ai kiểm lại), **Xong** (có bằng chứng và đã được nhóm xác nhận). Mỗi trạng thái chỉ ghi ở một nơi, xem quy tắc 5 ở mục 8.
 
 Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 
@@ -251,3 +258,4 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 2. Việc phát sinh mà chưa có trong lộ trình thì **thêm vào đây trước, làm sau**, để người khác thấy.
 3. Khi có hạn dự thi cụ thể, ghi vào đầu tài liệu và rà lại mục 4: mốc nào còn kịp.
 4. Các câu hỏi chưa chốt đưa vào [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md). Các lựa chọn kỹ thuật chờ duyệt nằm ở [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+5. **Mỗi trạng thái chỉ ghi ở một nơi** (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)). Trạng thái phase chung ghi ở mục 7 của tài liệu này. Trạng thái phase backend chi tiết ghi ở lộ trình backend. Trạng thái quyết định ghi ở Quyết định kỹ thuật. Tài liệu khác chỉ dẫn liên kết, không chép lại, để không có chuyện một nơi ghi "Xong" còn nơi khác ghi "chờ duyệt".

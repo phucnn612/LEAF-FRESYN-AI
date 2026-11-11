@@ -29,7 +29,7 @@ Một mô hình có thể qua mọi bài kiểm thử phần mềm mà vẫn d�
 | **Quy tắc thời gian** | pytest | `FRESYN-ml/tests/` | Bài "cắt tương lai" cho phục hồi và đặc trưng. Xem [Pipeline học máy, mục 4](Pipeline-hoc-may.md#4-quy-tắc-thời-gian). |
 | **Mô-đun B** | pytest | `FRESYN-ml/tests/` | Trên dữ liệu nhỏ tự tạo: đủ mức phân vị, không âm, tăng dần, lưu rồi nạp cho cùng kết quả. Không kiểm tra độ chính xác. |
 | **Pipeline đầu cuối** | pytest | `FRESYN-ml/tests/` | Một bộ dữ liệu nhỏ (vài mặt hàng, vài chục ngày) chạy qua A → B → C không lỗi. |
-| **Kiểm tra CSV** | pytest | `FRESYN-backend/tests/` | Mỗi loại lỗi tệp một tệp mẫu. Tệp đúng được nhận. |
+| **Kiểm tra CSV** | pytest | Quy tắc dữ liệu: `FRESYN-ml/tests/`. An toàn tệp và chuyển lỗi thành phản hồi: `FRESYN-backend/tests/` | Mỗi loại lỗi một bảng hoặc tệp mẫu. Tệp đúng được nhận. Cách chia theo [QĐ-11](Quyet-dinh-ky-thuat.md). |
 | **API** | pytest với công cụ thử của FastAPI | `FRESYN-backend/tests/` | Mỗi endpoint: một trường hợp đúng, mỗi mã lỗi một trường hợp. Xem [Backend và API, mục 5](Backend-va-API.md#5-định-dạng-lỗi). |
 | **Frontend** | Vitest | `FRESYN-frontend/` | Hàm định dạng số và đơn vị, kiểm tra biểu mẫu chi phí. Không kiểm thử toàn bộ giao diện ở MVP. |
 

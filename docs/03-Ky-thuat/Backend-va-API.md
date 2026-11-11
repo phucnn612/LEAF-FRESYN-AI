@@ -32,10 +32,11 @@ Phân chia router **[Đề xuất]**:
 
 ## 3. Gọi phần học máy
 
-Backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp (lý do ở [Kiến trúc hệ thống, mục 3](Kien-truc-he-thong.md#3-backend-gọi-phần-học-máy-thế-nào)). Chỉ có hai điểm chạm:
+Backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp (lý do ở [Kiến trúc hệ thống, mục 3](Kien-truc-he-thong.md#3-backend-gọi-phần-học-máy-thế-nào)). Có ba điểm chạm:
 
 | Điểm chạm | Khi nào | Backend đưa vào | Backend nhận về |
 |---|---|---|---|
+| **Kiểm tra dữ liệu** | Khi nhận tệp, chạy đồng bộ | Bảng bán hàng đã đọc từ tệp | Danh sách lỗi theo dòng, cột và mã lỗi; rỗng nếu hợp lệ |
 | **Lượt xử lý** | Sau khi tải tệp hợp lệ, chạy nền | Bảng bán hàng theo giờ và theo ngày của bộ dữ liệu, cấu hình mô hình | Bảng nhu cầu phục hồi, bảng phân vị dự báo cho ngày mai, bảng phân vị backtest, thông tin phiên bản, danh sách cảnh báo theo mặt hàng |
 | **Quyết định** | Mỗi yêu cầu gợi ý hoặc so sánh kịch bản | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Lượng nhập, α, cảnh báo |
 
@@ -87,7 +88,7 @@ Quy ước chung **[Đề xuất]**:
 
 `POST /api/v1/datasets`, thân yêu cầu dạng `multipart/form-data` với một trường `file`.
 
-Kiểm tra tệp chạy **đồng bộ** trong yêu cầu này, để người dùng biết ngay tệp có dùng được không. Danh sách cột và quy tắc kiểm tra thuộc [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) và [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Hai tài liệu đó còn rỗng, nên backend chưa thể viết phần kiểm tra cho tới khi chúng được chốt.
+Kiểm tra tệp chạy **đồng bộ** trong yêu cầu này, để người dùng biết ngay tệp có dùng được không. Backend tự kiểm tra an toàn tệp (kích thước, mã hóa, đọc được). Quy tắc về nội dung do nhóm dữ liệu và ML chốt và viết thành một hàm trong `fresyn_ml`; backend gọi hàm đó rồi chuyển kết quả thành phản hồi lỗi (đề xuất [QĐ-11](Quyet-dinh-ky-thuat.md)). Danh sách cột và quy tắc kiểm tra thuộc [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) và [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Hai tài liệu đó còn rỗng, nên backend chưa thể viết phần kiểm tra cho tới khi chúng được chốt.
 
 Tệp hợp lệ, trả `202 Accepted`:
 
@@ -262,7 +263,7 @@ Lỗi 500 không được trả chi tiết kỹ thuật (đường dẫn tệp, 
 ## 7. Điểm tích hợp
 
 - **Với frontend:** tài liệu OpenAPI do FastAPI sinh là nguồn tham chiếu chính khi đã có mã. Tài liệu này chỉ giữ thiết kế và quy ước.
-- **Với `fresyn_ml`:** hai điểm chạm ở mục 3. Người làm backend và người làm ML cần thống nhất tên cột của các DataFrame trao đổi trước khi viết.
+- **Với `fresyn_ml`:** ba điểm chạm ở mục 3. Người làm backend và người làm ML cần thống nhất tên cột của các DataFrame trao đổi trước khi viết.
 - **Với cơ sở dữ liệu:** xem [Lưu trữ dữ liệu](Luu-tru-du-lieu.md).
 
 ## 8. Cách kiểm chứng

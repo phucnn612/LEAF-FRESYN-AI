@@ -31,7 +31,7 @@ Cả hai gọi **cùng các hàm** trong `fresyn_ml`. Nhờ vậy cách phục h
 
 | Gói con | Trách nhiệm | Nhận | Trả |
 |---|---|---|---|
-| `data` | Đọc dữ liệu (Parquet nghiên cứu hoặc bảng từ backend), đổi về một bộ tên cột chung, kiểm tra kiểu. | Tệp hoặc DataFrame thô | Bảng bán theo giờ, bảng bán theo ngày |
+| `data` | Đọc dữ liệu (Parquet nghiên cứu hoặc bảng từ backend), đổi về một bộ tên cột chung, kiểm tra dữ liệu theo hợp đồng bằng một hàm dùng chung cho nghiên cứu và backend (xem [QĐ-11](Quyet-dinh-ky-thuat.md)). | Tệp hoặc DataFrame thô | Bảng bán theo giờ, bảng bán theo ngày |
 | `recovery` | Mô-đun A. | Bảng theo giờ | Bảng nhu cầu phục hồi theo ngày |
 | `features` | Tạo đặc trưng cho B từ lịch sử. | Bảng nhu cầu phục hồi, bảng theo ngày | Bảng đặc trưng, mỗi dòng một cặp mặt hàng và ngày đích |
 | `forecast` | Mô-đun B: huấn luyện, dự báo phân vị, lưu và nạp mô hình. | Bảng đặc trưng | Bảng phân vị |
@@ -154,10 +154,11 @@ Quy tắc **[Đề xuất]**:
 
 ## 8. Giao diện gọi từ backend
 
-**[Đề xuất]** `fresyn_ml` cung cấp cho backend ba hàm. Tên hàm là tạm, hai bên chốt khi viết.
+**[Đề xuất]** `fresyn_ml` cung cấp cho backend bốn hàm. Tên hàm là tạm, hai bên chốt khi viết.
 
 | Hàm (tên tạm) | Nhận | Trả | Khi nào gọi |
 |---|---|---|---|
+| `validate_sales` | Bảng bán hàng đã đọc từ tệp | Danh sách lỗi (dòng, cột, mã lỗi, giá trị sai); rỗng nếu hợp lệ | Ngay khi nhận tệp, trước khi lưu |
 | `run_pipeline` | Bảng bán theo giờ, bảng bán theo ngày, cấu hình | Bảng nhu cầu phục hồi, bảng phân vị ngày mai, bảng phân vị backtest, cảnh báo theo mặt hàng, thông tin phiên bản | Chạy nền sau khi tải tệp |
 | `recommend` | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Lượng nhập, α, cảnh báo | Mỗi yêu cầu gợi ý |
 | `simulate_costs` | Bảng phân vị backtest, giá trị thực, `c_d`, `c_t` | Tỷ lệ dư, thiếu, tổng chi phí theo phương pháp | Mỗi yêu cầu so sánh kịch bản |

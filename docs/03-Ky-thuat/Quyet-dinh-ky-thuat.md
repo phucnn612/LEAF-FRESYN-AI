@@ -29,6 +29,8 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 | [QĐ-08](#qđ-08-phục-hồi-ngày-d-chỉ-dùng-dữ-liệu-trước-d) | Phục hồi ngày D chỉ dùng dữ liệu trước D | Đề xuất | ML |
 | [QĐ-09](#qđ-09-chưa-chọn-nền-tảng-triển-khai) | Chưa chọn nền tảng triển khai | Hoãn | Hạ tầng |
 | [QĐ-10](#qđ-10-ngày-mai-là-ngày-liền-sau-ngày-cuối-trong-dữ-liệu) | "Ngày mai" là ngày liền sau ngày cuối trong dữ liệu | Đề xuất | ML, backend, frontend |
+| [QĐ-11](#qđ-11-quy-tắc-kiểm-tra-dữ-liệu-viết-một-lần-trong-fresyn_ml-backend-áp-dụng) | Quy tắc kiểm tra dữ liệu viết một lần trong `fresyn_ml`, backend áp dụng | Đề xuất | Dữ liệu, ML, backend |
+| [QĐ-12](#qđ-12-mỗi-trạng-thái-chỉ-ghi-ở-một-nơi) | Mỗi trạng thái chỉ ghi ở một nơi | Đề xuất | Cả nhóm |
 
 ---
 
@@ -179,6 +181,61 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 **Xem lại khi:** có kết quả [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
 
 **Chi tiết:** [Kiến trúc hệ thống, mục 6](Kien-truc-he-thong.md#6-giả-định-ảnh-hưởng-tới-kiến-trúc), [Pipeline học máy, mục 4](Pipeline-hoc-may.md#4-quy-tắc-thời-gian).
+
+## QĐ-11. Quy tắc kiểm tra dữ liệu viết một lần trong `fresyn_ml`, backend áp dụng
+
+**Trạng thái:** Đề xuất. Do người phụ trách backend nêu khi rà kế hoạch ngày 11/11/2026.
+
+**Bối cảnh:** [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md) đặt "bộ kiểm tra tệp" ở Phase 1 do mảng Dữ liệu và ML phụ trách, còn [Backend và API](Backend-va-API.md) giao backend kiểm tra CSV khi tải lên. Hai tài liệu không nói ai viết phần nào, nên có nguy cơ hai bên cùng viết hoặc không bên nào viết.
+
+**Phương án đề xuất:** nhóm dữ liệu và ML chốt quy tắc, backend áp dụng và trả lỗi cho tệp người dùng gửi. Việc kiểm tra chia ba lớp:
+
+| Lớp | Kiểm tra gì | Ai chốt quy tắc | Mã nằm ở | Khi không đạt |
+|---|---|---|---|---|
+| 1. An toàn tệp | Kích thước, mã hóa ký tự, đúng là CSV, đọc được, giới hạn số dòng và cột. | Backend | `FRESYN-backend` | Từ chối tệp, mã `file_rejected`. |
+| 2. Hợp đồng dữ liệu | Cột bắt buộc, kiểu, định dạng ngày, khóa trùng, giá trị âm, giờ ngoài 0 đến 23. | Dữ liệu và ML | `fresyn_ml.data`: một hàm nhận bảng đã đọc, trả danh sách lỗi theo dòng, cột và mã lỗi. | Backend gọi hàm này, trả `422` với mã `csv_invalid` và danh sách lỗi. |
+| 3. Đủ dữ liệu cho mô hình | Lịch sử quá ngắn, thiếu tín hiệu hết hàng, ngày không phục hồi được. | ML | `fresyn_ml`, trong lượt xử lý. | Không từ chối tệp. Trả cảnh báo theo mặt hàng. |
+
+Lớp 2 là phần dùng chung: script nghiên cứu và backend gọi cùng một hàm, nên một tệp được nghiên cứu chấp nhận thì ứng dụng cũng chấp nhận. Danh sách mã lỗi của lớp 2 do `fresyn_ml` định nghĩa; backend giữ nguyên mã và thêm câu thông báo cho người dùng.
+
+**Phương án bị loại:**
+- Backend tự viết lại quy tắc theo tài liệu: hai bản dễ lệch nhau, và mỗi lần đổi quy tắc phải sửa hai nơi.
+- `fresyn_ml` nhận thẳng tệp tải lên: kéo việc xử lý tệp không tin cậy vào thư viện, trái với ranh giới "`fresyn_ml` không biết về HTTP".
+
+**Hệ quả:** hàm kiểm tra lớp 2 là đầu ra của Phase 1 và backend phụ thuộc vào nó để làm phần nhập CSV. Bài kiểm thử quy tắc đặt ở `FRESYN-ml/tests/`; kiểm thử của backend chỉ lo lớp 1 và việc chuyển lỗi thành phản hồi.
+
+**Còn phải thống nhất:** tên hàm, khuôn của một lỗi (dòng, cột, mã lỗi, giá trị sai), và danh sách mã lỗi ban đầu.
+
+## QĐ-12. Mỗi trạng thái chỉ ghi ở một nơi
+
+**Trạng thái:** Đề xuất. Do người phụ trách backend nêu khi rà kế hoạch ngày 11/11/2026.
+
+**Bối cảnh:** dự án có hai lộ trình (lộ trình chung và lộ trình backend trên nhánh `docs/backend-roadmap`), mỗi bên có bảng trạng thái và bộ từ trạng thái riêng. Trạng thái của cùng một việc đã lệch nhau: lộ trình chung ghi nền backend đã rà soát và gộp, lộ trình backend ghi cùng việc đó là đang chờ rà soát. Các quyết định cũng được nhắc ở nhiều tài liệu.
+
+**Phương án đề xuất:**
+
+| Thông tin | Nơi duy nhất ghi trạng thái | Các nơi khác |
+|---|---|---|
+| Trạng thái phase chung (0 đến 15) | [Lộ trình tổng thể, mục 7](../06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái) | Dẫn liên kết, không chép lại. |
+| Trạng thái phase backend chi tiết (01 đến 11) | Lộ trình backend | Bảng chung không chép trạng thái backend; dòng Phase 0 và Phase 7 dẫn liên kết sang. |
+| Trạng thái quyết định kỹ thuật | Tài liệu này | Nhắc mã quyết định (QĐ-xx), không ghi "đã duyệt" hay "chờ duyệt". |
+| Câu hỏi chưa đủ thông tin | [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md) | Dẫn liên kết. |
+
+Một bộ từ trạng thái dùng chung cho mọi bảng:
+
+| Dùng chung | Tương ứng trong lộ trình backend |
+|---|---|
+| Chưa bắt đầu | NOT STARTED |
+| Đang làm | IN PROGRESS |
+| Bị chặn | BLOCKED |
+| Chờ rà soát | PENDING REVIEW |
+| Xong | COMPLETED |
+
+Quy tắc đóng phase: người phụ trách ghi bằng chứng và ngày vào đúng một bảng, một thành viên khác xác nhận. Phase chung có phase backend con chỉ được ghi "Xong" khi các phase con liên quan đã "Xong".
+
+**Phương án bị loại:** gộp hai lộ trình thành một tệp. Lộ trình backend có bằng chứng kiểm tra và kế hoạch chi tiết mà các mảng khác không cần đọc; gộp lại làm bản đồ chung khó dùng.
+
+**Hệ quả:** khi gộp nhánh `docs/backend-roadmap` cần làm các việc trong [danh sách đồng bộ](../06-Lo-trinh/Lo-trinh-tong-the.md#6-đối-chiếu-với-lộ-trình-backend). Các câu hỏi ở mục 5 của bản ERD, khi được chốt, chuyển thành quyết định trong tài liệu này.
 
 ---
 
