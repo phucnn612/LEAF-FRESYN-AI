@@ -221,10 +221,4 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 ---
 
-## Điều cần làm ngay
 
-Ba việc không phụ thuộc phase nào và chặn nhiều thứ phía sau:
-
-1. **Ghi ngày hạn dự thi** vào đầu [Lộ trình tổng thể](Lo-trinh-tong-the.md).
-2. **Ghi người phụ trách** từng phase vào bảng theo dõi.
-3. **`.gitignore` đã có** và đã gồm dữ liệu, mô hình của `FRESYN-ml`. Việc còn lại: bổ sung mỗi khi có thư mục sinh tệp mới.

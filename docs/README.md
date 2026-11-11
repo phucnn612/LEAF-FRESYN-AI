@@ -11,6 +11,7 @@ Dự án là gì, giải quyết vấn đề gì và cho ai.
 - [Tổng quan dự án](01-Tong-quan/Tong-quan-du-an.md): bài toán, ba mô-đun, phạm vi MVP và lộ trình.
 - [Mô hình kinh doanh](01-Tong-quan/Mo-hinh-kinh-doanh.md): khách hàng, nguồn thu, kênh tiếp cận và chi phí.
 - [Thuật ngữ](01-Tong-quan/Thuat-ngu.md): giải thích các từ chuyên môn dùng trong dự án.
+- [Phân công vai trò](01-Tong-quan/Phan-cong-vai-tro.md): ai phụ trách và ai duyệt từng mảng. Cột tên đang chờ nhóm điền.
 
 ## 02. Dữ liệu
 
@@ -54,10 +55,10 @@ Cách kiểm chứng và kết quả thu được.
 
 Cách cài đặt, chạy và đóng góp vào dự án.
 
-- [Cài đặt môi trường](05-Huong-dan/Cai-dat-moi-truong.md): những thứ cần cài trước khi chạy.
-- [Chạy dự án](05-Huong-dan/Chay-du-an.md): lệnh chạy phần học máy, backend và frontend.
-- [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): cách đặt tên nhánh, viết commit và review.
-- [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng.
+- [Cài đặt môi trường](05-Huong-dan/Cai-dat-moi-truong.md): cài backend và phần học máy, kèm lỗi thường gặp.
+- [Chạy dự án](05-Huong-dan/Chay-du-an.md): lệnh chạy backend, kiểm thử và script khảo sát, kèm lệnh nào đã kiểm chứng.
+- [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): cách đặt tên nhánh, viết commit, mở PR và rà soát.
+- [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng. Còn rỗng, chờ có giao diện.
 
 ## 06. Lộ trình
 
@@ -75,9 +76,9 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 
 Tài liệu nộp cho AI in Economics 2026.
 
-- [Thuyết minh](07-Cuoc-thi/Thuyet-minh.md): bài thuyết minh dự thi.
+- [Thuyết minh](07-Cuoc-thi/Thuyet-minh.md): dàn ý bài thuyết minh dự thi.
 - [Nội dung slide](07-Cuoc-thi/Noi-dung-slide.md): dàn ý từng slide.
-- [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): lời thoại và cảnh quay.
+- [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): dàn ý phân cảnh và lời.
 
 ## 99. Ghi chú
 
