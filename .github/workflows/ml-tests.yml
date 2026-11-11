@@ -1,0 +1,27 @@
+name: ML tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FRESYN-ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: FRESYN-ml/pyproject.toml
+      - name: Install ML package
+        run: python -m pip install '.[dev]'
+      - name: Run tests
+        run: python -m pytest

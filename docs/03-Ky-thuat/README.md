@@ -4,7 +4,7 @@ Thư mục này mô tả cách hệ thống Fresyn AI được thiết kế: cá
 
 Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng quan dự án](../01-Tong-quan/Tong-quan-du-an.md) trước (khoảng 5 phút).
 
-> **Hiện trạng (kiểm tra ngày 11/11/2026, commit `ef54c6b`):** backend đã có nền chạy được: một endpoint `/health`, cấu hình cơ sở dữ liệu và một bài kiểm thử. Chưa có chức năng nghiệp vụ nào: frontend, học máy và các endpoint của sản phẩm chưa có mã. Vì vậy phần lớn thư mục này vẫn là **tài liệu thiết kế**, không phải mô tả hệ thống đang chạy.
+> **Hiện trạng nền trên `main` (kiểm tra ngày 11/11/2026, commit `ef54c6b`):** backend đã có nền chạy được: một endpoint `/health`, cấu hình cơ sở dữ liệu và một bài kiểm thử. Trên nhánh làm việc này đã có script khảo sát, CSV mẫu và validator ML; frontend và endpoint nghiệp vụ vẫn chưa có mã. Vì vậy phần lớn thư mục này vẫn là **tài liệu thiết kế**, không phải mô tả hệ thống đang chạy.
 
 ## Cách đọc nhãn trạng thái
 
@@ -28,6 +28,8 @@ Các đề xuất quan trọng được gom lại ở [Quyết định kỹ thu�
 | [Giao diện người dùng](Giao-dien-nguoi-dung.md) | Năm màn hình cần dữ liệu gì, xử lý trạng thái tải, rỗng, lỗi ra sao? |
 | [Backend và API](Backend-va-API.md) | Backend chia lớp thế nào, hợp đồng request/response, lỗi, cách gọi phần học máy? |
 | [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) | Loại dữ liệu nào lưu ở đâu, các bảng dự kiến, migration? |
+| [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) | Bản đề xuất 11 bảng nào cần nhóm duyệt trước migration? |
+| [Data Contract Backend–ML](Data-Contract-Backend-ML.md) | Cột và giá trị thiếu đi qua Backend/ML thế nào? |
 | [Pipeline học máy](Pipeline-hoc-may.md) | Dữ liệu đi qua A, B, C thế nào, quy tắc thời gian, đặc trưng, lưu mô hình, tính tái lập? |
 | [Mô-đun A: Phục hồi nhu cầu](Mo-dun-A-Phuc-hoi-nhu-cau.md) | Ước lượng nhu cầu bị bỏ lỡ khi hết hàng bằng cách nào? |
 | [Mô-đun B: Dự báo nhu cầu](Mo-dun-B-Du-bao-nhu-cau.md) | Dự báo phân vị là gì, huấn luyện và suy luận ra sao? |
@@ -55,13 +57,13 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 |---|---|---|
 | Frontend | `FRESYN-frontend/package.json` rỗng. `src/api/`, `src/components/`, `src/pages/` chỉ có `.gitkeep`. | Chưa triển khai |
 | Backend | `FRESYN-backend/app/main.py` có một endpoint `GET /health`. Có `app/config.py`, `app/database.py`, `pyproject.toml`, `constraints.txt`. `routers/`, `schemas/`, `services/` vẫn chỉ có `__init__.py` rỗng. | **Đã có nền.** Chưa có endpoint nghiệp vụ |
-| Học máy | Sáu gói con trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. `configs/*.yaml` và `pyproject.toml` rỗng. `notebooks/`, `scripts/`, `models/` trống. | Chưa triển khai |
-| Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chỉ có `.gitkeep`. | Chưa tải về kho |
+| Học máy | Các gói mô hình A/B/C chưa có mã; `fresyn_ml.data` đã có mapper và validator trên nhánh làm việc. `configs/*.yaml` còn rỗng; `pyproject.toml`, script audit, validator và test đã có trên nhánh làm việc. `notebooks/`, `models/` chưa có mô hình. | Đã có nền dữ liệu; chưa có mô hình |
+| Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chứa snapshot đã kiểm hash trên máy phát triển, bị Git bỏ qua; không có dữ liệu gốc trong commit. | Chưa tải về kho |
 | Cơ sở dữ liệu | Alembic đã cấu hình (`FRESYN-backend/alembic/`), `FRESYN-infra/docker-compose.yml` có dịch vụ PostgreSQL. Chưa có bảng hay migration nào. | Đã có nền. Chưa có lược đồ |
 | Đóng gói | `FRESYN-backend/Dockerfile` và `FRESYN-infra/docker-compose.yml` (chỉ có cơ sở dữ liệu) đã có nội dung. `FRESYN-frontend/Dockerfile` rỗng. | Một phần. Chưa chạy thử trong lần rà soát ngày 11/11/2026 |
 | CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã chạy: lần đầu tiên trên GitHub qua ngày 11/11/2026 |
 | Cấu hình chung | `.gitignore` và `FRESYN-backend/.env.example` đã có nội dung. `.env.example`, `.gitleaks.toml` và `.dockerignore` ở gốc kho còn rỗng. | Một phần |
-| Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` trống. | Mới có 1 bài cho backend |
+| Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` có fixture và 6 test validator trên nhánh làm việc. | Backend 1, ML 6 test cục bộ |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 
@@ -72,11 +74,11 @@ Hướng dẫn thao tác thuộc thư mục `05-Huong-dan`, không lặp lại �
 - [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md)
 - [Chạy dự án](../05-Huong-dan/Chay-du-an.md)
 
-Hai file này hiện còn rỗng. Cho tới khi chúng được viết, cách chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md). Lệnh duy nhất đã được chạy thử thành công là pytest của backend, xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md).
+Hai file này hiện còn rỗng. Cho tới khi chúng được viết, cách chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md). Lệnh pytest của backend và ML đã chạy cục bộ; xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md).
 
 ## Tài liệu liên quan ngoài thư mục này
 
-- Dữ liệu: [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). Hai file sau còn rỗng.
+- Dữ liệu: [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). Hai file sau đã có bản đề xuất ở nhánh làm việc.
 - Đánh giá mô hình: [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md).
 - Việc chưa chốt ở cấp dự án: [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md).
 - Từ chuyên môn: [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md).

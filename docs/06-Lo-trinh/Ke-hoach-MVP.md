@@ -52,7 +52,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 **Mục đích:** có chỗ đứng vững để mọi người cùng viết mã mà không giẫm lên nhau.
 
 - [x] Gộp nhánh `feat/backend-setup` vào `main` (xong ngày 11/11/2026, commit `ef54c6b`).
-- [ ] Điền `pyproject.toml` của `FRESYN-ml`, cài được gói `fresyn_ml`, chạy được pytest.
+- [x] Điền `pyproject.toml` của `FRESYN-ml`, cài được gói `fresyn_ml`, chạy được pytest trên máy phát triển.
 - [ ] Quy trình GitHub Actions chạy pytest. Phần `FRESYN-backend` đã có (`.github/workflows/backend-tests.yml`, lần chạy đầu tiên trên GitHub qua ngày 11/11/2026). Phần `FRESYN-ml` thêm khi gói cài được.
 - [ ] Thống nhất quy ước nhánh và commit, ghi vào [Quy ước đóng góp](../05-Huong-dan/Quy-uoc-dong-gop.md).
 - [x] Rà `CLAUDE.md` và `AGENTS.md` cho đúng Fresyn (đã sửa các chỗ nhắc dự án khác trong `CLAUDE.md` ngày 11/11/2026).
@@ -67,12 +67,12 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** mọi người cùng hiểu một tệp dữ liệu hợp lệ trông thế nào.
 
-- [ ] Tải tập con 50 đến 200 chuỗi của FreshRetailNet-50K bằng một script tái lập được (cố định quy tắc chọn, ghi phiên bản và mã băm đầu ra).
-- [ ] **Kiểm tra ý nghĩa giá trị 1 của `hours_stock_status`** bằng cách so với `stock_hour6_22_cnt`. Ghi kết quả. Đây là việc phải làm trước khi viết mô-đun A.
-- [ ] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
-- [ ] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung.
-- [ ] Chốt quy tắc kiểm tra dữ liệu và viết chúng thành một hàm trong `fresyn_ml.data`: nhận bảng đã đọc, trả danh sách lỗi theo dòng, cột và mã lỗi. Backend sẽ gọi hàm này khi nhận tệp. Kiểm tra an toàn tệp (kích thước, mã hóa) là việc của backend ở Phase 7. Xem đề xuất [QĐ-11](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
-- [ ] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
+- [x] Tải tập con 50 đến 200 chuỗi của FreshRetailNet-50K bằng một script tái lập được (cố định quy tắc chọn, ghi phiên bản và mã băm đầu ra).
+- [x] **Kiểm tra ý nghĩa giá trị 1 của `hours_stock_status`** bằng cách so với `stock_hour6_22_cnt`. Ghi kết quả. Đây là việc phải làm trước khi viết mô-đun A.
+- [x] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
+- [x] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung.
+- [ ] Duyệt quy tắc kiểm tra dữ liệu đã được đề xuất và viết thành hàm trong `fresyn_ml.data`: nhận bảng đã đọc, trả danh sách lỗi theo dòng, cột và mã lỗi. Backend sẽ gọi hàm này khi nhận tệp. Kiểm tra an toàn tệp (kích thước, mã hóa) là việc của backend ở Phase 7. Xem đề xuất [QĐ-11](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
+- [x] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
 
 **Xong khi:** tệp mẫu qua bộ kiểm tra; mỗi loại tệp sai (thiếu cột, sai ngày, trùng khóa) bị từ chối đúng lý do; ba tài liệu dữ liệu không còn rỗng.
 
@@ -173,7 +173,7 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** biến hàm điều phối của Phase 5 thành dịch vụ mà giao diện gọi được.
 
-- [ ] Duyệt ERD cùng kết quả Phase 1, rồi chốt tập bảng cho bản trình diễn. Bản đề xuất 11 bảng nằm trên nhánh `docs/backend-roadmap` và chưa phải lược đồ được duyệt; các điểm cần xem ghi ở [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md#về-kỹ-thuật). Sơ đồ sơ bộ ở [Lưu trữ dữ liệu](../03-Ky-thuat/Luu-tru-du-lieu.md). Không viết migration trước khi duyệt.
+- [ ] Duyệt ERD cùng kết quả Phase 1, rồi chốt tập bảng cho bản trình diễn. Bản đề xuất 11 bảng nằm trên nhánh làm việc hiện tại và chưa phải lược đồ được duyệt; các điểm cần xem ghi ở [Vấn đề còn bỏ ngỏ](Van-de-con-bo-ngo.md#về-kỹ-thuật). Sơ đồ sơ bộ ở [Lưu trữ dữ liệu](../03-Ky-thuat/Luu-tru-du-lieu.md). Không viết migration trước khi duyệt.
 - [ ] Migration cho các bảng đó.
 - [ ] Tải tệp: backend kiểm tra an toàn tệp, gọi hàm kiểm tra dữ liệu của `fresyn_ml` (đề xuất QĐ-11), trả lỗi theo dòng và cột, rồi lưu. Tạo lượt xử lý chạy nền, ghi trạng thái.
 - [ ] Các endpoint của Mốc 2: tải tệp, trạng thái lượt xử lý, danh sách mặt hàng, gợi ý nhập, chi phí. Màn hình 3 và 5 cần thêm hai endpoint còn lại.

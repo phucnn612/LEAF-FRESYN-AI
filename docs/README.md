@@ -31,6 +31,8 @@ Hệ thống được thiết kế và xây dựng thế nào.
 - [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP và dữ liệu mỗi màn hình cần.
 - [Backend và API](03-Ky-thuat/Backend-va-API.md): các lớp của backend, hợp đồng API đề xuất và định dạng lỗi.
 - [Lưu trữ dữ liệu](03-Ky-thuat/Luu-tru-du-lieu.md): loại dữ liệu nào lưu ở đâu và các bảng dự kiến.
+- [ERD PostgreSQL](03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md): bản đề xuất 11 bảng, chờ nhóm duyệt.
+- [Data Contract Backend–ML](03-Ky-thuat/Data-Contract-Backend-ML.md): bảng làm việc, trạng thái thiếu và tác động đến ERD.
 - [Pipeline học máy](03-Ky-thuat/Pipeline-hoc-may.md): quy tắc thời gian, huấn luyện, lưu mô hình và tính tái lập.
 - [Mô-đun A: Phục hồi nhu cầu](03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md): ước lượng nhu cầu bị bỏ lỡ khi hết hàng.
 - [Mô-đun B: Dự báo nhu cầu](03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md): dự báo nhu cầu ngày mai theo nhiều mức phân vị.
@@ -63,6 +65,7 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 
 - [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
 - [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
+- [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
 - [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): Phase 10, câu hỏi phỏng vấn và kết quả thu được.
 - [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
 - [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.
