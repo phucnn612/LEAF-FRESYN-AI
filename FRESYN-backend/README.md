@@ -17,12 +17,17 @@ source .venv/bin/activate
 python -m pip install -c constraints.txt ../FRESYN-ml -e '.[dev]'
 cp .env.example .env
 alembic upgrade head
+python -m app.init_store --name "Fresyn demo" --timezone "Asia/Ho_Chi_Minh"
+# Điền STORE_ID được lệnh trên trả về vào .env trước khi chạy API.
 uvicorn app.main:app --reload
 ```
 
 Trên Windows, kích hoạt môi trường bằng `.venv\Scripts\activate` thay cho `source`.
 API: http://127.0.0.1:8000/health; tài liệu: http://127.0.0.1:8000/docs.
 Endpoint health chỉ xác nhận API chạy, không kiểm tra kết nối database.
+`GET /api/v1/health` kiểm tra thêm PostgreSQL. Chỉ chạy `app.init_store` khi cần
+tạo cửa hàng mới; để dùng lại cửa hàng có sẵn, giữ `STORE_ID` của nó trong `.env`.
+Ứng dụng không tự tạo cửa hàng hoặc seed dữ liệu khi khởi động.
 
 Chạy kiểm tra từ `FRESYN-backend`: `python -m pytest`. Dừng database bằng
 `docker compose -f FRESYN-infra/docker-compose.yml down` từ thư mục gốc;
@@ -317,3 +322,44 @@ reader/adapter/import service trong container đã đạt. Không thay đổi mi
 CI đã cấu hình cài ML từ cùng repo, chạy cả hai bộ test và coi cảnh báo là lỗi;
 chưa có kết quả GitHub cho thay đổi chưa push. Chi tiết, giới hạn đo và checklist
 gộp nhánh ở [Bàn giao BE-06](BE-06-handoff.md).
+
+## BE-07 — Core API không cần gọi ML
+
+Ngày 12/11/2026, người phụ trách chọn triển khai các API chưa cần ML; hoãn
+gợi ý/kịch bản, giữ retry và chạy pipeline ở BE-08. BE-06 đã merge PR #7 vào
+main tại `0757c0f`. BE-07 đang trên nhánh `feat/be07-core-api` và chưa commit/push.
+
+Các API đã có: `POST /api/v1/datasets`, `GET /api/v1/datasets/active`,
+`GET /api/v1/datasets/{dataset_id}`, `GET /api/v1/products`,
+`GET /api/v1/products/{product_id}/demand`, `GET .../stockouts`,
+`GET/PUT .../costs`; thêm `/api/v1/health`, giữ `/health` cũ.
+OpenAPI tại `/openapi.json` là hợp đồng trường request/response thực tế.
+
+`STORE_ID` bắt buộc cho API nghiệp vụ. Nếu thiếu, trả `503/store_not_configured`;
+ID không tồn tại trả `404/not_found`. Không nhận ID cửa hàng từ URL/header để
+chuyển cửa hàng. Múi giờ IANA được chọn rõ khi chạy lệnh tạo cửa hàng, không
+lấy mặc định từ máy chủ. Mẫu `.env.example` chưa kích hoạt `STORE_ID` giả định.
+
+Upload chỉ nhận một file `.csv` trong trường `file`. Trước khi parse multipart,
+giới hạn body 20 MiB + 64 KiB cho envelope; reader vẫn giới hạn nội dung file
+20 MiB, 100.000 hàng, 53 cột. Không tin `Content-Length` hoặc MIME của tệp.
+`IMPORT_TIMEOUT_SECONDS=120` là ngân sách từ lúc đọc body đến trước commit:
+chờ body có timeout async; đọc/validate/ghi kiểm tra ở các mốc; truy vấn DB có
+`statement_timeout` theo phần ngân sách còn lại. Nếu phát hiện hết hạn trước
+commit, rollback và trả `408/import_timeout`. Không dùng timeout ngoài thread
+để trả lỗi trong khi transaction vẫn tiếp tục ghi. Đây không phải cơ chế ngắt
+CPU tức thì hoặc cam kết mọi phản hồi kết thúc đúng giây 120.
+
+Sau upload `202`, run ở `queued` và **chưa tự chạy** ở BE-07. Lượt queued giữ
+chặn upload kế tiếp theo hợp đồng. Chưa có worker/retry/phục hồi hoặc công bố;
+không sửa DB để vượt chặn trong vận hành. Những phần đó thuộc BE-08. Các API
+sản phẩm/chi phí đọc theo snapshot đã công bố; khi chưa có active, trả lỗi
+`not_found`, `run_not_ready` hoặc `run_failed` theo trạng thái, không dùng bộ dở dang.
+
+Thống kê hết hàng trả số cờ đã biết/hết/chưa biết theo giờ và thứ; tỷ lệ chỉ
+tính trên cờ đã biết. Mất bản ghi giờ được tính là chưa biết, không thành còn
+hàng. Đây là thống kê cờ 24 giờ CSV, không tự suy ra khung giờ bán hay trạng
+thái còn hàng cả ngày. Chi phí lưu `numeric(20,4)`, làm tròn half-up; giá trị
+không dương/hữu hạn hoặc không vừa kiểu sau làm tròn bị từ chối.
+
+Hướng dẫn API, kiểm thử, kết quả và phần hoãn ở [Bàn giao BE-07](BE-07-handoff.md).

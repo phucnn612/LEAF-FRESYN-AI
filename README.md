@@ -6,7 +6,7 @@ Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu b�
 
 Dự án dự thi **AI in Economics 2026**, Trường Đại học Công nghệ Kỹ thuật TP.HCM.
 
-> **Tình trạng (11/11/2026):** đang phát triển, chưa có sản phẩm dùng được. Đã có nền backend và phần kiểm tra dữ liệu đầu vào. Chưa có mô hình, chưa có giao diện, chưa có kết quả đo nào. Xem [bảng theo dõi](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
+> **Tình trạng (12/11/2026):** đang phát triển. Main đã có schema/import BE-05–06; nhánh BE-07 có các API chưa cần gọi ML và kiểm chứng local. Chưa có mô hình, giao diện hay luồng hoàn chỉnh từ CSV tới gợi ý nhập. Các số đo hiện có là kiểm thử/hiệu năng phần mềm, chưa phải hiệu quả mô hình. Xem [bàn giao BE-07](FRESYN-backend/BE-07-handoff.md) và [bảng theo dõi](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
 
 ## Hệ thống làm gì
 
@@ -36,7 +36,7 @@ Giải thích đầy đủ ở [Tổng quan dự án](docs/01-Tong-quan/Tong-qua
 | Thư mục | Nội dung | Tình trạng |
 |---|---|---|
 | `FRESYN-ml/` | Gói Python `fresyn_ml`: kiểm tra dữ liệu, ba mô-đun A, B, C, đánh giá | Có phần kiểm tra dữ liệu và 6 bài test. Chưa có mô hình |
-| `FRESYN-backend/` | API bằng FastAPI | Có nền: một endpoint `/health`, cấu hình cơ sở dữ liệu, 1 bài test |
+| `FRESYN-backend/` | API bằng FastAPI | BE-06 đã merge; nhánh BE-07 có upload/status, sản phẩm/demand/stockouts/costs và health DB. Pipeline ML/retry/gợi ý chưa có. Xem [bàn giao](FRESYN-backend/BE-07-handoff.md) |
 | `FRESYN-frontend/` | Giao diện web bằng React | Chưa có mã |
 | `FRESYN-infra/` | Docker Compose | Có dịch vụ PostgreSQL |
 | `docs/` | Tài liệu | Xem [mục lục](docs/README.md) |

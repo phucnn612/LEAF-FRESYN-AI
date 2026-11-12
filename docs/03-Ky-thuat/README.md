@@ -57,14 +57,14 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 | Thành phần | Bằng chứng trong kho | Tình trạng |
 |---|---|---|
 | Frontend | `FRESYN-frontend/package.json` rỗng. `src/api/`, `src/components/`, `src/pages/` chỉ có `.gitkeep`. | Chưa triển khai |
-| Backend | Có `GET /health`, cấu hình, models/migration BE-05; BE-06 hoàn thành triển khai local reader, validator/adapter, transaction import và kiểm thử đồng thời/đo 73.000 dòng. [Bàn giao BE-06](../../FRESYN-backend/BE-06-handoff.md). `routers/`, `schemas/` chưa có endpoint/schema nghiệp vụ. | BE-06 chờ commit/push và PR; endpoint thuộc BE-07 |
+| Backend | BE-06 đã merge PR #7 ở `0757c0f`. Nhánh BE-07 có router/service/schema cho upload/status/active, sản phẩm/demand/stockouts/costs, health DB và setup STORE_ID. [Bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md). | BE-07 hoàn thành local, chờ commit/push và review; gợi ý/kịch bản hoãn, worker/công bố thuộc BE-08 |
 | Học máy | Các gói mô hình A/B/C chưa có mã; `fresyn_ml.data` đã có mapper và validator trên nhánh làm việc. `configs/*.yaml` còn rỗng; `pyproject.toml`, script audit, validator và test đã có trên nhánh làm việc. `notebooks/`, `models/` chưa có mô hình. | Đã có nền dữ liệu; chưa có mô hình |
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chứa snapshot đã kiểm hash trên máy phát triển, bị Git bỏ qua; không có dữ liệu gốc trong commit. | Chưa tải về kho |
 | Cơ sở dữ liệu | BE-05 có 11 models, migration `0001` và Compose test riêng; PR #6 đã gộp ở `b15b6fe`. [Bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md). | BE-05 hoàn thành theo lộ trình backend |
-| Đóng gói | Dockerfile backend build từ gốc repo và cài ML cùng source; image `fresyn-backend:be06` build/smoke đạt ngày 12/11/2026. Compose dev và test chỉ có DB; frontend Dockerfile còn rỗng. | Backend BE-06 đóng gói đạt local; chưa có triển khai công khai |
-| CI | `Backend pytest` có PostgreSQL, vòng migration, cài ML cùng repo, chạy cả Backend/ML với `-W error`. PR #6 BE-05 xanh theo xác nhận người phụ trách. | Thay đổi BE-06 chưa push; chưa có kết quả GitHub cho PR này |
+| Đóng gói | Dockerfile backend build từ gốc repo và cài ML cùng source; image `fresyn-backend:be07` được kiểm tra HTTP/CLI/DB local. Compose dev và test chỉ có DB; frontend Dockerfile còn rỗng. | Backend đóng gói đạt local; chưa có triển khai công khai |
+| CI | `Backend pytest` có PostgreSQL, vòng migration, cài ML cùng repo, chạy cả Backend/ML với `-W error`; BE-07 bổ sung `pip check`. BE-06 đã merge/review theo xác nhận người phụ trách. | Thay đổi BE-07 chưa push; chưa có kết quả GitHub cho PR này |
 | Cấu hình chung | `.gitignore`, backend `.env.example` và `.dockerignore` gốc đã có nội dung. `.env.example`, `.gitleaks.toml` gốc còn rỗng. | Một phần |
-| Kiểm thử | BE-06 chạy local 111 Backend + 28 ML test đạt, gồm PostgreSQL import/rollback/đồng thời; `-W error`, `CI=true`. | Schema và import local đạt; chưa thay thế test HTTP/ML pipeline hoặc check GitHub |
+| Kiểm thử | BE-07 chạy local 161 Backend + 28 ML test đạt với PostgreSQL; gồm HTTP, import/rollback/đồng thời, timeout và đọc khi công bố đổi; `-W error`, `CI=true`. | API thuộc phạm vi BE-07 đạt local; chưa thay thế tích hợp ML pipeline hoặc check GitHub |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 
