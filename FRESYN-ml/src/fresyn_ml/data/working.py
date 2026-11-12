@@ -7,13 +7,15 @@ section of docs/03-Ky-thuat/Data-Contract-Backend-ML.md.
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import pandas as pd
 import yaml
 
 from .validation import HOUR_SALE, HOUR_STOCKOUT, validate_csv
 
-DATA_CONFIG = Path(__file__).resolve().parents[3] / "configs" / "data.yaml"
+_source_config = Path(__file__).resolve().parents[3] / "configs" / "data.yaml"
+DATA_CONFIG = _source_config if _source_config.is_file() else Path(sys.prefix) / "share" / "fresyn-ml" / "configs" / "data.yaml"
 DAILY_COLUMNS = ["product_code", "date", "sale_qty", "quantity_unit"]
 HOURLY_COLUMNS = ["product_code", "date", "hour", "sale_qty", "is_stockout", "in_selling_hours"]
 
