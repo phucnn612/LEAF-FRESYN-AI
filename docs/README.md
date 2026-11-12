@@ -68,6 +68,7 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
 - [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
 - [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
+- [Lộ trình ML](06-Lo-trinh/Lo-trinh-ML.md): 12 bước ML-01 đến ML-12 cho Phase 2 đến 6, kèm model và mức nỗ lực nên dùng cho từng bước.
 - [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): các giả định về POS và vận hành cần xác minh ở Phase 10.
 - [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
 - [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.

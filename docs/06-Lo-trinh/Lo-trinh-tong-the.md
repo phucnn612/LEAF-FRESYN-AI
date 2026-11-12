@@ -5,6 +5,8 @@ Tài liệu này là **bản đồ chung** của dự án: làm gì, theo thứ 
 - [Kế hoạch MVP](Ke-hoach-MVP.md): Phase 0 đến 9, tới bản dự thi.
 - [Giai đoạn mở rộng](Giai-doan-mo-rong.md): Phase 10 đến 15, sau MVP.
 
+Hai mảng có lộ trình riêng chia nhỏ các phase trên: [Lộ trình backend](Lo-trinh-backend.md) (BE-01 đến BE-11) và [Lộ trình ML](Lo-trinh-ML.md) (ML-01 đến ML-12, đề xuất chưa duyệt).
+
 > **Trạng thái tài liệu:** đề xuất để nhóm duyệt, ghi ngày 11/11/2026. **Hạn dự thi đã được báo là sắp đến**, nên lộ trình này không gắn ngày hay số tuần vào từng phase. Khi có hạn, thêm ngày vào mục 1. Hướng của giai đoạn V (Phase 12 đến 15) đã được người phụ trách tài liệu đồng ý ở mức định hướng, chưa phải cam kết của cả nhóm.
 
 ## Cách đọc
@@ -258,4 +260,4 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 2. Việc phát sinh mà chưa có trong lộ trình thì **thêm vào đây trước, làm sau**, để người khác thấy.
 3. Khi có hạn dự thi cụ thể, ghi vào đầu tài liệu và rà lại mục 4: mốc nào còn kịp.
 4. Tra thiết kế MVP và các lựa chọn còn hoãn ở [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md). Câu hỏi cần bằng chứng POS thực tế nằm trong [Khảo sát cửa hàng](Khao-sat-cua-hang.md).
-5. **Mỗi trạng thái chỉ ghi ở một nơi** (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)). Trạng thái phase chung ghi ở mục 7 của tài liệu này. Trạng thái phase backend chi tiết ghi ở lộ trình backend. Trạng thái quyết định ghi ở Quyết định kỹ thuật. Tài liệu khác chỉ dẫn liên kết, không chép lại, để không có chuyện một nơi ghi "Xong" còn nơi khác ghi "chờ duyệt".
+5. **Mỗi trạng thái chỉ ghi ở một nơi** (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)). Trạng thái phase chung ghi ở mục 7 của tài liệu này. Trạng thái phase backend chi tiết ghi ở lộ trình backend. Trạng thái từng bước ML ghi ở lộ trình ML. Trạng thái quyết định ghi ở Quyết định kỹ thuật. Tài liệu khác chỉ dẫn liên kết, không chép lại, để không có chuyện một nơi ghi "Xong" còn nơi khác ghi "chờ duyệt".

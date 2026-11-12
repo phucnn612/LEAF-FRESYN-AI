@@ -136,3 +136,28 @@ Năm phương pháp cùng 7 ngày đích, cùng lưới 10 mức, cùng bốn k�
 | 750 mặt hàng, 72.750 dòng | 49,7 và 55,2 giây | khoảng 575 MB |
 
 Thời gian dao động giữa các lần chạy (lần đo trước với 18 mức cho 36 giây, một lần khác cho 73 giây), vì máy phát triển không cô lập; dùng như thứ tự độ lớn, không phải số chính xác. Số mô hình giảm từ 36 xuống 20 nhưng mỗi mô hình nhiều cây hơn.
+
+
+## ML-11. Mở rộng so sánh lên 164 chuỗi
+
+Chạy từ `FRESYN-ml` trên snapshot FreshRetailNet-50K đã ghim.
+
+```powershell
+python scripts/run_comparison.py --series 164
+python scripts/plot_ml11.py
+```
+
+Dùng toàn bộ 164 chuỗi của cửa hàng 18, cửa hàng có nhiều chuỗi nhất trong snapshot. Mẫu này bao gồm 50 chuỗi ML-10 và dùng cùng tuần đánh giá. Giữ cấu hình ML-10, gồm `min_error_days = 14`, vì phép chọn ngưỡng trước đó chưa phân biệt được các ứng viên.
+
+Trên 648 cặp mặt hàng–ngày còn hàng chung, pinball của B cao hơn trung bình 7 ngày 4,9% (KTC 95% từ +0,7% đến +9,4%). Kết quả trên ngày hết hàng dựa vào ước lượng của A và chỉ mô tả chi phí trong mô phỏng. Chưa có số liệu vận hành.
+
+[Bảng số](Ket-qua/ml-11-164-chuoi.md) · [Bản ghi lần chạy](../../FRESYN-ml/reports/tables/ml-11-164-chuoi.json) · [Hình pinball](../../FRESYN-ml/reports/ml-11-164-chuoi.svg)
+
+
+## ML-12. So sánh ba cách phục hồi
+
+Chạy `python scripts/compare_recovery.py` từ `FRESYN-ml`, dùng mẫu 50 chuỗi của ML-05, seed 0 và tỷ lệ cắt 10%. Giữ cấu hình tỷ lệ theo giờ đã dùng ở ML-06. Mỗi mô hình thử nghiệm học theo tuần, từ các giờ xác nhận còn hàng trước thứ Hai. Đặc trưng của LightGBM gồm mặt hàng, thứ, giờ, số giờ quan sát được, lượng bán trung bình và lượng bán ở các giờ còn hàng gần nhất. Khi huấn luyện, tạo các lần cắt nhân tạo trên lịch sử để có nhãn ở phần bị che. DLinear dùng xu hướng trung bình trượt, phần dư và mặt nạ giờ có dữ liệu, với hồi quy ridge theo từng giờ đầu ra. Đây là biến thể của đối chứng trong danh sách của Dingdong, dùng cửa sổ một ngày và cách huấn luyện khác mã PyPOTS công bố. [Kho đối chứng và giấy phép](https://github.com/Dingdong-Inc/frn-50k-baseline/blob/main/LICENSE).
+
+Trên 206 cặp chung, WAPE lần lượt là 0,2147 (tỷ lệ theo giờ), 0,1966 (LightGBM) và 0,2304 (DLinear). Sai số tuyệt đối của LightGBM thấp hơn 8,4% theo ước lượng điểm, với KTC 95% từ −19,8% đến +5,2%. DLinear cao hơn 7,3%, với KTC từ −2,6% đến +18,9%. LightGBM và DLinear cùng phục hồi 246/254 ca, tỷ lệ theo giờ phục hồi 208/254 ca. Khi dùng lượng bán quan sát cho ca thiếu kết quả, WAPE trên toàn bộ 254 ca lần lượt là 0,3246, 0,2221 và 0,2754.
+
+Giữ tỷ lệ theo giờ trong pipeline. Độ phủ cao hơn của hai mô hình cần được đọc cùng thiết kế giả lập và chênh lệch chính sách trả kết quả. Các ngày giả lập vốn còn hàng, trong một cửa hàng. Kết quả đo khả năng phục hồi lượng bán bị giấu. [Bảng kết quả và bản ghi lần chạy](Ket-qua/ml-12-phuc-hoi.md).

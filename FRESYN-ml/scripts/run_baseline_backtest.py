@@ -27,6 +27,10 @@ PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed"
 
 def load_sample() -> pd.DataFrame:
     source = pd.concat([pd.read_parquet(PROCESSED / f"sample_{split}.parquet") for split in ("train", "eval")])
+    return as_upload(source)
+
+
+def as_upload(source: pd.DataFrame) -> pd.DataFrame:
     # Round-trip through CSV text so the input matches what an upload gives the validator.
     text = freshretailnet_to_csv(source).to_csv(index=False)
     return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
