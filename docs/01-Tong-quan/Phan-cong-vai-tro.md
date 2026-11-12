@@ -8,14 +8,10 @@ Tài liệu này ghi ai chịu trách nhiệm mảng nào, để mỗi việc c�
 
 | Thành viên | Vai trò chính | Ghi chú |
 |---|---|---|
-| Phạm Quốc Cường | *(chưa ghi)* | |
-| Nguyễn Ngọc Phúc | *(chưa ghi)* | |
-| Võ Chí Thành | *(chưa ghi)* | |
+| Phạm Quốc Cường | *Phân tích kinh tế và thuyết trình* | |
+| Nguyễn Ngọc Phúc | *Học máy* | |
+| Võ Chí Thành | *Data and app* | |
 
-| Vị trí | Người |
-|---|---|
-| Trưởng nhóm | *(chưa ghi)* |
-| Người hướng dẫn | *(chưa ghi)* |
 
 ## Gợi ý chia việc thành ba gói
 
