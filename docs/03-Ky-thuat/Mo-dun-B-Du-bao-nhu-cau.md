@@ -1,12 +1,12 @@
 # Mô-đun B: Dự báo nhu cầu của ngày mai
 
-> **Trạng thái:** thiết kế. `FRESYN-ml/src/fresyn_ml/forecast/__init__.py` và `features/__init__.py` rỗng. Việc dùng LightGBM hồi quy phân vị, các nhóm đặc trưng (ngày trong tuần, lịch lễ, khuyến mãi, đặc điểm mặt hàng, biến trễ, trung bình trượt) và các phương pháp cơ sở là **[Kế hoạch]** của nhóm. Danh sách đặc trưng cụ thể, lưới phân vị, cách xử lý phân vị chéo và cách dự phòng là **[Đề xuất]**.
+> **Trạng thái ngày 12/11/2026:** đã có `features/build.py`, `forecast/quantile_model.py` và tích hợp trong `run_pipeline` (PR ML #9). Cấu hình MVP hiện nằm trong `configs/model.yaml`; các trường mở rộng trong bảng ý tưởng bên dưới chưa mặc nhiên được triển khai. Rà soát trước BE-11 bổ sung xử lý cờ thiếu và kiểm tra trạng thái/giờ bán khi lưu, nạp model; xem [báo cáo](Ra-soat-Backend-ML-truoc-BE11.md).
 
 ## 1. Mô-đun này làm gì
 
 Từ nhu cầu đã phục hồi của các ngày trước (kết quả của [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md)), mô-đun B dự báo nhu cầu của **ngày mai** cho từng mặt hàng. Kết quả không phải một con số mà là một dãy mức, gọi là các **phân vị**. [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md) chọn một mức trong dãy theo chi phí.
 
-Vị trí mã dự kiến: `FRESYN-ml/src/fresyn_ml/features/` (tạo đặc trưng) và `FRESYN-ml/src/fresyn_ml/forecast/` (huấn luyện, dự báo, lưu và nạp mô hình).
+Vị trí mã: `FRESYN-ml/src/fresyn_ml/features/` (tạo đặc trưng) và `FRESYN-ml/src/fresyn_ml/forecast/` (huấn luyện, dự báo, lưu và nạp mô hình).
 
 ## 2. Dự báo phân vị khác dự báo trung bình thế nào
 
@@ -52,15 +52,17 @@ Các nhóm đặc trưng **[Kế hoạch]** và ví dụ cụ thể **[Đề xu�
 
 Mọi đặc trưng phải tuân [quy tắc thời gian](Pipeline-hoc-may.md#4-quy-tắc-thời-gian): không cột nào được dùng thông tin từ ngày đích trở đi, trừ thông tin biết trước như lịch. Thời tiết thực đo của ngày đích không được dùng.
 
+**Đã triển khai:** `lag_1`, `lag_7`, `mean_7`, `mean_14`, `label_days_14`, `day_of_week`, `is_weekend`, `promo_planned`, `product`, `stockout_hours_lag_1`, `stockout_rate_7`, theo thứ tự trong YAML. CSV 0.1 chưa có lịch lễ/khuyến mãi/nhóm hàng: `promo_planned=0`, mặt hàng dùng mã; chưa thêm các trường đó vào đầu vào. Với `stockout_hours_lag_1`, thiếu bất kỳ cờ giờ bán nào thì để NaN; riêng tỷ lệ ngày hết hàng vẫn tính ngày có ít nhất một cờ True là có hết hàng. Giờ ngoài khung bán không tham gia tổng.
+
 Biến trễ tính trên nhu cầu **phục hồi**, không phải lượng bán. Đây chính là điểm khác biệt mà dự án muốn kiểm chứng: so với mô hình cơ sở "LightGBM học thẳng trên lượng bán", việc phục hồi có giúp dự báo tốt hơn không.
 
 ## 5. Huấn luyện
 
 **Mô hình:** LightGBM với mục tiêu hồi quy phân vị (`objective=quantile`, tham số `alpha` là mức phân vị), theo [tài liệu tham số LightGBM](https://lightgbm.readthedocs.io/en/latest/Parameters.html). Mỗi mức phân vị là một mô hình riêng.
 
-**Một mô hình chung cho mọi mặt hàng [Đề xuất]:** mỗi mặt hàng chỉ có vài chục ngày lịch sử, quá ít để học riêng. Gộp mọi mặt hàng vào một bảng huấn luyện, dùng mã mặt hàng và nhóm hàng làm đặc trưng.
+**Một mô hình chung cho mọi mặt hàng [Đã triển khai]:** gộp các mặt hàng của một cửa hàng vào bảng huấn luyện, dùng mã mặt hàng làm đặc trưng phân loại; CSV 0.1 chưa có nhóm hàng.
 
-**Nhãn** (giá trị mô hình học để đoán) là nhu cầu phục hồi của ngày đích. Lưu ý: với ngày đích có hết hàng, nhãn này là ước lượng của A chứ không phải số đo. Ngày mà A không phục hồi được (để trống) thì bỏ khỏi tập huấn luyện.
+**Nhãn** (giá trị mô hình học để đoán) là nhu cầu phục hồi của ngày đích. Với ngày có hết hàng, đây là ước lượng của A; nếu không phục hồi được thì bỏ ngày đó khỏi tập huấn luyện. Với trạng thái hết hàng chưa biết, `demand_labels` dùng lượng quan sát làm nhãn thay thế, không diễn giải nó là nhu cầu thật đã đo được.
 
 **Hàm mất mát** của hồi quy phân vị ở mức α (thường gọi là *pinball loss*), với `y` là nhu cầu thật và `ŷ` là dự báo:
 
@@ -72,13 +74,13 @@ Dự báo thấp hơn thực tế bị phạt với trọng số α, dự báo c
 
 **Chia dữ liệu** theo thứ tự thời gian, không chia ngẫu nhiên. Cách chia cụ thể và nơi huấn luyện (nghiên cứu hay ứng dụng) ở [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận).
 
-**Siêu tham số** (số cây, độ sâu, tốc độ học) chưa chọn. Chúng được chọn trong nghiên cứu ngoại tuyến và ghi vào `FRESYN-ml/configs/model.yaml`.
+**Siêu tham số:** `FRESYN-ml/configs/model.yaml` hiện ghi 400 vòng boosting, learning rate 0,03, 7 lá, tối thiểu 50 dòng/lá, seed 0 và chế độ deterministic. Đây là cấu hình ML-10 chọn trên kỳ validation; không tự chọn lại tham số trong đợt sửa lỗi này.
 
 ## 6. Suy luận
 
-**Lưới phân vị [Đề xuất]:** dự báo một dãy mức cách đều, ví dụ từ 0,10 đến 0,95 với bước 0,05. Dãy này được lưu lại để mô-đun C tra mà không cần chạy lại mô hình khi người dùng đổi chi phí (xem [Kiến trúc hệ thống, mục 4](Kien-truc-he-thong.md#4-luồng-xuyên-suốt)). Kế hoạch đánh giá thử mức phân vị chi phí từ 0,3 đến 0,9, nên lưới phải phủ ít nhất khoảng đó. Số mức cụ thể chưa chốt: nhiều mức thì tra chính xác hơn nhưng phải huấn luyện nhiều mô hình hơn.
+**Lưới phân vị [Đã triển khai]:** 0,10 đến 0,90 bước 0,10, thêm 0,95 (10 mức), theo YAML. Dãy này được lưu lại để mô-đun C tra mà không chạy lại mô hình khi đổi chi phí (xem [Kiến trúc hệ thống, mục 4](Kien-truc-he-thong.md#4-luồng-xuyên-suốt)).
 
-**Phân vị chéo:** vì mỗi mức là một mô hình riêng, đôi khi phân vị 80% ra thấp hơn phân vị 75%, điều vô lý về mặt xác suất. **[Đề xuất]** sau khi dự báo, sắp xếp lại các giá trị của mỗi mặt hàng theo thứ tự tăng dần, và ghi lại số lần phải sắp xếp để theo dõi chất lượng mô hình.
+**Phân vị chéo:** vì mỗi mức là một mô hình riêng, đôi khi mức cao hơn lại cho lượng thấp hơn. Mã hiện sắp xếp các giá trị theo thứ tự tăng dần trên mỗi dòng và ghi số dòng chéo trong thống kê lần fit.
 
 **Giá trị âm:** nhu cầu không thể âm. Giá trị dự báo âm được đưa về 0.
 
@@ -102,19 +104,18 @@ Dự báo thấp hơn thực tế bị phạt với trọng số α, dự báo c
 
 ## 8. Khi không đủ dữ liệu
 
-| Tình huống | Cách dự phòng [Đề xuất] |
+| Tình huống | Cách dự phòng hiện có |
 |---|---|
 | Mặt hàng có quá ít ngày để tạo biến trễ | Dùng phân vị thực nghiệm: sắp xếp nhu cầu phục hồi của các ngày đã có và lấy các mức tương ứng. Phương pháp ghi là `fallback_baseline`. |
 | Mặt hàng chỉ có vài ngày | Không gợi ý. Trả cảnh báo để giao diện nói rõ cần thêm dữ liệu. |
 | Cả cửa hàng có quá ít dữ liệu để huấn luyện | Mọi mặt hàng dùng cách dự phòng. |
 
-Các ngưỡng số chưa chốt. Bảng đầy đủ ở [Pipeline học máy, mục 9](Pipeline-hoc-may.md#9-khi-không-đủ-dữ-liệu).
+Ngưỡng hiện có: dưới 300 dòng có nhãn của cả cửa hàng thì dùng dự phòng; mỗi sản phẩm cần ít nhất 14 ngày có nhãn trong cửa sổ 28 ngày. Đã đo ML trên 72.750 dòng mẫu nhân bản ở macOS và Docker 2 CPU/2 GiB trong [BE-10](../../FRESYN-backend/BE-10-handoff.md); đây là benchmark local, không phải kết luận chất lượng mô hình hoặc SLA production.
 
 ## 9. Vấn đề còn bỏ ngỏ
 
-- Mô hình trong ứng dụng học từ dữ liệu cửa hàng hay dùng mô hình huấn luyện sẵn ([QĐ-04](Quyet-dinh-ky-thuat.md)).
-- ML chọn lưới phân vị chung và số ngày sai số tối thiểu bằng backtest theo thời gian trước kỳ đánh giá cuối.
-- Danh sách đặc trưng cuối cùng và siêu tham số. Phụ thuộc thực nghiệm.
+Ứng dụng huấn luyện mỗi lượt trên dữ liệu cửa hàng theo QĐ-04, người phụ trách Backend–ML xác nhận ngày 12/11/2026. Lưới, đặc trưng và tham số MVP nằm trong YAML. Các câu hỏi mở còn lại:
+
 - Khuyến mãi của ngày mai lấy từ đâu.
 - Có đưa nhãn ước lượng (ngày bị che khuất) vào huấn luyện với trọng số thấp hơn không.
 - Khảo sát thời gian giao thực tế trước khi xem xét dự báo xa hơn một ngày sau MVP.

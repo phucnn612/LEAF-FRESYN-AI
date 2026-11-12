@@ -16,6 +16,18 @@ def test_alpha_from_cost_ratio():
     assert alpha_for(3, 1) == 0.25
 
 
+@pytest.mark.parametrize("over, under, expected", [
+    (1e308, 1e308, .5), (5e307, 1.5e308, .75),
+    (1.5e308, 5e307, .25), (5e-324, 5e-324, .5),
+    (1e-308, 1e308, 1), (1e308, 1e-308, 0),
+])
+def test_alpha_remains_finite_at_extreme_cost_scales(over, under, expected):
+    result = recommend(GRID, over, under)
+    assert math.isfinite(result.alpha) and result.alpha == pytest.approx(expected)
+    if 0 < expected < 1:
+        assert result.recommended_qty == pytest.approx(recommend(GRID, 1 - expected, expected).recommended_qty)
+
+
 def test_exact_grid_level_gives_40():
     result = recommend(GRID, cost_over=2000, cost_under=6000, target_date=date(2026, 2, 1))
     assert result.alpha == 0.75

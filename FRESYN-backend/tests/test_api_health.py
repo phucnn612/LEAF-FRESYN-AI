@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
 from app.dependencies import get_engine
-from app.main import app
+from app.main import api as app
 
 
 def test_database_health_on_postgresql(pg_engine):

@@ -19,6 +19,7 @@ DATE_PATTERN = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
 QUANTITY_PATTERN = r"[0-9]+(?:\.[0-9]+)?"
 SUM_TOLERANCE = Decimal("0.000001")
 MAX_ERROR_DETAILS = 100
+MAX_PRODUCT_CODE_BYTES = 1024
 
 
 def validate_csv(frame: pd.DataFrame) -> dict[str, object]:
@@ -99,6 +100,7 @@ def _row_checks(frame: pd.DataFrame, columns: set[str]) -> list[tuple[str, str, 
     daily_ok = is_quantity("sale_qty")
     checks: list[tuple[str, str, pd.Series]] = [
         ("product_code", "required", ~has_code),
+        ("product_code", "product_code_too_long", code.str.encode("utf-8").str.len() > MAX_PRODUCT_CODE_BYTES),
         ("quantity_unit", "required", ~has_unit),
         ("quantity_unit", "inconsistent_unit", inconsistent),
         ("date", "invalid_date", invalid_date),

@@ -1,6 +1,12 @@
 # Backend và API
 
-> **Trạng thái ngày 12/11/2026:** BE-06 đã merge PR #7. BE-07 trên nhánh làm việc đã có API upload/status/active, sản phẩm/demand/stockouts/costs và health DB, kèm response schemas. Theo lựa chọn người phụ trách, API gợi ý/kịch bản hoãn; retry, chạy nền và công bố thuộc BE-08. Ví dụ cho các API hoãn bên dưới vẫn là thiết kế. OpenAPI từ mã là nguồn trường request/response thực tế; xem [bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md).
+> **Trạng thái ngày 12/11/2026:** BE-07 đã merge PR #8, ML đã merge PR #9. Nhánh BE-08 có pipeline nền/công bố/retry, trạng thái từng run và recommendation. Scenarios tiếp tục hoãn theo lựa chọn người phụ trách; ví dụ scenarios bên dưới là thiết kế. Nghiệm thu bằng dữ liệu mẫu, chưa áp dụng POS thật. OpenAPI là nguồn request/response thực tế; xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
+
+**BE-09 (phần Backend):** đã có CORS với `CORS_ORIGINS` JSON array, mặc định
+`http://localhost:5173` và `http://127.0.0.1:5173`, không bật credentials.
+Cho GET/POST/PUT và Content-Type; CORS bọc cả phản hồi lỗi 500. Origin khác
+không được trình duyệt cấp quyền đọc phản hồi. Chưa có Frontend để nghiệm thu
+UI E2E; xem [bàn giao BE-09](../../FRESYN-backend/BE-09-handoff.md).
 
 ## 1. Backend chịu trách nhiệm gì
 
@@ -58,7 +64,7 @@ stateDiagram-v2
 
 Mỗi lần chạy lại tạo một `run_id` mới cho cùng bộ dữ liệu và giữ nguyên lịch sử lượt trước. Mỗi cửa hàng chỉ có một lượt `queued` hoặc `running` tại một thời điểm. Upload và retry dùng cùng giao dịch khóa hàng `store`, kiểm tra lại run đang xử lý sau khi lấy khóa rồi mới tạo lượt. Yêu cầu gặp run chưa kết thúc trả `409/run_in_progress`, không ghi dataset/run mới; chỉ trả `202` và bắt đầu tác vụ nền sau khi giao dịch nhận lượt đã commit.
 
-Khi chạy, `step` ghi `recovery`, `features`, `forecast` hoặc `backtest`. Giao dịch xuất bản ghi đủ kết quả hợp lệ của run vẫn `running`, đánh dấu lượt thành công và chuyển cả bộ dữ liệu lẫn lượt chạy đang phục vụ. Nếu thất bại, rollback công bố rồi đánh dấu lượt lỗi bằng giao dịch riêng; cặp bộ/lượt đã xuất bản vẫn hiển thị. Run đã kết thúc không được công bố lại. Chi tiết thứ tự khóa, ràng buộc và phục hồi nằm ở [ERD mục 4.1](Thiet-ke-ERD-PostgreSQL.md#41-giao-thức-nhận-lượt-và-công-bố--đặc-tả-be-04).
+ML hiện báo `step` theo `recovery`, `backtest`, `forecast`, `validate`; backend cũng chấp nhận `features` trong contract. Giao dịch xuất bản ghi đủ kết quả hợp lệ của run vẫn `running`, đánh dấu lượt thành công và chuyển cả bộ dữ liệu lẫn lượt chạy đang phục vụ. Nếu thất bại, rollback công bố rồi đánh dấu lượt lỗi bằng giao dịch riêng; cặp bộ/lượt đã xuất bản vẫn hiển thị. Run đã kết thúc không được công bố lại. Chi tiết thứ tự khóa, ràng buộc và phục hồi nằm ở [ERD mục 4.1](Thiet-ke-ERD-PostgreSQL.md#41-giao-thức-nhận-lượt-và-công-bố--đặc-tả-be-04).
 
 API đọc kết quả theo dataset active và `active_run_id`, cố định cặp ID trong cùng phản hồi; không tự chọn run mới nhất hoặc dùng run dở dang làm kết quả phục vụ.
 
@@ -93,8 +99,8 @@ Quy ước chung **[Đề xuất]**:
 
 **Phạm vi BE-07 đã triển khai:** health DB, upload/status/active, products,
 demand, stockouts và GET/PUT costs. Giữ `/health` chỉ kiểm tra ứng dụng sống.
-Chưa khai báo route recommendation/scenarios hoặc tạo run retry; không có mock
-ML trong runtime. Dataset GET theo ID trả lượt thử mới nhất; GET active trả
+BE-08 bổ sung recommendation/retry và pipeline nền; scenarios tiếp tục hoãn.
+Không có mock ML trong runtime. Dataset GET theo ID trả lượt thử mới nhất; GET active trả
 đúng lượt đã công bố, kể cả khi có lần chạy lại mới hơn bị lỗi.
 
 `STORE_ID` cấu hình một cửa hàng đã tạo bằng `python -m app.init_store --name
@@ -117,8 +123,8 @@ BE-06 task 2 đã có service gọi validator ML rồi chuyển đổi kiểu; l
 `quantity_out_of_range` cũng dùng payload `csv_invalid` khi triển khai router.
 BE-06 task 3 đã có service transaction import DB tại `app.services.csv_import`:
 khóa cửa hàng, đối chiếu đơn vị và ghi snapshot/run `queued` cùng giao dịch.
-BE-07 đã nối endpoint upload và ánh xạ lỗi Python sang HTTP; không khởi chạy
-pipeline. `202` xác nhận snapshot/run queued đã commit, không xác nhận ML đã chạy.
+BE-07 đã nối endpoint upload và ánh xạ lỗi Python sang HTTP; BE-08 nộp tác vụ
+nền sau response. `202` xác nhận snapshot/run queued đã commit, không xác nhận ML đã chạy.
 
 Người phụ trách chọn `IMPORT_TIMEOUT_SECONDS=120`: ngân sách từ đọc body đến
 trước commit. Đọc body có timeout async; các bước CPU/ghi theo lô kiểm tra tại
@@ -128,6 +134,9 @@ thread rồi trả lỗi trong khi DB tiếp tục commit; đây không phải h
 Body multipart giới hạn 20 MiB + 64 KiB envelope, nội dung file vẫn 20 MiB.
 Chỉ nhận một trường file, không thêm form field; tên phải có đuôi `.csv`, MIME
 không được dùng thay validation nội dung.
+BE-10 kiểm tra dấu kết thúc toàn bộ multipart. Body bị cắt trả
+`400/file_rejected`, `details.reason=invalid_multipart`, kể cả khi một file
+trước đó đã hoàn chỉnh; đóng các file tạm và không ghi snapshot/run.
 
 **Đo cuối BE-06 ngày 12/11/2026:** CSV tổng hợp 73.000 dòng, đủ 53 cột,
 10.074.775 byte: trung vị ba lần đọc + validate/adapter hợp lệ 2,592 giây,
@@ -306,6 +315,9 @@ Hai baseline trung bình 7 ngày và cùng ngày tuần trước dùng phân v�
 - Demand trả `{dataset_id, run_id, product_id, unit, days}` theo ngày tăng dần;
   có `observed_qty`, `recovered_qty`, `stockout_hours`, `is_censored`, `method`.
   Thiếu đầu ra A giữ `null`, không suy ra 0 hoặc tự phục hồi.
+  BE-08 suy ra `stockout_hours` từ cờ giờ trong khung `selling_hours` lưu trong
+  metadata của đúng run đang phục vụ. Đủ mọi cờ mới trả tổng (kể cả 0); thiếu
+  cờ/hàng giờ hoặc chưa xác minh khung bán thì null. Không đổi snapshot chung.
 - Stockouts trả múi giờ cửa hàng, `by_hour` (0–23), `by_weekday` (0=thứ Hai,
   6=Chủ nhật). Mỗi nhóm có `known_count`, `stockout_count`, `unknown_count` và
   `stockout_rate=stockout_count/known_count`, hoặc `null` khi không có cờ biết.
@@ -342,7 +354,16 @@ Mọi lỗi trả cùng một khuôn **[Đề xuất]**:
 | Request/path/body sai định dạng ngoài trường hợp chi phí | 422 | `request_invalid` |
 | Lỗi không lường trước | 500 | `internal_error` |
 
-Lỗi 500 không được trả chi tiết kỹ thuật (đường dẫn tệp, câu truy vấn) ra ngoài. Chi tiết ghi vào nhật ký của backend.
+Lỗi 500 không trả chi tiết kỹ thuật hoặc giá trị CSV ra ngoài. Middleware HTTP
+ghi loại ngoại lệ rồi thay bằng ngoại lệ có thông báo cố định, bỏ chuỗi nguyên
+nhân trước khi Starlette ném lại cho Uvicorn. Server vẫn ghi traceback của ngoại
+lệ đã thay; không ghi SQL/parameters/thông báo ngoại lệ gốc. Áp dụng cả lỗi tác
+vụ nền HTTP sau khi response đã gửi; không gửi response lần hai. Không thay
+đổi xử lý cancellation hoặc lỗi startup/lifespan ngoài HTTP.
+
+`product_code` vượt 1.024 byte UTF-8 sau trim trả `422/csv_invalid`, chi tiết
+`{row, column: "product_code", code: "product_code_too_long"}` trước khi ghi.
+Xem [CSV Contract](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 
 ## 6. Trường hợp cần chú ý
 
@@ -370,3 +391,21 @@ Xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md). Tối thiểu ch
 - CSV tối đa 20 MiB, 100.000 dòng dữ liệu và 53 cột; body multipart tối đa 20 MiB + 64 KiB.
 - Ngân sách import 120 giây với các mốc kiểm tra và rollback trước commit như mục 4; không phải cơ chế ngắt CPU tức thì.
 - Giữ `/health` và bổ sung `/api/v1/health` có kiểm tra cơ sở dữ liệu.
+
+### Cập nhật tích hợp BE-08
+
+`GET /api/v1/datasets/{dataset_id}/runs/{run_id}` theo dõi đúng một lượt, tránh
+nhầm với retry mới nhất. Upload/retry chỉ nộp tác vụ sau commit và sau response
+202. Startup giữ advisory lock theo STORE_ID, phục hồi queued/running của đúng
+store rồi mới nhận HTTP; một tiến trình API mỗi store. Thiếu runtime trả
+`503/pipeline_unavailable`. Run lỗi lưu mã an toàn, không trả exception gốc.
+Recommendation đọc cặp active một lần và gọi C trên phân vị đã lưu; query cần
+cả hai chi phí dương/hữu hạn hoặc bỏ cả hai để dùng chi phí đã lưu.
+Phép tính α chuẩn hóa hai chi phí trước khi cộng để không tràn số với preview
+rất lớn; chi phí bằng nhau luôn cho α=0,5 trong phạm vi số hữu hạn được nhận.
+Runtime kiểm tra quyền giữ khóa ở biên nhận việc, trong giao dịch upload/retry,
+tại mốc tiến độ và trước công bố dưới khóa store. Mất owner thì từ chối việc
+mới bằng 503, rollback yêu cầu chưa commit, không tự nối lại hoặc ghi từ runtime
+cũ. Cần restart; owner mới phục hồi run dở dang. ML đang tính chỉ dừng tại mốc
+kiểm tra tiếp theo, không có ngắt CPU tức thì.
+Scenarios vẫn hoãn; xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).

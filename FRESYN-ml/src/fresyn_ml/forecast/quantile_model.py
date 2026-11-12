@@ -70,6 +70,7 @@ class LightGBMQuantile:
         self.selling_hours = selling_hours
         self.method = self.config.method
         self.models: dict[float, lgb.Booster] = {}
+        self.train_dates: tuple[pd.Timestamp, pd.Timestamp] | None = None
         self.stats: dict[str, object] = {}
 
     def describe(self) -> dict:
@@ -98,6 +99,8 @@ class LightGBMQuantile:
         table = table.merge(demand_labels(recovered), on=KEYS, how="left")
         train = table[(table["date"] <= train_end) & table["label"].notna()]
         if len(train) < self.config.min_training_rows:
+            self.models = {}
+            self.train_dates = None
             self.stats = {"training_rows": len(train), "trained": False}
             return {}
         self.fit(train, levels)
@@ -115,6 +118,7 @@ class LightGBMQuantile:
     def fit(self, train: pd.DataFrame, levels: Sequence[float]) -> None:
         columns = list(self.features.columns)
         self.models = {}
+        self.train_dates = None
         for level in levels:
             params = {**self.config.params, "objective": "quantile", "alpha": float(level), "seed": self.config.seed}
             data = lgb.Dataset(train[columns], label=train["label"].to_numpy(dtype=float), free_raw_data=False)
@@ -132,6 +136,8 @@ class LightGBMQuantile:
 
     def save(self, directory: Path, data_version: str, code_version: str | None = None) -> Path:
         """Write one model file per level and ``metadata.json`` into a new directory."""
+        if not self.models or self.train_dates is None:
+            raise ValueError("model must be trained before saving")
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=False)  # never overwrite an earlier training
         for level, booster in self.models.items():
@@ -145,6 +151,7 @@ class LightGBMQuantile:
                           "python": platform.python_version()},
             "feature_columns": list(self.features.columns),
             "feature_config": asdict(self.features),
+            "selling_hours": list(self.selling_hours),
             "quantile_levels": sorted(self.models),
             "train_dates": [d.date().isoformat() for d in self.train_dates],
         }
@@ -153,9 +160,11 @@ class LightGBMQuantile:
 
     @classmethod
     def load(cls, directory: Path, selling_hours: tuple[int, int], features: FeatureConfig | None = None) -> "LightGBMQuantile":
-        """Load a saved model; raise ``ModelMismatch`` if its feature list differs from ``features``."""
+        """Load a saved model only with matching features and verified selling hours."""
         directory = Path(directory)
         metadata = json.loads((directory / METADATA).read_text(encoding="utf-8"))
+        if metadata.get("selling_hours") != list(selling_hours):
+            raise ModelMismatch("saved selling hours differ from current or are missing")
         model = cls(selling_hours, config=ModelConfig(**metadata["config"]), features=features)
         if metadata["feature_columns"] != list(model.features.columns):
             raise ModelMismatch(

@@ -141,7 +141,7 @@ def _write_snapshot(connection: Connection, data: ValidatedCsv, store_id: int, f
 
 
 def import_csv(engine: Engine, stream: BinaryIO, *, store_id: int, file_name: str,
-               budget: ImportBudget | None = None) -> ImportResult:
+               budget: ImportBudget | None = None, check_owner=None) -> ImportResult:
     """Read/validate before locking; return only after the snapshot commits.
 
     Uses its own READ COMMITTED transaction. The store must already exist.
@@ -156,6 +156,8 @@ def import_csv(engine: Engine, stream: BinaryIO, *, store_id: int, file_name: st
             store = _execute(connection, select(Store.id).where(Store.id == store_id).with_for_update()).scalar_one_or_none()
             if store is None:
                 raise StoreNotFound("Store does not exist")
+            if check_owner is not None:
+                check_owner()
             # A new statement after the lock sees a competing upload's commit.
             running = _execute(connection,
                 select(PipelineRun.id).join(Dataset, Dataset.id == PipelineRun.dataset_id)
@@ -166,4 +168,6 @@ def import_csv(engine: Engine, stream: BinaryIO, *, store_id: int, file_name: st
                 raise RunInProgress("Store already has a queued or running pipeline")
             result = _write_snapshot(connection, data, store_id, file_name)
             budget.remaining()
+            if check_owner is not None:
+                check_owner()
     return result

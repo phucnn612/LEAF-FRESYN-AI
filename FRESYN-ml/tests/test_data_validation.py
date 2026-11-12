@@ -28,6 +28,32 @@ def test_official_source_fixture_is_valid():
     assert validate_csv(frame) == {"total_errors": 0, "details": []}
 
 
+@pytest.mark.parametrize("product_code, too_long", [
+    ("a" * 1024, False), ("a" * 1025, True),
+    ("ắ" * 341 + "a", False), ("ắ" * 342, True),
+    ("🍎" * 256, False), ("🍎" * 257, True),
+    (" \t" + "a" * 1024 + " \n", False),
+])
+def test_product_code_limit_counts_utf8_bytes_after_trim(product_code, too_long):
+    frame = table().iloc[:1].copy()
+    frame.loc[0, "product_code"] = product_code
+    expected = {("product_code_too_long", 2, "product_code")} if too_long else set()
+    assert found(frame) == expected
+
+
+def test_long_code_errors_are_bounded_and_do_not_echo_input():
+    frame = table().iloc[:120].copy()
+    frame["product_code"] = "PRIVATE_MARKER" + "a" * 1024
+    frame["date"] = pd.date_range("2026-01-01", periods=120).strftime("%Y-%m-%d")
+    result = validate_csv(frame)
+    assert result["total_errors"] == 120
+    assert result["details"] == [
+        {"row": row, "column": "product_code", "code": "product_code_too_long"}
+        for row in range(2, 102)
+    ]
+    assert "PRIVATE_MARKER" not in str(result)
+
+
 def test_rejects_invalid_row_and_preserves_location():
     frame = table()
     frame.loc[0, "sale_qty"] = "-1"

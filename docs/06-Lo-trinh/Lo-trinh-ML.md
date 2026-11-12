@@ -268,7 +268,7 @@ Các điểm dưới đây đang bỏ ngỏ trong đặc tả. Mỗi điểm đ�
 | Số ngày tối thiểu để còn gợi ý | ML-07 | Người phụ trách ML đề xuất, nhóm duyệt vì ảnh hưởng tới giao diện. |
 | Số ngày backtest K trong ứng dụng | ML-07, xem lại ở ML-09 | Phụ thuộc thời gian chạy đo được. |
 | Danh sách đặc trưng và siêu tham số | ML-10 | Backtest trước kỳ đánh giá cuối. |
-| Mô hình B học từ dữ liệu nào (QĐ-04) | Sau ML-09 | Dựa trên số đo thời gian và bộ nhớ. |
+| Mô hình B học từ dữ liệu nào (QĐ-04) | Đã chốt cho MVP, người phụ trách Backend–ML xác nhận 12/11/2026 | Huấn luyện trên dữ liệu cửa hàng sau mỗi upload; có số đo ML/Docker trong [bàn giao BE-10](../../FRESYN-backend/BE-10-handoff.md). Review PR vẫn theo quy trình nhóm. |
 | Có dùng nhãn ước lượng với trọng số thấp hơn không | Sau ML-10, nếu còn thời gian | So hai cách trong backtest. |
 
 ## 7. Điểm giao với Backend

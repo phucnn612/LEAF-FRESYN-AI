@@ -1,6 +1,6 @@
 # Pipeline học máy
 
-> **Trạng thái:** thiết kế ML cho MVP. Đã có hàm kiểm tra CSV trong `fresyn_ml.data`. Các mô-đun A, B, C và các phép đánh giá được mô tả để triển khai.
+> **Trạng thái ngày 12/11/2026:** đã có validator, mô-đun A/B/C, backtest và `run_pipeline` trong `fresyn_ml`; Backend BE-08 gọi ML thật và sở hữu giao dịch công bố. `simulate_costs`/API scenarios vẫn hoãn. Cấu hình hiện hành ở `FRESYN-ml/configs/`; trạng thái review ở [Lộ trình backend](../06-Lo-trinh/Lo-trinh-backend.md).
 
 Tài liệu này mô tả phần chung của pipeline. Chi tiết từng mô-đun ở [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md), [Mô-đun B](Mo-dun-B-Du-bao-nhu-cau.md), [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md).
 
@@ -95,27 +95,27 @@ Theo [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md) và [B�
 
 ### Trong ứng dụng
 
-**[Chưa quyết định]** Mô hình B phục vụ một cửa hàng được huấn luyện trên dữ liệu nào. Hồ sơ của nhóm chưa nói tới điểm này. Có hai phương án:
+**Hiện trạng:** ứng dụng dùng phương án 1; người phụ trách Backend–ML đã xác nhận QĐ-04 cho MVP ngày 12/11/2026 sau phép đo local. Review/CI của PR vẫn theo quy trình nhóm. Hai phương án được đối chiếu ban đầu:
 
 | Phương án | Cách làm | Ưu điểm | Nhược điểm |
 |---|---|---|---|
 | **1. Huấn luyện trên dữ liệu cửa hàng tải lên** | Mỗi lần tải tệp, huấn luyện một mô hình chung cho mọi mặt hàng của cửa hàng, dùng cấu hình đã chọn trong nghiên cứu. | Đúng đơn vị và đúng thói quen mua của cửa hàng đó. Không phụ thuộc thang đo của bộ nghiên cứu. | Dữ liệu ít. Phải huấn luyện mỗi lần tải tệp. Mặt hàng mới không đủ lịch sử. |
 | 2. Dùng mô hình huấn luyện sẵn trên FreshRetailNet-50K | Huấn luyện một lần ngoại tuyến, ứng dụng chỉ suy luận. | Không huấn luyện trong ứng dụng. Học được từ nhiều chuỗi. | Lượng bán của bộ nghiên cứu đã nhân với một hệ số không công bố, nên thang đo không khớp với kg hay túi của cửa hàng. Dữ liệu từ thị trường khác. Phải chuẩn hóa từng chuỗi và chứng minh mô hình chuyển sang được. |
 
-**[Đề xuất]** chọn phương án 1 cho MVP ([QĐ-04](Quyet-dinh-ky-thuat.md)), vì phương án 2 đòi một bước chuẩn hóa và một lần kiểm chứng mà kế hoạch chưa có. Với phương án 1, một lượt xử lý gồm:
+QĐ-04 chọn phương án 1 vì phương án 2 cần thêm chuẩn hóa và kiểm chứng chuyển mô hình. Triển khai hiện có thực hiện một lượt như sau:
 
 1. A phục hồi nhu cầu cho mọi ngày lịch sử.
 2. Tạo đặc trưng.
-3. **Backtest:** huấn luyện trên dữ liệu trừ đi K ngày cuối, dự báo từng ngày trong K ngày đó (mỗi ngày dùng dữ liệu thật tới hôm trước). Lưu các phân vị này cho màn hình so sánh kịch bản. Số K chưa chốt, bộ nghiên cứu dùng 7.
+3. **Backtest:** huấn luyện trên dữ liệu trừ đi K ngày cuối, dự báo từng ngày trong K ngày đó (mỗi ngày dùng dữ liệu thật tới hôm trước). Lưu các phân vị cho so sánh; `backtest_days=7` trong cấu hình hiện tại. API scenarios vẫn hoãn.
 4. **Dự báo ngày mai:** huấn luyện lại trên toàn bộ dữ liệu, dự báo cho ngày liền sau ngày cuối. Lưu dãy phân vị.
 
-Thời gian chạy của một lượt như vậy **chưa được đo**. Đây là việc cần làm sớm vì nó quyết định cách chạy nền và nền tảng triển khai.
+Đã đo HTTP/ML trên 400 dòng, import 73.000 dòng và ML riêng trên 72.750 dòng mẫu nhân bản. ML mất 14,43 giây ở macOS; trong Docker 2 CPU/2 GiB là 16,07 giây, RSS Python 592,3 MiB. Các phép đo có phạm vi khác nhau; xem [BE-10](../../FRESYN-backend/BE-10-handoff.md), chưa suy ra SLA hoặc chất lượng mô hình từ benchmark này.
 
 Dù chọn phương án nào, bản trình diễn có thể dùng một tệp CSV trích từ FreshRetailNet-50K cho một cửa hàng, vì chưa có dữ liệu cửa hàng Việt Nam.
 
 ## 6. Lưu, nạp mô hình và phiên bản
 
-**[Đề xuất]** Mỗi lần huấn luyện tạo một thư mục riêng, không ghi đè thư mục cũ:
+`LightGBMQuantile.save/load` đã có cho nghiên cứu. Mỗi lần lưu tạo một thư mục riêng, không ghi đè thư mục cũ. Backend hiện lưu kết quả phân vị vào DB sau mỗi lượt, chưa dùng tệp model để phục vụ lại.
 
 | Tệp trong thư mục | Nội dung |
 |---|---|
@@ -132,10 +132,13 @@ Dù chọn phương án nào, bản trình diễn có thể dùng một tệp CS
 | Hạt giống ngẫu nhiên | Số nguyên | Tái lập. |
 | Phiên bản thư viện | LightGBM, Pandas, NumPy | Kết quả có thể đổi theo phiên bản. |
 | Danh sách đặc trưng, theo thứ tự | | Kiểm tra lúc nạp. |
+| `selling_hours` | `[6, 21]` | Khung giờ dùng để tạo đặc trưng hết hàng. |
 | Danh sách mức phân vị | | Mô-đun C cần biết lưới. |
 | Khoảng ngày huấn luyện | | Kiểm tra quy tắc thời gian. |
 
-Khi nạp mô hình để suy luận, so danh sách đặc trưng trong `metadata.json` với bảng đặc trưng đang có. Lệch thì báo lỗi, không dự báo.
+Khi nạp, so thứ tự đặc trưng, ngưỡng `min_labels` và `selling_hours`. Khác giờ bán hoặc metadata thiếu giờ bán thì báo `ModelMismatch`. Model cũ thiếu trường này cần huấn luyện/lưu lại từ nguồn đã xác minh giờ bán; không tự thêm giờ để bỏ qua kiểm tra.
+
+Chỉ lưu sau khi fit hoàn tất. Instance chưa fit, vừa fallback do thiếu dòng, hoặc refit bị ngắt không được tạo artifact mới. Khi fallback, xóa bộ model/ngày train cũ để tránh gắn model trước đó với phiên bản dữ liệu mới.
 
 Nơi lưu: nghiên cứu dùng `FRESYN-ml/models/`, ứng dụng dùng kho tệp của backend (xem [Lưu trữ dữ liệu](Luu-tru-du-lieu.md)). Tệp mô hình không đưa lên git.
 
@@ -147,19 +150,19 @@ Quy tắc **[Đề xuất]**:
 
 1. **Notebook gọi hàm, không định nghĩa hàm.** Mã viết thử trong notebook mà dùng được thì chuyển vào `fresyn_ml` kèm bài kiểm thử, rồi notebook gọi lại.
 2. **Số trong báo cáo phải sinh ra từ script.** Mỗi bảng hoặc hình trong `FRESYN-ml/reports/` có một script trong `FRESYN-ml/scripts/` tạo ra nó, đọc tham số từ `FRESYN-ml/configs/`.
-3. **Tham số nằm trong tệp cấu hình,** không nằm rải trong mã. Ba tệp đã có sẵn (còn rỗng): `data.yaml` (đường dẫn, tập con chuỗi, cách chia), `model.yaml` (đặc trưng, siêu tham số, mức phân vị), `cost.yaml` (các kịch bản chi phí cho backtest).
+3. **Tham số nằm trong tệp cấu hình,** không nằm rải trong mã. Ba tệp hiện có nội dung: `data.yaml` (đường dẫn, tập con chuỗi, cách chia), `model.yaml` (đặc trưng, siêu tham số, mức phân vị), `cost.yaml` (các kịch bản chi phí cho backtest).
 4. **Cố định hạt giống.** Tài liệu LightGBM ghi rằng đặt `deterministic=true` giúp kết quả ổn định khi cùng dữ liệu và tham số, nhưng kết quả vẫn có thể khác giữa các phiên bản LightGBM hoặc giữa các hệ thống ([tài liệu tham số LightGBM](https://lightgbm.readthedocs.io/en/latest/Parameters.html)). Vì vậy cần khóa phiên bản thư viện và ghi lại trong `metadata.json`.
 5. **Dữ liệu trung gian có thể xóa và tạo lại.** `data/interim/` và `data/processed/` sinh từ `data/raw/` bằng script.
 6. **Ghi nhật ký mỗi lần chạy đáng kể** vào [Nhật ký thực nghiệm](../04-Thuc-nghiem/Nhat-ky-thuc-nghiem.md).
 
 ## 8. Giao diện gọi từ backend
 
-`validate_csv` là hàm kiểm tra nội dung dùng chung. Ba hàm xử lý mô hình bên dưới là giao diện đề xuất.
+`validate_csv` là hàm kiểm tra nội dung dùng chung. `run_pipeline` và `recommend` đã triển khai; `simulate_costs` còn là giao diện đề xuất, chưa được Backend gọi.
 
 | Hàm | Nhận | Trả | Khi nào gọi |
 |---|---|---|---|
 | `fresyn_ml.data.validate_csv` | Bảng bán hàng đã đọc từ tệp | Theo hợp đồng MVP, tổng số lỗi và tối đa 100 lỗi chi tiết gồm dòng, cột, mã lỗi | Sau khi backend đọc tệp, trước khi lưu. Đo lại hiệu năng trước khi tích hợp. |
-| `run_pipeline` | Bảng bán theo giờ, bảng bán theo ngày, cấu hình | Bảng nhu cầu phục hồi, bảng phân vị ngày mai, bảng phân vị backtest, cảnh báo theo mặt hàng, thông tin phiên bản | Chạy nền sau khi tải tệp |
+| `run_pipeline` | Bảng bán theo ngày, bảng bán theo giờ, cấu hình | Bảng nhu cầu phục hồi, bảng phân vị ngày mai, bảng phân vị backtest, cảnh báo theo mặt hàng, thông tin phiên bản | Chạy nền sau khi tải tệp |
 | `recommend` | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Mức hàng nên có cho ngày đích, α, cảnh báo | Mỗi yêu cầu gợi ý |
 | `simulate_costs` | Bảng phân vị backtest, giá trị thực, `c_d`, `c_t` | Tỷ lệ dư, thiếu, tổng chi phí theo phương pháp | Mỗi yêu cầu so sánh kịch bản |
 
@@ -172,13 +175,13 @@ Các bảng trao đổi là DataFrame với cột tối thiểu:
 | Nhu cầu phục hồi | mã mặt hàng, ngày, lượng quan sát, lượng phục hồi, có bị che khuất không, phương pháp |
 | Phân vị | mã mặt hàng, ngày gốc dự báo, ngày đích, phương pháp, mức phân vị, giá trị |
 
-`run_pipeline` nên nhận một hàm báo tiến độ để backend cập nhật bước đang chạy (`recovery`, `features`, `forecast`, `backtest`).
+`run_pipeline` nhận callback tiến độ; các bước hiện có là `recovery`, `backtest`, `forecast`, `validate`. Backend cập nhật run và kiểm tra quyền sở hữu tại checkpoint.
 
-Khi triển khai giao diện này, áp dụng [đầu ra ML cho BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04): trả trạng thái cho mọi sản phẩm, một origin cho mỗi nhóm phân vị, metadata chứa lưới/cấu hình và cảnh báo nhất quán. Backend kiểm tra hợp đồng trước khi công bố; các hàm trên vẫn chưa được triển khai.
+Đã áp dụng [đầu ra ML cho BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04): trả trạng thái cho mọi sản phẩm, một origin cho mỗi nhóm phân vị, metadata chứa lưới/cấu hình và cảnh báo nhất quán. Backend kiểm tra hợp đồng và khả năng lưu số trước khi công bố; đầu ra sai không thay cặp dataset/run đang phục vụ.
 
 ## 9. Khi không đủ dữ liệu
 
-Pipeline phải trả được kết quả cho mọi mặt hàng hoặc nói rõ vì sao không. **[Đề xuất]** các cách dự phòng dưới đây. Các ngưỡng số (bao nhiêu ngày là "quá ít") chưa chốt, sẽ chọn sau khi xem dữ liệu ở tuần 1.
+Pipeline trả kết quả cho mọi mặt hàng hoặc giải thích vì sao không có dự báo. Cấu hình hiện có: ít nhất 14 ngày có nhãn trong 28 ngày cho mỗi mặt hàng; ít nhất 300 dòng huấn luyện có nhãn của cả cửa hàng để fit B; A cần 7 ngày profile và tỷ trọng giờ còn hàng tối thiểu 0,2. Các cách dự phòng:
 
 | Tình huống | Cách dự phòng | Cảnh báo trả về |
 |---|---|---|
@@ -201,10 +204,8 @@ Theo [trang bộ dữ liệu](https://huggingface.co/datasets/Dingdong-Inc/Fresh
 
 ## 11. Vấn đề còn bỏ ngỏ
 
-- Mô hình B của ứng dụng học từ dữ liệu nào ([QĐ-04](Quyet-dinh-ky-thuat.md)).
+- Ngắt cứng riêng từng lượt ML chưa có; người phụ trách chọn giữ MVP một worker và giới hạn Docker, dùng dừng/restart container khi cần.
 - Thời điểm chốt nhập thật của cửa hàng.
 - Khuyến mãi của ngày mai lấy từ đâu. Lịch sử tải lên chỉ có khuyến mãi đã qua. Nếu muốn dùng khuyến mãi ngày mai làm đặc trưng, người dùng phải nhập, và hồ sơ chưa có màn hình cho việc đó. Tạm thời coi ngày mai không có khuyến mãi.
-- Lưới mức phân vị cụ thể (xem [Mô-đun B, mục 6](Mo-dun-B-Du-bao-nhu-cau.md#6-suy-luận)).
-- Các ngưỡng "không đủ dữ liệu" ở mục 9.
-- Số ngày backtest K trong ứng dụng.
+- Lưới, ngưỡng và K hiện đã có trong YAML; việc thay đổi sau MVP cần bằng chứng thực nghiệm mới.
 - Trước khi áp dụng quy ước giờ bán ngoài mẫu FreshRetailNet đã kiểm tra, đo theo giờ trên toàn mẫu 50 chuỗi và mẫu nhiều cửa hàng. [Mô-đun A, mục 2](Mo-dun-A-Phuc-hoi-nhu-cau.md#2-đầu-vào-và-đầu-ra).

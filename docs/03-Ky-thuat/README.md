@@ -4,7 +4,12 @@ Thư mục này mô tả cách hệ thống Fresyn AI được thiết kế: cá
 
 Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng quan dự án](../01-Tong-quan/Tong-quan-du-an.md) trước (khoảng 5 phút).
 
-> **Hiện trạng nền trên `main` (kiểm tra ngày 11/11/2026, commit `ef54c6b`):** backend đã có nền chạy được: một endpoint `/health`, cấu hình cơ sở dữ liệu và một bài kiểm thử. Trên nhánh làm việc này đã có script khảo sát, CSV mẫu và validator ML; frontend và endpoint nghiệp vụ vẫn chưa có mã. Vì vậy phần lớn thư mục này vẫn là **tài liệu thiết kế**, không phải mô tả hệ thống đang chạy.
+> **Hiện trạng 12/11/2026:** main đã có schema/import/API BE-05–07 và pipeline ML qua PR #9. Nhánh BE-08 tích hợp ML nền, retry/công bố và recommendation, đã kiểm chứng local; scenarios/POS thật hoãn và frontend chưa triển khai. Các mục thiết kế chưa triển khai vẫn cần đọc đúng trạng thái. Xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
+
+**Cập nhật rà soát BE-11:** working tree có phần Backend BE-10/BE-11, Compose
+2 CPU/2 GiB, smoke image/CI và hướng dẫn kết nối Frontend. Bảng BE-08 bên
+dưới giữ bằng chứng lịch sử; hiện trạng mới xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md)
+và [báo cáo rà soát cuối](Ra-soat-tong-the-sau-BE11.md).
 
 ## Cách đọc nhãn trạng thái
 
@@ -12,7 +17,7 @@ Các nhãn phân biệt thiết kế với tiến độ triển khai.
 
 | Nhãn | Nghĩa |
 |---|---|
-| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Hiện chỉ nền backend mang nhãn này, xem bảng tình trạng bên dưới. |
+| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Backend và ML đã có mã; xem bằng chứng cùng phạm vi ở bảng tình trạng bên dưới. |
 | **[Đã chốt cho MVP]** | Nhóm đã duyệt thiết kế cho bản trình diễn một cửa hàng ngày 11/11/2026. Tiến độ lập trình theo dõi riêng. |
 | **[Kế hoạch]** | Nhóm đã ghi trong hồ sơ dự thi hoặc trong các tài liệu trước đó. |
 | **[Đề xuất]** | Được đưa ra lần đầu trong bộ tài liệu kỹ thuật này, kèm lý do. Chưa được nhóm xác nhận. |
@@ -29,7 +34,7 @@ Các đề xuất quan trọng được gom lại ở [Quyết định kỹ thu�
 | [Giao diện người dùng](Giao-dien-nguoi-dung.md) | Năm màn hình cần dữ liệu gì, xử lý trạng thái tải, rỗng, lỗi ra sao? |
 | [Backend và API](Backend-va-API.md) | Backend chia lớp thế nào, hợp đồng request/response, lỗi, cách gọi phần học máy? |
 | [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) | Loại dữ liệu nào lưu ở đâu, các bảng dự kiến, migration? |
-| [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) | Bản đề xuất 11 bảng nào cần nhóm duyệt trước migration? |
+| [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) | 11 bảng và các ràng buộc nào đã triển khai ở BE-05? |
 | [Data Contract Backend–ML](Data-Contract-Backend-ML.md) | Cột và giá trị thiếu đi qua Backend/ML thế nào? |
 | [Pipeline học máy](Pipeline-hoc-may.md) | Dữ liệu đi qua A, B, C thế nào, quy tắc thời gian, đặc trưng, lưu mô hình, tính tái lập? |
 | [Mô-đun A: Phục hồi nhu cầu](Mo-dun-A-Phuc-hoi-nhu-cau.md) | Ước lượng nhu cầu bị bỏ lỡ khi hết hàng bằng cách nào? |
@@ -50,21 +55,21 @@ Mọi vai trò đều đọc [Kiến trúc hệ thống](Kien-truc-he-thong.md) 
 | **AI/ML** | [Pipeline học máy](Pipeline-hoc-may.md) → [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md) → [Mô-đun B](Mo-dun-B-Du-bao-nhu-cau.md) → [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md) → [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md) | `FRESYN-ml/` |
 | **Hạ tầng** | [Bộ công nghệ](Bo-cong-nghe.md) → [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md) → [Bảo mật](Bao-mat.md) → [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) | `FRESYN-infra/`, `.github/` |
 
-## Bảng tình trạng triển khai
+## Bảng tình trạng tại mốc BE-08 (lịch sử)
 
 Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗng" nghĩa là file dài 0 byte.
 
 | Thành phần | Bằng chứng trong kho | Tình trạng |
 |---|---|---|
 | Frontend | `FRESYN-frontend/package.json` rỗng. `src/api/`, `src/components/`, `src/pages/` chỉ có `.gitkeep`. | Chưa triển khai |
-| Backend | BE-06 đã merge PR #7 ở `0757c0f`. Nhánh BE-07 có router/service/schema cho upload/status/active, sản phẩm/demand/stockouts/costs, health DB và setup STORE_ID. [Bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md). | BE-07 hoàn thành local, chờ commit/push và review; gợi ý/kịch bản hoãn, worker/công bố thuộc BE-08 |
-| Học máy | Các gói mô hình A/B/C chưa có mã; `fresyn_ml.data` đã có mapper và validator trên nhánh làm việc. `configs/*.yaml` còn rỗng; `pyproject.toml`, script audit, validator và test đã có trên nhánh làm việc. `notebooks/`, `models/` chưa có mô hình. | Đã có nền dữ liệu; chưa có mô hình |
+| Backend | BE-07 đã merge PR #8. Nhánh BE-08 có pipeline nền, tiến độ từng run, retry, công bố/rollback, phục hồi restart và recommendation. [Bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md). | BE-08 hoàn thành local, chờ commit/push và review; scenarios/POS thật hoãn |
+| Học máy | PR #9 (`4ea9ce4`) có A/B/C, pipeline, LightGBM phân vị, cấu hình và các bài đánh giá. | Đã có mã và 169 tests ML; kết luận hiệu quả xem đúng dữ liệu/thực nghiệm |
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chứa snapshot đã kiểm hash trên máy phát triển, bị Git bỏ qua; không có dữ liệu gốc trong commit. | Chưa tải về kho |
 | Cơ sở dữ liệu | BE-05 có 11 models, migration `0001` và Compose test riêng; PR #6 đã gộp ở `b15b6fe`. [Bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md). | BE-05 hoàn thành theo lộ trình backend |
-| Đóng gói | Dockerfile backend build từ gốc repo và cài ML cùng source; image `fresyn-backend:be07` được kiểm tra HTTP/CLI/DB local. Compose dev và test chỉ có DB; frontend Dockerfile còn rỗng. | Backend đóng gói đạt local; chưa có triển khai công khai |
-| CI | `Backend pytest` có PostgreSQL, vòng migration, cài ML cùng repo, chạy cả Backend/ML với `-W error`; BE-07 bổ sung `pip check`. BE-06 đã merge/review theo xác nhận người phụ trách. | Thay đổi BE-07 chưa push; chưa có kết quả GitHub cho PR này |
+| Đóng gói | Image `fresyn-backend:be08` đóng gói config ML/OpenMP; HTTP với ML thật, retry/restart và PostgreSQL test đạt local. | Chưa có triển khai công khai |
+| CI | Backend pytest có PostgreSQL, migration, pip check và Backend/ML tests với `-W error`; BE-08 giới hạn OpenMP trong CI. | Chưa có kết quả GitHub cho BE-08 chưa push |
 | Cấu hình chung | `.gitignore`, backend `.env.example` và `.dockerignore` gốc đã có nội dung. `.env.example`, `.gitleaks.toml` gốc còn rỗng. | Một phần |
-| Kiểm thử | BE-07 chạy local 161 Backend + 28 ML test đạt với PostgreSQL; gồm HTTP, import/rollback/đồng thời, timeout và đọc khi công bố đổi; `-W error`, `CI=true`. | API thuộc phạm vi BE-07 đạt local; chưa thay thế tích hợp ML pipeline hoặc check GitHub |
+| Kiểm thử | BE-08: 204 Backend + 169 ML tests đạt với PostgreSQL, gồm pipeline thật, rollback, cạnh tranh, restart, recommendation và leakage. | Đạt local; chưa thay thế CI/review BE-08 |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 

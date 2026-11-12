@@ -4,14 +4,35 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.services.csv_import import ProductUnitConflict, RunInProgress, StoreNotFound
 from app.services.csv_reader import CsvFileRejected
 from app.services.csv_validation import CsvInvalid
-from app.services.errors import ServiceError
+from app.services.errors import OwnershipLost, ServiceError
 from app.services.import_budget import ImportTimedOut
 
 logger = logging.getLogger(__name__)
+
+
+class SanitizedServerError(RuntimeError):
+    """Safe exception for Starlette to re-raise to the HTTP server logger."""
+
+
+class SanitizeUnexpectedErrors:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        try:
+            await self.app(scope, receive, send)
+        except Exception as error:
+            # ServerErrorMiddleware re-raises even after sending our 500 response.
+            # Replace the exception before it gets there, including background errors.
+            logger.error("Unhandled HTTP failure: %s", type(error).__name__)
+            raise SanitizedServerError("Unhandled HTTP failure; details omitted") from None
 
 
 def error_response(status: int, code: str, message: str, details=None, *, headers=None, **extra):
@@ -21,10 +42,17 @@ def error_response(status: int, code: str, message: str, details=None, *, header
 
 
 def register_error_handlers(app: FastAPI):
+    app.add_middleware(SanitizeUnexpectedErrors)
+
+    @app.exception_handler(OwnershipLost)
+    async def ownership_lost(request: Request, error: OwnershipLost):
+        return error_response(503, "pipeline_unavailable", "Bộ xử lý đã mất quyền sở hữu cửa hàng; cần khởi động lại.")
+
     @app.exception_handler(ServiceError)
     async def service_error(request: Request, error: ServiceError):
         statuses = {"not_found": 404, "run_not_ready": 409, "run_failed": 409,
-                    "cost_invalid": 422, "database_unavailable": 503, "store_not_configured": 503}
+                    "cost_invalid": 422, "database_unavailable": 503, "store_not_configured": 503,
+                    "pipeline_unavailable": 503}
         return error_response(statuses.get(error.code, 500), error.code, error.message, error.details)
 
     @app.exception_handler(CsvFileRejected)
@@ -60,7 +88,8 @@ def register_error_handlers(app: FastAPI):
         # Do not echo user input, uploaded bytes or exception context.
         details = [{"field": ".".join(str(part) for part in item["loc"]), "code": item["type"]}
                    for item in error.errors()[:100]]
-        cost_error = request.method == "PUT" and request.url.path.endswith("/costs")
+        cost_error = ((request.method == "PUT" and request.url.path.endswith("/costs"))
+                      or any(item["loc"][:2] in (("query", "c_d"), ("query", "c_t")) for item in error.errors()))
         return error_response(422, "cost_invalid" if cost_error else "request_invalid",
                               "Thông tin yêu cầu không hợp lệ.", details)
 

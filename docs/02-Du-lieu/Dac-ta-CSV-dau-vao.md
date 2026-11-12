@@ -8,7 +8,7 @@ Lưu UTF-8 (chấp nhận BOM ở đầu tệp), dùng dấu phẩy ngăn cột,
 
 | Cột | Bắt buộc | Quy tắc |
 |---|---|---|
-| `product_code` | Có | Chuỗi khác rỗng sau khi bỏ khoảng trắng ở hai đầu. Giữ cả số 0 đầu mã. |
+| `product_code` | Có | Chuỗi khác rỗng, tối đa 1.024 byte UTF-8 sau khi bỏ khoảng trắng ở hai đầu. Giữ cả số 0 đầu mã. |
 | `date` | Có | Ngày hợp lệ theo lịch cửa hàng, định dạng `YYYY-MM-DD`. |
 | `sale_qty` | Có | Lượng bán ngày, theo quy tắc số lượng bên dưới. |
 | `quantity_unit` | Có | Đơn vị bán khác rỗng trên từng dòng, nhất quán cho mỗi mã trong tệp. Dùng `normalized` riêng cho dữ liệu nghiên cứu. |
@@ -28,7 +28,15 @@ Ví dụ `date=01/06/2024` trả `invalid_date`. Hướng dẫn người dùng x
 
 Backend kiểm tra an toàn tệp, giữ chuỗi và ô trống rồi dùng bộ quy tắc do nhóm dữ liệu/ML sở hữu trong `fresyn_ml.data.validate_csv`. Nếu dùng `pd.read_csv`, đặt `dtype=str, keep_default_na=False`; reader BE-06 dùng thư viện CSV chuẩn rồi tạo DataFrame chuỗi có cùng cách bảo toàn dữ liệu. Khi nội dung sai, từ chối cả tệp qua `422/csv_invalid`. Phản hồi có tổng số lỗi và tối đa 100 chi tiết gồm `row`, `column`, `code`. Dòng tiêu đề là dòng 1. Ví dụ hai dòng trùng khóa báo `duplicate_product_date`, còn ngày `2024-02-30` báo `invalid_date`.
 
-Các mã lỗi đang dùng gồm `missing_column`, `unsupported_column`, `missing_hour_column`, `empty_table`, `required`, `inconsistent_unit`, `invalid_date`, `duplicate_product_date`, `invalid_quantity`, `hourly_sum_mismatch`, `invalid_stockout`. Tệp [mẫu nghiên cứu 180 dòng](../../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv) có cả hai nhóm cột giờ.
+Các mã lỗi đang dùng gồm `missing_column`, `unsupported_column`, `missing_hour_column`, `empty_table`, `required`, `product_code_too_long`, `inconsistent_unit`, `invalid_date`, `duplicate_product_date`, `invalid_quantity`, `hourly_sum_mismatch`, `invalid_stockout`. Tệp [mẫu nghiên cứu 180 dòng](../../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv) có cả hai nhóm cột giờ.
+
+Bổ sung được người phụ trách Backend–ML đồng ý ngày 12/11/2026: giới hạn mã
+tính theo **byte UTF-8 sau trim**, không theo số ký tự. Ví dụ 256 emoji `🍎`
+(1.024 byte) hợp lệ, 257 emoji (1.028 byte) báo `product_code_too_long`.
+Validator dùng chung từ chối cả tệp trước bước ghi; Backend trả
+`422/csv_invalid` với dòng/cột/mã lỗi, không cắt mã, băm mã hay trả lại giá trị
+đầu vào. Giới hạn giúp tránh lỗi kích thước khóa chỉ mục PostgreSQL; không đổi
+kiểu cột hoặc migration hiện có.
 
 Sau khi validator chấp nhận nội dung, adapter Backend kiểm tra phạm vi lưu
 PostgreSQL sau làm tròn. Mã `quantity_out_of_range` thuộc bước này, không phải

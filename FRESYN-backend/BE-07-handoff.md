@@ -2,8 +2,9 @@
 
 Ngày 12/11/2026: hoàn thành triển khai và kiểm chứng local theo phạm vi người
 phụ trách đã chọn. Nhánh `feat/be07-core-api` bắt đầu từ main `0757c0f` (PR #7,
-BE-06 đã merge và có review theo xác nhận người phụ trách). Chưa commit/push
-BE-07; trạng thái **Chờ rà soát**, chưa có kết quả CI/review của PR mới.
+BE-06 đã merge và có review theo xác nhận người phụ trách). BE-07 đã merge PR #8
+ở `41dc500`, xác minh bằng Git khi chuẩn bị BE-08. Chưa xác minh độc lập review
+PR #8; giữ trạng thái **Chờ rà soát** tới khi đủ bằng chứng đóng phase.
 
 ## Phạm vi đã thống nhất
 

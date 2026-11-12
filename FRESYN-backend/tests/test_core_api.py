@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
@@ -6,10 +7,11 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy import delete, event, func, insert, select, update
+from sqlalchemy.exc import DBAPIError
 
 from app.config import Settings, get_settings
-from app.dependencies import get_engine, get_store_id
-from app.main import app
+from app.dependencies import get_engine, get_runtime, get_store_id
+from app.main import api as app
 from app.models import (CostSetting, Dataset, DatasetProduct, ForecastQuantile, PipelineRun, Product,
                         RecoveredDemand, RunProduct, SalesDaily, SalesHourly, Store)
 from app.routers import datasets as datasets_router
@@ -21,7 +23,7 @@ CSV = b"product_code,date,sale_qty,quantity_unit,product_name\n001,2026-11-01,2.
 
 
 @pytest.fixture
-def api(pg_engine):
+def api(pg_engine, monkeypatch):
     stores = []
 
     def store():
@@ -54,6 +56,9 @@ def api(pg_engine):
     app.dependency_overrides[get_engine] = lambda: pg_engine
     app.dependency_overrides[get_store_id] = lambda: own
     app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, store_id=own)
+    # These regression tests isolate HTTP/import; BE-08 tests run the real executor.
+    monkeypatch.setattr("app.main.get_settings", lambda: Settings(_env_file=None))
+    app.dependency_overrides[get_runtime] = lambda: SimpleNamespace(submit=lambda run_id: None, ensure_owner=lambda: None)
     try:
         with TestClient(app, raise_server_exceptions=False) as client:
             yield SimpleNamespace(client=client, engine=pg_engine, store=own, other=other, seed=seed)
@@ -112,6 +117,47 @@ def test_csv_error_payload_has_total_and_details(api):
     response = upload(api, CSV.replace(b"2.5", b"-1"))
     assert response.json()["error"]["total_errors"] == 1
     assert response.json()["error"]["details"] == [{"row": 2, "column": "sale_qty", "code": "invalid_quantity"}]
+
+
+def test_postgresql_rejects_large_incompressible_index_key(api):
+    # Reproduce the physical failure without relying on PostgreSQL's text compression.
+    code = "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(160))
+    with pytest.raises(DBAPIError) as error:
+        with api.engine.begin() as connection:
+            connection.execute(insert(Product).values(store_id=api.store, external_code=code))
+    assert error.value.orig.sqlstate == "54000"
+    with api.engine.connect() as connection:
+        assert connection.execute(select(func.count()).select_from(Product).where(Product.store_id == api.store)).scalar_one() == 0
+
+
+@pytest.mark.parametrize("code", ["a" * 1025, "ắ" * 342,
+    "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(160))])
+def test_long_product_code_is_422_before_any_database_write(api, code):
+    statements = []
+
+    def capture(connection, cursor, statement, parameters, context, executemany):
+        statements.append(statement.lstrip().split()[0].upper())
+
+    event.listen(api.engine, "before_cursor_execute", capture)
+    try:
+        response = upload(api, CSV.replace(b"001", code.encode("utf-8")))
+    finally:
+        event.remove(api.engine, "before_cursor_execute", capture)
+    assert response.status_code == 422
+    assert response.json()["error"] == {"code": "csv_invalid", "message": "Tệp có 1 lỗi cần sửa.",
+        "details": [{"row": 2, "column": "product_code", "code": "product_code_too_long"}], "total_errors": 1}
+    assert not {"INSERT", "UPDATE", "DELETE"}.intersection(statements)
+    assert count_datasets(api) == 0
+    assert upload(api).status_code == 202
+
+
+@pytest.mark.parametrize("code", ["".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(16)),
+                                   "ắ" * 341 + "a", "🍎" * 256])
+def test_product_code_at_utf8_limit_is_stored_after_trim(api, code):
+    response = upload(api, CSV.replace(b"001", (" \t" + code + " ").encode("utf-8")))
+    assert response.status_code == 202
+    with api.engine.connect() as connection:
+        assert connection.execute(select(Product.external_code).where(Product.store_id == api.store)).scalar_one() == code
 
 
 def test_product_unit_conflict_preserves_published_snapshot(api):
@@ -284,9 +330,9 @@ def test_internal_errors_do_not_expose_sql_parameters(api):
 def test_openapi_matches_scope_and_error_schemas():
     schema = TestClient(app).get("/openapi.json").json()
     paths = schema["paths"]
-    assert "/api/v1/products/{product_id}/recommendation" not in paths
+    assert "/api/v1/products/{product_id}/recommendation" in paths
     assert "/api/v1/products/{product_id}/scenarios" not in paths
-    assert "/api/v1/datasets/{dataset_id}/runs" not in paths
+    assert "/api/v1/datasets/{dataset_id}/runs" in paths
     upload_schema = paths["/api/v1/datasets"]["post"]
     assert "multipart/form-data" in upload_schema["requestBody"]["content"]
     assert upload_schema["responses"]["202"]["content"]["application/json"]["schema"]["$ref"].endswith("DatasetAccepted")
@@ -385,5 +431,5 @@ def test_slow_upload_body_times_out_before_import():
             yield b"not reached"
 
     with pytest.raises(ImportTimedOut):
-        asyncio.run(datasets_router.upload(SlowRequest(), None, 1,
+        asyncio.run(datasets_router.upload(SlowRequest(), None, None, 1, None,
                     Settings(_env_file=None, import_timeout_seconds=.01)))

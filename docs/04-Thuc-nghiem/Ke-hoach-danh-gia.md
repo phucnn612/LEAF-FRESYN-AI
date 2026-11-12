@@ -19,6 +19,8 @@ Tại mỗi lần giả lập chốt nhập, chỉ được dùng dữ liệu đ
 
 Dùng chung các cặp mã hàng–ngày giữa các phương pháp. Đo sai số dự báo và tỷ lệ nhu cầu quan sát nằm dưới từng phân vị trên ngày xác nhận còn hàng suốt giờ bán. Báo chi phí mô phỏng riêng cho nhóm này và cho nhóm có hết hàng với nhu cầu đã phục hồi. Đếm riêng ngày chưa biết trạng thái hoặc thiếu nhu cầu phục hồi. Với lượng bán `normalized`, báo chi phí theo kịch bản và mức thay đổi tương đối.
 
+**Trường hợp không xác định (mã đánh giá đã xử lý):** không có ngày xác nhận còn hàng thì calibration là NaN cho mọi mức, không phải 0. Mức thay đổi tương đối `sum(a)/sum(b) - 1` và khoảng tin cậy là NaN khi mẫu rỗng hoặc tổng baseline bằng 0. Bootstrap lấy lại mẫu theo cụm sản phẩm; nếu có lần lấy mẫu với mẫu số bằng 0 thì giữ point estimate hợp lệ nhưng báo khoảng tin cậy NaN, không bỏ lần đó để tạo khoảng hữu hạn. Các kết quả này phải được ghi là “không xác định”, không suy thành mức cải thiện. Sửa lỗi không tự tính lại các báo cáo thực nghiệm lịch sử.
+
 ## Ba loại bằng chứng
 
 Ba loại bằng chứng dưới đây khác nhau và không thay thế cho nhau:

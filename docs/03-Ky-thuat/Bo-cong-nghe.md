@@ -58,7 +58,7 @@ Cột "Hiện trạng" ghi những gì có trong kho ở commit `ef54c6b`. Cột
 |---|---|---|---|---|---|---|
 | pytest | Backend có 1 bài (`test_health.py`). `FRESYN-ml/tests/` trống. | Dùng. [Đề xuất] | Kiểm thử logic A, B, C và API. | Công thức sai thì gợi ý sai mà không ai thấy lỗi. | Không có. | **Cần ngay** (cùng lúc viết mô-đun) |
 | Vitest | Chưa có. | Dùng cho phần có logic. [Đề xuất] | Kiểm thử frontend. | Đi cùng Vite. | Kiểm thử giao diện tốn công. Chỉ viết cho hàm định dạng số và kiểm tra biểu mẫu. | Cần khi làm giao diện |
-| Docker + Docker Compose | `Dockerfile` của backend và `docker-compose.yml` (chỉ cơ sở dữ liệu) đã có. `Dockerfile` của frontend rỗng. | Dùng để chạy cơ sở dữ liệu ở máy cá nhân và chạy cả hệ thống khi trình diễn. [Kế hoạch] | Môi trường chạy giống nhau giữa các thành viên. | Tránh "máy tôi chạy được". | Cần cài Docker. | Cần khi có CSDL |
+| Docker + Docker Compose | Backend Dockerfile, Compose DB và overlay Backend 2 CPU/2 GiB đã build/kiểm chứng local; xem [cách chạy](../../FRESYN-infra/README.md). Frontend chưa ghép. | Chạy DB và Backend cục bộ; bản trình diễn cả hệ thống chờ Frontend. | Môi trường chạy giống nhau giữa các thành viên. | Tránh "máy tôi chạy được". | Cần cài Docker. | Cần khi có CSDL |
 | GitHub Actions | Có `backend-tests.yml` chạy pytest của backend, lần chạy đầu tiên trên GitHub qua ngày 11/11/2026. | Dùng, bắt đầu với một việc: chạy pytest. [Đề xuất] | Tự kiểm tra mỗi lần đẩy mã. | Ít công, bắt lỗi sớm. | Không có. | Cần khi có bài kiểm thử đầu tiên |
 | Vercel + Render hoặc Railway | Chưa có. | **Chưa chốt.** Chạy bằng Docker Compose trước. [Chưa quyết định] | Đưa ứng dụng lên mạng. | Xem mục 3.7. | | Để sau |
 

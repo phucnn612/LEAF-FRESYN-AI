@@ -18,6 +18,12 @@ class DatasetAccepted(BaseModel):
     summary: DatasetSummary
 
 
+class RunAccepted(BaseModel):
+    dataset_id: int
+    run_id: int
+    status: Literal["queued"]
+
+
 class RunStatus(BaseModel):
     run_id: int
     status: Literal["queued", "running", "succeeded", "failed"]

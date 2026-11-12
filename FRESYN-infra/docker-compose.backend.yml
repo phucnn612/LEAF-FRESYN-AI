@@ -1,0 +1,29 @@
+# Overlay for docker-compose.yml; one local MVP backend, no Frontend yet.
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: FRESYN-backend/Dockerfile
+    image: fresyn-backend:local
+    environment:
+      - DATABASE_URL=postgresql+psycopg://fresyn:fresyn_local@db:5432/fresyn
+      - STORE_ID
+      - CORS_ORIGINS
+      - IMPORT_TIMEOUT_SECONDS
+      - OMP_NUM_THREADS=2
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    stop_grace_period: 30s
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--timeout-graceful-shutdown", "25"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s

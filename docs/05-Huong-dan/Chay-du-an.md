@@ -1,8 +1,22 @@
 # Chạy dự án
 
+**BE-09, phần Backend:** sau khi cài Backend, khai báo `CORS_ORIGINS` theo
+[bàn giao BE-09](../../FRESYN-backend/BE-09-handoff.md). Mặc định cho phép hai
+origin Vite `http://localhost:5173`, `http://127.0.0.1:5173`; đổi port cần cập
+nhật JSON array và restart. Frontend chưa có ứng dụng chạy, chưa có bước UI E2E.
+
 Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo sát dữ liệu. Cần làm xong [Cài đặt môi trường](Cai-dat-moi-truong.md) trước.
 
-> **Hiện chạy được gì (12/11/2026, nhánh BE-07):** backend có upload/status, đọc snapshot đã công bố, sản phẩm/demand/stockouts/costs và health DB. **Chưa chạy được luồng từ CSV tới gợi ý nhập**: chưa có pipeline ML, chưa có giao diện. Upload tạo run queued và chưa tự chạy; không tự công bố snapshot. Xem [bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md).
+> **Hiện chạy được gì (12/11/2026, nhánh BE-08):** CSV mẫu → pipeline ML thật chạy nền → công bố snapshot → đọc sản phẩm và recommendation. Có retry/trạng thái từng run/phục hồi sau restart; chưa có frontend hoặc scenarios. Giờ bán 06–21 chỉ áp dụng cho dữ liệu mẫu đã xác minh. Xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
+
+**Bổ sung từ nhánh BE-10 ngày 12/11/2026:** Backend–ML có 474 tests đạt local;
+image Docker và Compose Backend một worker, 2 CPU/2 GiB đã kiểm chứng trên DB
+test riêng, gồm HTTP/ML/retry/restart và `stop`/`up`. Để chạy Backend trong
+Docker, làm theo [hướng dẫn hạ tầng](../../FRESYN-infra/README.md). Phần bên
+dưới hướng dẫn chạy bằng venv; không chạy hai cách với cùng `STORE_ID`.
+
+Bàn giao cho Frontend, demo bằng Swagger và smoke image tái lập ở
+[BE-11](../../FRESYN-backend/BE-11-handoff.md).
 
 ## 1. Bảng lệnh
 
@@ -52,7 +66,11 @@ Kiểm tra backend đang sống:
 | <http://127.0.0.1:8000/docs> | Trang tài liệu API tự sinh (Swagger UI) |
 
 Endpoint `/health` chỉ cho biết backend đang chạy; `/api/v1/health` kiểm tra DB.
-Các API BE-07 đang có trong OpenAPI; recommendation/scenarios/retry vẫn hoãn.
+OpenAPI có thêm retry, trạng thái từng run và recommendation; scenarios hoãn.
+Sau khi pull ML, cài lại gói bằng lệnh trong backend README. macOS cần
+`brew install libomp` nếu thiếu OpenMP. Chạy một worker cho mỗi STORE_ID;
+startup phục hồi run dở dang trước khi nhận HTTP. Có thể dùng
+`OMP_NUM_THREADS=2 uvicorn app.main:app --reload` để giới hạn luồng OpenMP.
 
 Ví dụ gửi CSV công khai/mẫu (thay đường dẫn tệp), khi cửa hàng chưa có run dở dang:
 
@@ -61,7 +79,9 @@ curl --max-time 150 -F "file=@sales.csv" http://127.0.0.1:8000/api/v1/datasets
 ```
 
 `202` trả ID dataset/run đã commit. Dùng `GET /api/v1/datasets/{id}` theo dõi;
-run vẫn queued cho tới khi BE-08 được triển khai. Timeout curl là giới hạn chờ
+hoặc `GET /api/v1/datasets/{id}/runs/{run_id}` để theo dõi đúng lượt. Pipeline
+tự chạy sau response 202; ngân sách import không giới hạn thời gian ML.
+Timeout curl là giới hạn chờ
 client, khác ngân sách xử lý 120 giây ở backend. Không mở bản chưa đăng nhập ra
 công khai với dữ liệu cửa hàng thật; MVP chỉ chạy local với dữ liệu mẫu.
 
@@ -119,7 +139,7 @@ Các tệp trong `data/` đã được git bỏ qua. Dữ liệu thuộc Dingdon
 
 ## 5. Thử hàm kiểm tra CSV
 
-Đây là phần duy nhất của luồng sản phẩm đã chạy được. Trong `FRESYN-ml`, với môi trường ảo đã kích hoạt, mở Python:
+Có thể thử validator riêng trước khi upload qua API. Trong `FRESYN-ml`, với môi trường ảo đã kích hoạt, mở Python:
 
 ```python
 import pandas as pd
@@ -144,7 +164,7 @@ Lỗi cài đặt xem ở [Cài đặt môi trường, mục 6](Cai-dat-moi-truo
 
 ## 7. Còn thiếu
 
-- Lệnh chạy cả hệ thống bằng một lệnh (Compose hiện chỉ có cơ sở dữ liệu).
+- Compose và nghiệm thu cả hệ thống gồm Frontend; Compose DB + Backend đã có ở hướng dẫn hạ tầng.
 - Lệnh chạy frontend.
-- Lệnh chạy luồng CSV → gợi ý nhập (Phase 5 trong [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md)).
-- Lệnh chạy thực nghiệm và backtest.
+- Nghiệm thu luồng CSV → gợi ý nhập trên giao diện; Backend đã có API và Swagger, xem [BE-08](../../FRESYN-backend/BE-08-handoff.md).
+- Hướng dẫn thực nghiệm/backtest cho người mới; ML có các script và báo cáo ở `FRESYN-ml`.

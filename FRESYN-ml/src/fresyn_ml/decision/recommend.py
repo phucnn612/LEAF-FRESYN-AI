@@ -48,7 +48,9 @@ def check_costs(cost_over: object, cost_under: object) -> None:
 def alpha_for(cost_over: float, cost_under: float) -> float:
     """Return ``c_t / (c_t + c_d)``, the quantile level to order at."""
     check_costs(cost_over, cost_under)
-    return float(cost_under / (cost_under + cost_over))
+    scale = max(cost_over, cost_under)
+    over, under = cost_over / scale, cost_under / scale
+    return float(under / (under + over))
 
 
 def interpolate(quantiles: Sequence[tuple[float, float]], alpha: float) -> tuple[float, bool]:

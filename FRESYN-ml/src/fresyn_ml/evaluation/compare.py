@@ -122,7 +122,7 @@ def calibration(quantiles, outcomes, methods, levels, pairs: pd.MultiIndex | Non
     table = {"quantile_level": [float(l) for l in levels]}
     for method in methods:
         values = wide(quantiles, method, levels).reindex(pairs).to_numpy()[in_stock]
-        table[method] = (actual <= values).mean(axis=0)
+        table[method] = (actual <= values).mean(axis=0) if len(actual) else np.full(len(levels), np.nan)
     return pd.DataFrame(table)
 
 
@@ -132,13 +132,19 @@ def relative_change_ci(a, b, clusters, n_boot: int = 2000, seed: int = 0) -> tup
     ``a`` and ``b`` are per-row non-negative amounts of two methods on the same rows
     (absolute errors, costs). Rows of one product move together, so the interval
     reflects how much the answer depends on which products happen to be in the sample.
+    Undefined ratios are NaN. If any bootstrap denominator is zero, the interval
+    is undefined; those draws are not discarded to manufacture a finite interval.
     """
     frame = pd.DataFrame({"a": np.asarray(a, float), "b": np.asarray(b, float), "c": np.asarray(clusters)})
     sums = frame.groupby("c")[["a", "b"]].sum().to_numpy()
+    if not len(sums) or sums[:, 1].sum() == 0:
+        return float("nan"), float("nan"), float("nan")
     point = sums[:, 0].sum() / sums[:, 1].sum() - 1
     rng = np.random.default_rng(seed)
     draws = rng.integers(0, len(sums), size=(n_boot, len(sums)))
     totals = sums[draws].sum(axis=1)
+    if (totals[:, 1] == 0).any():
+        return float(point), float("nan"), float("nan")
     changes = totals[:, 0] / totals[:, 1] - 1
     low, high = np.quantile(changes, [0.025, 0.975])
     return float(point), float(low), float(high)

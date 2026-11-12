@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 
 import numpy as np
@@ -110,6 +111,65 @@ def test_too_few_training_rows_falls_back():
     m = model()
     assert m.forecast(recovered, hourly, last, [last + DAY], LEVELS) == {}
     assert m.stats == {"training_rows": 90, "trained": False}
+
+
+def test_untrained_model_cannot_create_an_artifact(tmp_path):
+    directory = tmp_path / "untrained"
+    with pytest.raises(ValueError, match="trained"):
+        model().save(directory, data_version="x")
+    assert not directory.exists()
+
+
+def test_fallback_clears_previous_training_before_save(tmp_path):
+    daily, hourly, recovered = store()
+    m = model()
+    last = daily["date"].max()
+    assert m.forecast(recovered, hourly, last, [last + DAY], LEVELS)
+    daily, hourly, recovered = store(copies=1, days=30)
+    last = daily["date"].max()
+    assert m.forecast(recovered, hourly, last, [last + DAY], LEVELS) == {}
+    with pytest.raises(ValueError, match="trained"):
+        m.save(tmp_path / "fallback", data_version="new-data")
+    assert not m.models and not (tmp_path / "fallback").exists()
+
+
+def test_failed_refit_cannot_save_partial_models_with_old_training_dates(tmp_path, monkeypatch):
+    from fresyn_ml.forecast import quantile_model
+
+    daily, hourly, recovered = store()
+    m = model()
+    last = daily["date"].max()
+    m.forecast(recovered, hourly, last, [last + DAY], LEVELS)
+    original, calls = quantile_model.lgb.train, []
+
+    def fail_second(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("training interrupted")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(quantile_model.lgb, "train", fail_second)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        m.forecast(recovered, hourly, last, [last + DAY], LEVELS)
+    with pytest.raises(ValueError, match="trained"):
+        m.save(tmp_path / "partial", data_version="new-data")
+    assert not (tmp_path / "partial").exists()
+
+
+@pytest.mark.parametrize("hours", [(7, 20), None])
+def test_load_rejects_different_or_missing_selling_hours(tmp_path, hours):
+    daily, hourly, recovered = store()
+    m = model()
+    last = daily["date"].max()
+    m.forecast(recovered, hourly, last, [last + DAY], LEVELS)
+    directory = m.save(tmp_path / "run", data_version="x")
+    if hours is None:
+        path = directory / "metadata.json"
+        metadata = json.loads(path.read_text())
+        metadata.pop("selling_hours", None)
+        path.write_text(json.dumps(metadata))
+    with pytest.raises(ModelMismatch, match="selling hours"):
+        LightGBMQuantile.load(directory, hours or HOURS)
 
 
 def test_pipeline_serves_model_b_with_unchanged_output_types():
