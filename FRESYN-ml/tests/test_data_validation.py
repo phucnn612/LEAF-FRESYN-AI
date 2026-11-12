@@ -1,4 +1,5 @@
 import time
+from decimal import localcontext
 from pathlib import Path
 
 import pandas as pd
@@ -99,6 +100,24 @@ def test_hourly_sum_uses_exact_decimal_tolerance():
     assert validate_csv(frame)["total_errors"] == 0
     frame.loc[0, "sale_qty"] = "0.3000011"
     assert codes(frame) == {"hourly_sum_mismatch"}
+
+
+@pytest.mark.parametrize("daily, expected_errors", [
+    ("2.400001000000000000000000000024", 0),
+    ("2.400001000000000000000000000025", 1),
+])
+def test_hourly_sum_keeps_source_precision_and_preserves_caller_context(daily, expected_errors):
+    frame = table().loc[:0, ["product_code", "date", "sale_qty", "quantity_unit"]].copy()
+    frame.loc[0, "sale_qty"] = daily
+    for hour in range(24):
+        frame[f"hour_sale_{hour:02d}"] = "0.100000000000000000000000000001"
+    with localcontext() as context:
+        context.prec = 7
+        result = validate_csv(frame)
+        assert context.prec == 7
+    assert result["total_errors"] == expected_errors
+    if expected_errors:
+        assert result["details"] == [{"row": 2, "column": "sale_qty", "code": "hourly_sum_mismatch"}]
 
 
 def test_counts_every_error_but_caps_details_in_row_order():

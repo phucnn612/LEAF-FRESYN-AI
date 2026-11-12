@@ -76,6 +76,15 @@ Trên 300 bảng sinh ngẫu nhiên từ tệp mẫu (đổi ô, thêm dòng tr�
 
 **Giới hạn chờ của API chưa được chốt** trong tài liệu nào. Với mức dưới 1 giây cho một cửa hàng một năm, kiểm tra nội dung không phải lý do để bỏ kiểm tra đồng bộ. Thời gian đọc tệp và ghi cơ sở dữ liệu chưa được đo; Backend đặt giới hạn chờ ở Phase 7 theo [Backend và API](../03-Ky-thuat/Backend-va-API.md).
 
+**Bổ sung từ BE-06 ngày 12/11/2026:** trên macOS ARM64/Python 3.14.7,
+CSV tổng hợp 73.000 dòng đủ 53 cột được đo ba lần: đọc + validate/adapter hợp lệ
+trung vị 2,592 giây; tệp `sale_qty=-1` mọi dòng trung vị 0,262 giây, đếm đủ
+73.000 lỗi và giới hạn 100 chi tiết. Một lần import PostgreSQL 17.11 tới commit
+mất 28,486 giây, ghi 73.000 hàng ngày và 1.752.000 hàng giờ. Phép đo này bổ sung
+phần đọc/ghi còn thiếu ở nhận xét trước; không so trực tiếp thời gian với máy
+Windows ở trên. Timeout API vẫn do BE-07 chốt theo toàn bộ import. Xem
+[script, cách đo và giới hạn](../../FRESYN-backend/BE-06-handoff.md#đo-73000-dòng).
+
 **Hàm kiểm tra với tệp kiểu Excel Việt Nam:**
 
 | Tệp | Kết quả |

@@ -1,7 +1,9 @@
 # Bàn giao BE-05 — PostgreSQL schema
 
-Trạng thái ngày 12/11/2026: triển khai và kiểm tra local trên nhánh
-`feat/be05-database-schema`; chờ CI GitHub Actions và nhóm duyệt. Chưa đóng BE-05.
+Trạng thái ngày 12/11/2026: **BE-05 hoàn thành**, PR #6 đã gộp vào main ở
+`b15b6fe`. Git history đã được đối chiếu; người phụ trách xác nhận cả hai check
+CI xanh và PR được thành viên khác duyệt. CI/review được ghi theo xác nhận này,
+không phải kết quả truy vấn GitHub API độc lập.
 
 ## Phạm vi đã triển khai
 
@@ -40,9 +42,9 @@ Kết quả local không thay thế kết quả CI trên GitHub runner.
 - [x] Có models và migration theo đặc tả BE-04 trên main.
 - [x] Migration và kiểm thử constraints đã chạy đạt trên PostgreSQL local.
 - [x] Đã cấu hình PostgreSQL integration tests và vòng migration trong CI.
-- [ ] `Backend pytest` và `ML pytest` của PR chạy đạt trên GitHub.
-- [ ] Nhóm rà soát schema, migration và xác nhận điều kiện duyệt BE-04/BE-05.
-- [ ] PR được gộp vào main, sau đó cập nhật trạng thái phase theo bằng chứng.
+- [x] `Backend pytest` và `ML pytest` của PR chạy đạt trên GitHub, theo xác nhận người phụ trách ngày 12/11/2026.
+- [x] PR được thành viên khác duyệt; người phụ trách cho phép đóng BE-05 và bắt đầu BE-06.
+- [x] PR #6 được gộp vào main ở `b15b6fe`; lộ trình backend được cập nhật.
 
 ## Nội dung PR gợi ý
 

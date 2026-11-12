@@ -1,6 +1,6 @@
 # Backend và API
 
-> **Trạng thái:** phần lớn là thiết kế đề xuất. **[Đã triển khai]** chỉ có nền: `FRESYN-backend/app/main.py` có một endpoint `GET /health`, cùng `app/config.py` và `app/database.py`. `routers/`, `schemas/`, `services/` chỉ có `__init__.py` rỗng, nên **chưa có endpoint nghiệp vụ nào tồn tại.** FastAPI là **[Kế hoạch]** của nhóm. Mọi đường dẫn, tên trường và mã lỗi dưới đây là **[Đề xuất]** để frontend và backend có cùng một điểm bắt đầu, và sẽ đổi khi viết mã.
+> **Trạng thái:** hợp đồng API bên dưới phần lớn vẫn là thiết kế đề xuất. **[Đã triển khai]** có `GET /health`, cấu hình, 11 models và migration BE-05. BE-06 task 1–3 có reader, validator/adapter và service transaction import tại `app/services/`; chưa có endpoint nghiệp vụ. Mọi đường dẫn, tên trường và mã lỗi API dưới đây vẫn cần đối chiếu khi triển khai router.
 
 ## 1. Backend chịu trách nhiệm gì
 
@@ -19,7 +19,7 @@
 | **Schema** | `app/schemas/` | Lớp Pydantic mô tả request và response. | Là hợp đồng với frontend. Đổi schema là đổi hợp đồng. |
 | **Service** | `app/services/` | Nghiệp vụ điều phối: kiểm tra tệp, đọc ghi CSDL, gọi `fresyn_ml`, quản lý lượt xử lý. | Không biết gì về HTTP. Nhận và trả đối tượng Python. |
 
-Kho mã chưa có thư mục cho mô hình cơ sở dữ liệu và migration. **[Đề xuất]** thêm `app/db/` (kết nối, mô hình bảng) và thư mục migration khi làm tới phần lưu trữ. Xem [Lưu trữ dữ liệu](Luu-tru-du-lieu.md).
+BE-05 đã triển khai `app/models/`, kết nối tại `app/database.py` và migration trong `alembic/versions/`. Giữ cấu trúc hiện có khi triển khai các service tiếp theo. Xem [bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md).
 
 Phân chia router **[Đề xuất]**:
 
@@ -96,6 +96,26 @@ Quy ước chung **[Đề xuất]**:
 `POST /api/v1/datasets`, thân yêu cầu dạng `multipart/form-data` với một trường `file`.
 
 Backend kiểm tra kích thước, mã hóa, số dòng/cột và khả năng đọc tệp. `fresyn_ml.data.validate_csv` kiểm tra nội dung theo [CSV 0.1](../02-Du-lieu/Dac-ta-CSV-dau-vao.md). Trước khi bật kiểm tra đồng bộ, đo hai bảng 73.000 dòng, một hợp lệ và một sai hàng loạt, rồi so với giới hạn chờ API. Chi tiết phép đo ban đầu ở [rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md).
+
+**Giới hạn BE-06 được người phụ trách chọn ngày 12/11/2026:** tối đa 20 MiB
+(`20 × 1024 × 1024` byte), 100.000 dòng dữ liệu không tính header, và 53 cột
+theo tập cột CSV 0.1. Giới hạn thời gian chờ API vẫn thuộc BE-07. Bộ đọc phải
+giữ nguyên chuỗi và ô trống, không tự đổi mã hay số; không tự sửa header trùng,
+bỏ qua dòng trống hoặc bù/cắt ô cho hàng sai số cột. Lỗi cấu trúc/UTF-8 và vượt
+giới hạn thuộc `file_rejected`; lỗi nội dung thuộc `csv_invalid`.
+BE-06 task 2 đã có service gọi validator ML rồi chuyển đổi kiểu; lỗi lưu trữ
+`quantity_out_of_range` cũng dùng payload `csv_invalid` khi triển khai router.
+BE-06 task 3 đã có service transaction import DB tại `app.services.csv_import`:
+khóa cửa hàng, đối chiếu đơn vị và ghi snapshot/run `queued` cùng giao dịch.
+Chưa có endpoint upload; ánh xạ lỗi Python sang HTTP vẫn thuộc BE-07.
+
+**Đo cuối BE-06 ngày 12/11/2026:** CSV tổng hợp 73.000 dòng, đủ 53 cột,
+10.074.775 byte: trung vị ba lần đọc + validate/adapter hợp lệ 2,592 giây,
+tệp sai mọi dòng 0,262 giây (đếm 73.000 lỗi, giữ 100 chi tiết). Một lần import
+đầy đủ tới commit mất 28,486 giây, gồm 73.000 hàng ngày và 1.752.000 hàng giờ.
+Đây là phép đo local trên cửa hàng mới, không phải timeout hay SLO đã duyệt.
+BE-07 phải tính cả bước ghi DB khi chốt giới hạn chờ, không chỉ dựa trên tốc độ
+validator. Cách tái lập và giới hạn phép đo ở [bàn giao BE-06](../../FRESYN-backend/BE-06-handoff.md).
 
 Tệp hợp lệ, trả `202 Accepted`:
 

@@ -43,13 +43,13 @@ Giải thích đầy đủ ở [Tổng quan dự án](docs/01-Tong-quan/Tong-qua
 
 ## Chạy thử nhanh
 
-Cần Python 3.14. Các lệnh dưới đây đã chạy thử thành công ngày 11/11/2026 trên Windows (Git Bash).
+Cần Python 3.14. Backend cài kèm gói ML từ cùng repo để dùng validator CSV chung.
 
 ```bash
 cd FRESYN-backend
 python -m venv .venv
 source .venv/Scripts/activate        # macOS, Linux: source .venv/bin/activate
-python -m pip install -c constraints.txt -e ".[dev]"
+python -m pip install -c constraints.txt ../FRESYN-ml -e ".[dev]"
 python -m pytest
 uvicorn app.main:app --reload
 ```

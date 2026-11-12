@@ -39,12 +39,12 @@ Tệp tải lên là đầu vào duy nhất từ bên ngoài, nên là nơi cầ
 
 | Kiểm tra | Vì sao |
 |---|---|
-| Giới hạn kích thước tệp, từ chối trước khi đọc hết vào bộ nhớ | Tệp rất lớn làm backend hết bộ nhớ. Giới hạn cụ thể chưa chốt. |
-| Giới hạn số dòng và số cột | Cùng lý do. |
+| Giới hạn kích thước tệp, từ chối trước khi đọc hết vào bộ nhớ | BE-06 chốt tối đa 20 MiB/tệp ngày 12/11/2026; đọc nhiều nhất giới hạn cộng một byte để phát hiện vượt. |
+| Giới hạn số dòng và số cột | BE-06 chốt 100.000 dòng dữ liệu không tính header, tối đa 53 cột theo CSV 0.1. |
 | Chỉ nhận tệp văn bản CSV với mã hóa ký tự đã định, từ chối tệp nhị phân hoặc tệp nén | Tránh xử lý thứ không phải dữ liệu bảng. |
 | Đọc bằng thư viện đọc CSV với kiểu cột khai báo trước. Không thực thi nội dung tệp. | Dữ liệu chỉ là dữ liệu. |
 | Không dùng tên tệp người dùng gửi làm đường dẫn lưu. Tự sinh tên, giữ tên gốc như một trường văn bản. | Tên tệp có thể chứa ký tự đường dẫn để ghi ra ngoài thư mục cho phép. |
-| Chỉ lưu các cột có trong đặc tả. Cột lạ bị bỏ qua và được báo lại cho người dùng. | Tránh vô tình lưu dữ liệu không liên quan, gồm cả thông tin cá nhân người mua nếu tệp xuất từ POS có kèm. |
+| Chỉ nhận các cột có trong CSV 0.1; cột lạ khiến validator từ chối toàn bộ tệp, không âm thầm bỏ cột. | Giữ đúng hợp đồng CSV đã duyệt và tránh lưu dữ liệu không liên quan, gồm cả thông tin cá nhân người mua. |
 | Thông báo lỗi chỉ nói về nội dung tệp | Không lộ đường dẫn máy chủ hay chi tiết nội bộ. |
 | Chỉ cho một lượt xử lý chạy tại một thời điểm | Tránh việc gửi tệp liên tục làm nghẽn máy chủ. |
 
