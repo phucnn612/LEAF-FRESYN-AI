@@ -174,6 +174,8 @@ Các bảng trao đổi là DataFrame với cột tối thiểu:
 
 `run_pipeline` nên nhận một hàm báo tiến độ để backend cập nhật bước đang chạy (`recovery`, `features`, `forecast`, `backtest`).
 
+Khi triển khai giao diện này, áp dụng [đầu ra ML cho BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04): trả trạng thái cho mọi sản phẩm, một origin cho mỗi nhóm phân vị, metadata chứa lưới/cấu hình và cảnh báo nhất quán. Backend kiểm tra hợp đồng trước khi công bố; các hàm trên vẫn chưa được triển khai.
+
 ## 9. Khi không đủ dữ liệu
 
 Pipeline phải trả được kết quả cho mọi mặt hàng hoặc nói rõ vì sao không. **[Đề xuất]** các cách dự phòng dưới đây. Các ngưỡng số (bao nhiêu ngày là "quá ít") chưa chốt, sẽ chọn sau khi xem dữ liệu ở tuần 1.

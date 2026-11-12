@@ -56,9 +56,13 @@ stateDiagram-v2
     succeeded --> [*]
 ```
 
-Mỗi lần chạy lại tạo một `run_id` mới cho cùng bộ dữ liệu và giữ nguyên lịch sử lượt trước. Mỗi cửa hàng chỉ có một lượt `queued` hoặc `running` tại một thời điểm. Hai yêu cầu đến đồng thời phải được phân xử trong giao dịch.
+Mỗi lần chạy lại tạo một `run_id` mới cho cùng bộ dữ liệu và giữ nguyên lịch sử lượt trước. Mỗi cửa hàng chỉ có một lượt `queued` hoặc `running` tại một thời điểm. Upload và retry dùng cùng giao dịch khóa hàng `store`, kiểm tra lại run đang xử lý sau khi lấy khóa rồi mới tạo lượt. Yêu cầu gặp run chưa kết thúc trả `409/run_in_progress`, không ghi dataset/run mới; chỉ trả `202` và bắt đầu tác vụ nền sau khi giao dịch nhận lượt đã commit.
 
-Khi chạy, `step` ghi `recovery`, `features`, `forecast` hoặc `backtest`. Giao dịch xuất bản ghi đủ kết quả, đánh dấu lượt thành công và chuyển cả bộ dữ liệu lẫn lượt chạy đang phục vụ. Nếu thất bại, cặp bộ/lượt đã xuất bản vẫn hiển thị.
+Khi chạy, `step` ghi `recovery`, `features`, `forecast` hoặc `backtest`. Giao dịch xuất bản ghi đủ kết quả hợp lệ của run vẫn `running`, đánh dấu lượt thành công và chuyển cả bộ dữ liệu lẫn lượt chạy đang phục vụ. Nếu thất bại, rollback công bố rồi đánh dấu lượt lỗi bằng giao dịch riêng; cặp bộ/lượt đã xuất bản vẫn hiển thị. Run đã kết thúc không được công bố lại. Chi tiết thứ tự khóa, ràng buộc và phục hồi nằm ở [ERD mục 4.1](Thiet-ke-ERD-PostgreSQL.md#41-giao-thức-nhận-lượt-và-công-bố--đặc-tả-be-04).
+
+API đọc kết quả theo dataset active và `active_run_id`, cố định cặp ID trong cùng phản hồi; không tự chọn run mới nhất hoặc dùng run dở dang làm kết quả phục vụ.
+
+Theo [hợp đồng đầu ra BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04), `succeeded` có thể gồm sản phẩm `available`, `fallback` hoặc `unavailable`, kể cả khi mọi sản phẩm đều `unavailable`. Lỗi thực thi hoặc đầu ra vi phạm hợp đồng khiến run `failed`. Không trộn phân vị của lượt cũ vào lượt mới để thay kết quả thiếu.
 
 ## 4. Hợp đồng API
 
@@ -127,6 +131,21 @@ Tệp sai trả `422/csv_invalid`. `total_errors` đếm mọi lỗi, `details` 
 
 Khi tệp sai, backend từ chối toàn bộ tệp và giữ nguyên kết quả đang hiển thị.
 
+Sau khi nội dung CSV hợp lệ, Backend kiểm tra đơn vị giữa các lần tải theo [Data Contract](Data-Contract-Backend-ML.md#đơn-vị-sản-phẩm-qua-nhiều-lần-tải--quy-tắc-cho-be-04). Nếu cùng mã đổi đơn vị, trả `409/product_unit_conflict`, không tạo dataset/lượt chạy và giữ nguyên chi phí cùng kết quả đang phục vụ. Đây là lỗi xung đột với dữ liệu đã lưu, khác `422/csv_invalid` hoặc lỗi `inconsistent_unit` trong một tệp. Phản hồi có `total_conflicts` đếm mọi mã xung đột và `details` chứa tối đa 100 mã đầu theo thứ tự `product_code`:
+
+```json
+{
+  "error": {
+    "code": "product_unit_conflict",
+    "message": "Đơn vị của mã sản phẩm khác dữ liệu đã công bố. Hãy đối soát mã và đơn vị tại nguồn trước khi tải lại.",
+    "total_conflicts": 1,
+    "details": [
+      { "product_code": "001", "existing_unit": "kg", "incoming_unit": "gói" }
+    ]
+  }
+}
+```
+
 ### 4.3. Trạng thái lượt xử lý
 
 `GET /api/v1/datasets/{id}`:
@@ -171,6 +190,7 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
     { "level": 0.90, "value": 46.5 }
   ],
   "method": "lightgbm_quantile",
+  "result_status": "available",
   "warnings": [],
   "assumptions": {
     "carryover_stock": "not_applied",
@@ -184,14 +204,17 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
 |---|---|---|
 | `target_date` | ngày | Ngày được dự báo. Hiện là ngày liền sau ngày cuối trong dữ liệu. |
 | `unit` | chuỗi | Đơn vị bán bắt buộc của mặt hàng trên bản chụp CSV. |
-| `alpha` | số, 0 đến 1 | Mức phân vị suy ra từ chi phí: `c_t / (c_t + c_d)`. |
+| `alpha` | số, 0 đến 1 hoặc `null` | Mức phân vị suy ra từ chi phí: `c_t / (c_t + c_d)`; `null` khi không có phân vị hoặc thiếu chi phí hợp lệ. |
 | `recommended_qty` | số ≥ 0 hoặc `null` | “Mức hàng nên có cho ngày …” theo `target_date`, cùng đơn vị bán. Giả định giao trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo quy cách. |
 | `quantiles` | mảng | Dãy phân vị dự báo đã lưu, tăng dần theo `level`. Ví dụ rút gọn còn ba mức. |
-| `method` | chuỗi | `lightgbm_quantile` hoặc `fallback_baseline` khi mặt hàng không đủ dữ liệu. |
-| `warnings` | mảng mã | Ví dụ `short_history`, `alpha_clamped`, `no_stockout_signal`. Danh sách đầy đủ do `fresyn_ml` định nghĩa. |
+| `method` | chuỗi hoặc `null` | `lightgbm_quantile` hoặc `fallback_baseline` khi có dự báo; `null` khi `unavailable`. |
+| `result_status` | chuỗi | `available`, `fallback` hoặc `unavailable` của sản phẩm trong lượt phục vụ. |
+| `warnings` | mảng mã | Ví dụ `short_history`, `alpha_clamped`, `missing_stockout_signal`, `insufficient_forecast_data`. Danh sách đầy đủ do `fresyn_ml` định nghĩa. |
 | `assumptions` | đối tượng | Nói rõ những quy tắc **chưa** được áp dụng, để giao diện hiển thị trung thực. |
 
 Yêu cầu này phải trả nhanh: chỉ đọc dãy phân vị đã lưu và gọi mô-đun C.
+
+Nếu sản phẩm `unavailable` trong lượt đã công bố, trả `200` với `quantiles: []`, `recommended_qty: null`, `alpha: null`, `method: null` và cảnh báo nguyên nhân. Đây là kết quả thiếu đã được xử lý, không phải `run_failed`; không gọi C khi không có phân vị. Nếu chỉ thiếu chi phí, giữ phân vị và phương pháp đã có, `recommended_qty` và `alpha` là `null`.
 
 ### 4.5. Lưu chi phí
 
@@ -245,6 +268,7 @@ Mọi lỗi trả cùng một khuôn **[Đề xuất]**:
 |---|---|---|
 | Tệp không phải CSV, sai mã hóa ký tự hoặc quá lớn | 400 hoặc 413 | `file_rejected` |
 | Tệp đọc được nhưng sai cột, sai kiểu, trùng khóa | 422 | `csv_invalid` |
+| Mã sản phẩm đổi đơn vị so với bản chụp đã công bố cần đối chiếu | 409 | `product_unit_conflict` |
 | Chi phí không hợp lệ | 422 | `cost_invalid` |
 | Mặt hàng hoặc bộ dữ liệu không tồn tại | 404 | `not_found` |
 | Hỏi kết quả khi lượt xử lý chưa xong | 409 | `run_not_ready` |
