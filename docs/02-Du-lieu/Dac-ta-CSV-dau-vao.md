@@ -30,4 +30,4 @@ Backend kiểm tra an toàn tệp, đọc các cột với `dtype=str, keep_defa
 
 Các mã lỗi đang dùng gồm `missing_column`, `unsupported_column`, `missing_hour_column`, `empty_table`, `required`, `inconsistent_unit`, `invalid_date`, `duplicate_product_date`, `invalid_quantity`, `hourly_sum_mismatch`, `invalid_stockout`. Tệp [mẫu nghiên cứu 180 dòng](../../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv) có cả hai nhóm cột giờ.
 
-Tại lần đo 11/11/2026, mã còn nhận `1_000`, `1e3`, `+2` và chưa giới hạn chi tiết. Trước khi bật kiểm tra đồng bộ, nhóm sửa hàm và chạy lại hai ca 73.000 dòng đủ cột giờ. Ghi thời gian cùng giới hạn chờ của API, kiểm tra tệp hợp lệ có 0 lỗi và tệp sai hàng loạt trả đúng tổng với tối đa 100 chi tiết. [Phép đo ban đầu](Ra-soat-hop-dong-du-lieu.md#4-phép-đo-bổ-sung-của-người-rà-soát).
+Hàm trả `{"total_errors": n, "details": [...]}`, với `details` gồm tối đa 100 lỗi đầu, xếp theo dòng. Từ ngày 12/11/2026, hàm từ chối `1_000`, `1e3`, `+2`. Kết quả đo lại hai ca 73.000 dòng đủ cột giờ nằm ở [rà soát hợp đồng dữ liệu, mục 4](Ra-soat-hop-dong-du-lieu.md#4-phép-đo-bổ-sung-của-người-rà-soát).

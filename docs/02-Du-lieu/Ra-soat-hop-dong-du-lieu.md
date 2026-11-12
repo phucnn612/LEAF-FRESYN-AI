@@ -65,6 +65,17 @@ Trong khung 6 đến 21 giờ của mẫu này, lượng bán ở các giờ b�
 | Tệp hợp lệ | 45 giây | 0 |
 | Tệp sai ở mọi dòng | 24 giây | 73.000 |
 
+**Đo lại sau khi sửa hàm, ngày 12/11/2026** (Python 3.14.7, Windows, cùng cỡ bảng 200 mặt hàng × 365 ngày, đủ 48 cột giờ, lấy lần nhanh nhất trong 3 lần chạy). Hàm mới tính theo cột, chỉ dùng `Decimal` cho các dòng có chênh lệch tổng giờ/ngày sát ngưỡng `0.000001`.
+
+| Trường hợp | Bản cũ (cùng máy) | Bản mới | Kết quả bản mới |
+|---|---|---|---|
+| Tệp hợp lệ | 52,0 giây | 0,42 giây | `total_errors = 0` |
+| Tệp sai ở mọi dòng (`sale_qty = -1`) | 42,4 giây | 0,33 giây | `total_errors = 73.000`, 100 chi tiết |
+
+Trên 300 bảng sinh ngẫu nhiên từ tệp mẫu (đổi ô, thêm dòng trùng), bản mới trả cùng tập lỗi với bản cũ, trừ thay đổi có chủ ý về `1_000`, `1e3`, `+2`. Kiểm thử `test_store_sized_table_validates_quickly` giữ ngưỡng 15 giây cho bảng 73.080 dòng.
+
+**Giới hạn chờ của API chưa được chốt** trong tài liệu nào. Với mức dưới 1 giây cho một cửa hàng một năm, kiểm tra nội dung không phải lý do để bỏ kiểm tra đồng bộ. Thời gian đọc tệp và ghi cơ sở dữ liệu chưa được đo; Backend đặt giới hạn chờ ở Phase 7 theo [Backend và API](../03-Ky-thuat/Backend-va-API.md).
+
 **Hàm kiểm tra với tệp kiểu Excel Việt Nam:**
 
 | Tệp | Kết quả |
@@ -74,7 +85,7 @@ Trong khung 6 đến 21 giờ của mẫu này, lượng bán ở các giờ b�
 | Ngày kiểu Việt Nam `01/06/2024` | `invalid_date` |
 | Tệp phân cách bằng dấu chấm phẩy | `missing_column` cho mọi cột, và `unsupported_column` |
 | Tên cột viết hoa (`SALE_QTY`) | `missing_column` và `unsupported_column` |
-| `1_000`, `1e3`, `+2` | Mã tại lần đo chấp nhận cả ba. Hợp đồng MVP đã duyệt yêu cầu từ chối. |
+| `1_000`, `1e3`, `+2` | Mã tại lần đo chấp nhận cả ba. Đã sửa ngày 12/11/2026: cả ba trả `invalid_quantity`. |
 
 ## 5. Phản biện và đề xuất sửa
 
@@ -84,6 +95,7 @@ Các ghi nhận dưới đây xuất phát từ lần rà soát trước khi nh�
 
 - Mô-đun A chỉ dùng cờ trong khung giờ bán. Đã ghi vào [Mô-đun A](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md) và [Data Contract](../03-Ky-thuat/Data-Contract-Backend-ML.md).
 - Thêm vào [báo cáo chất lượng](Kiem-tra-chat-luong-du-lieu.md) tỷ lệ cờ và lượng bán theo từng giờ trên cả mẫu 50 chuỗi.
+- **Kết quả đo ngày 12/11/2026** trên mẫu 50 chuỗi và mẫu 10 cửa hàng: khung 06–21 khớp `stock_hour6_22_cnt` ở mọi dòng của 11 cửa hàng. Tuy vậy, lượng bán ngoài khung chiếm 4,5–7,5%, không gần bằng không như trên hai chuỗi, và khoảng 20% số đó rơi vào giờ có cờ `1`. Cách hiểu "đóng cửa" không được ủng hộ. Quyết định chỉ dùng cờ 06–21 vẫn giữ, với lý do là khung này có căn cứ đối chiếu. Chi tiết ở [báo cáo chất lượng](Kiem-tra-chat-luong-du-lieu.md#cờ-hết-hàng-và-lượng-bán-theo-giờ).
 
 **Phản biện 2: hàm kiểm tra quá chậm cho thiết kế "kiểm tra đồng bộ khi tải lên".** [Backend và API](../03-Ky-thuat/Backend-va-API.md) để việc kiểm tra chạy ngay trong yêu cầu tải lên. 45 giây cho 73.000 dòng dễ vượt thời gian chờ của trình duyệt, và tệp sai hàng loạt trả về phản hồi hàng chục nghìn lỗi.
 
@@ -103,8 +115,8 @@ Các ghi nhận dưới đây xuất phát từ lần rà soát trước khi nh�
 
 - [x] Ghi nhận giới hạn của mẫu nghiên cứu, phép đo ban đầu và các chỗ lệch giữa hợp đồng CSV và bản thảo ERD.
 - [x] Nhóm duyệt CSV 0.1, hợp đồng Backend–ML và các quy tắc MVP tại mục 3.
-- [ ] Dữ liệu/ML sửa `validate_csv` cho đúng quy tắc số, đếm đủ lỗi và chỉ giữ tối đa 100 chi tiết. Cùng Backend chạy lại hai ca hiệu năng ở mục 4 và so với giới hạn chờ của API trước khi dùng đồng bộ.
-- [ ] Dữ liệu/ML đo cờ và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và mẫu nhiều cửa hàng. Ghi phạm vi và kết quả vào [báo cáo chất lượng](Kiem-tra-chat-luong-du-lieu.md).
+- [x] Dữ liệu/ML sửa `validate_csv` cho đúng quy tắc số, đếm đủ lỗi và chỉ giữ tối đa 100 chi tiết. Chạy lại hai ca hiệu năng ở mục 4 (xong ngày 12/11/2026, dưới 0,5 giây mỗi ca). Backend chốt giới hạn chờ của API ở Phase 7.
+- [x] Dữ liệu/ML đo cờ và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và mẫu nhiều cửa hàng. Ghi phạm vi và kết quả vào [báo cáo chất lượng](Kiem-tra-chat-luong-du-lieu.md) (xong ngày 12/11/2026, mẫu 10 cửa hàng cũng xử lý luôn phản biện 6).
 - [ ] Nhóm sản phẩm xác minh mã, đơn vị, định dạng xuất, giờ bán và tín hiệu hết hàng tại [khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
 - [ ] Backend và ML rà từng bảng của ERD theo ca trình diễn và backtest đã cam kết. Kiểm tra ngày có 24 lượng lẻ qua một lần ghi/đọc và ca tải bộ mới thất bại vẫn xem được lượt cũ. Ghi kết quả duyệt lược đồ trước khi chuyển BE-05.
 

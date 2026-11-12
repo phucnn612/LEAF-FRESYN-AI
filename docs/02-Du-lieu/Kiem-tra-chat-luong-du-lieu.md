@@ -21,7 +21,36 @@ Kết quả 4.850/4.850 củng cố cách hiểu **`1` = hết hàng, khung gi�
 
 Tái lập: từ thư mục gốc chạy `FRESYN-ml/.venv/bin/python FRESYN-ml/scripts/explore_freshretailnet.py --series 50`. Tệp nguồn, tập con và `audit.json` nằm dưới `FRESYN-ml/data/` và bị Git bỏ qua. Tệp CSV nhỏ trong `tests/fixtures` gồm hai chuỗi train, 180 dòng; ghi công nguồn và CC BY 4.0 trong [`FRESYN-ml/README.md`](../../FRESYN-ml/README.md). Hash nguồn được ghim trong script; nếu nguồn thay đổi, script dừng khi hash không khớp. Bản audit không phải số đo hiệu quả mô hình.
 
-## Cần bổ sung
+## Cờ hết hàng và lượng bán theo giờ
 
-- **Phép đo trên 50 chuỗi.** Báo theo từng giờ và tách train/eval. Ghi số dòng có cờ đã biết, tỷ lệ cờ `1`, tổng lượng bán và lượng bán ở giờ mang cờ `1`. Đối chiếu trong và ngoài khung `[6,22)`. Phép đo ban đầu trên hai chuỗi gợi ý lượng bán thấp ngoài khung, còn ý nghĩa đóng cửa cần kiểm chứng. [Rà soát hợp đồng dữ liệu](Ra-soat-hop-dong-du-lieu.md).
-- **Mẫu nhiều cửa hàng.** Lặp phép đo trên khoảng 10 cửa hàng của cùng snapshot. Ghi tiêu chí chọn, số dòng từng cửa hàng và tỷ lệ khớp `stock_hour6_22_cnt` theo cửa hàng. Mô-đun A dùng giờ 06 đến hết 21 cho mẫu cửa hàng 18 đã kiểm tra. Xác minh riêng quy ước POS trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
+Đo ngày 12/11/2026 bằng [`hourly_stockout_profile.py`](../../FRESYN-ml/scripts/hourly_stockout_profile.py) trên cùng snapshot. Kết quả đầy đủ theo giờ và theo cửa hàng nằm trong `FRESYN-ml/data/processed/hourly_profile.json` (Git bỏ qua, chạy lại script để có). Hai mẫu:
+
+- **Mẫu 50 chuỗi:** cửa hàng 18, 50 chuỗi như bảng trên.
+- **Mẫu 10 cửa hàng:** xếp mọi cửa hàng theo SHA-256 của `fresyn-v1-stores:<store_id>`, lấy 10 cửa hàng đầu (9, 50, 78, 163, 218, 223, 270, 621, 767, 779). Trong mỗi cửa hàng lấy 5 sản phẩm theo quy tắc băm của mẫu 50 chuỗi. Mỗi cửa hàng có 450 dòng train, tổng 4.500 dòng train và 350 dòng eval.
+
+Mọi dòng của cả hai mẫu đều có đủ 24 cờ, và cờ chỉ nhận giá trị `0` hoặc `1`.
+
+| Chỉ số | 50 chuỗi, train | 50 chuỗi, eval | 10 cửa hàng, train | 10 cửa hàng, eval |
+|---|---:|---:|---:|---:|
+| `sum(cờ[6:22]) = stock_hour6_22_cnt` | 4.500/4.500 | 350/350 | 4.500/4.500 | 350/350 |
+| Tỷ lệ ô giờ có cờ `1`, trong khung 06–21 | 22,0% | 16,9% | 22,6% | 16,8% |
+| Tỷ lệ ô giờ có cờ `1`, ngoài khung | 38,0% | 35,6% | 36,1% | 31,7% |
+| Phần lượng bán nằm ngoài khung | 7,5% | 6,9% | 4,5% | 5,4% |
+| Phần lượng bán rơi vào giờ có cờ `1`, trong khung | 2,8% | 3,1% | 2,2% | 1,2% |
+| Phần lượng bán rơi vào giờ có cờ `1`, ngoài khung | 20,4% | 15,3% | 20,8% | 19,7% |
+
+Theo từng cửa hàng của mẫu 10 cửa hàng (train), tỷ lệ khớp `stock_hour6_22_cnt` là 100% ở cả 10 cửa hàng. Tỷ lệ cờ `1` ngoài khung từ 25% đến 48%, phần lượng bán ngoài khung từ 2,5% đến 6,2%.
+
+**Theo giờ (train, mẫu 50 chuỗi).** Tỷ lệ cờ `1` tăng đều trong ngày: 3,5% lúc 06 giờ, 18% lúc 12 giờ, 44% lúc 21 giờ. Tỷ lệ này giữ khoảng 46–47% từ 22 giờ đến 02 giờ, rồi giảm còn 22% lúc 04 giờ và 9% lúc 05 giờ. Mẫu 10 cửa hàng có cùng dạng: 8,5% lúc 06 giờ, 45% lúc 21 giờ, 18% lúc 05 giờ. Lượng bán giờ 05 không nhỏ (115 trên tổng 4.968 ở mẫu 50 chuỗi), và giờ 00 đến 04 vẫn có bán.
+
+**Cách hiểu.** Đây là suy luận từ số đo, chưa được nguồn dữ liệu xác nhận.
+
+- Quy ước **`1` = hết hàng, khung 06–21** của `stock_hour6_22_cnt` đúng trên 11 cửa hàng đã đo (cửa hàng 18 và 10 cửa hàng chọn theo băm).
+- Phép đo hai chuỗi ngày 11/11/2026 gợi ý cờ ngoài khung là "đóng cửa". **Số đo mới không ủng hộ cách hiểu này.** Ngoài khung vẫn có 4,5–7,5% lượng bán, và khoảng 20% lượng bán ngoài khung rơi đúng vào giờ mang cờ `1`. Dạng tăng dần đến đêm rồi giảm lúc 04–05 giờ khớp với cách hiểu "hết hàng kéo dài qua đêm cho tới lần nhập sáng sớm" hơn là "đóng cửa". Cũng có thể tín hiệu ngoài khung được ghi theo cách khác; bộ dữ liệu không mô tả.
+- Trong khung, cờ `1` vẫn đi kèm 1–3% lượng bán, phù hợp với việc hết hàng giữa giờ.
+
+**Hệ quả cho MVP.** Mô-đun A vẫn chỉ dùng cờ 06–21, vì đó là khung duy nhất được `stock_hour6_22_cnt` đối chiếu, và 92–96% lượng bán nằm trong khung. Lý do đổi từ "ngoài khung là đóng cửa" sang "ngoài khung chưa có căn cứ đối chiếu". Hệ quả là A không phục hồi nhu cầu ngoài khung, nên nhu cầu phục hồi có thể thấp hơn thực tế ở phần 4–8% lượng bán đó. Với POS thật, giờ bán và quy ước ghi cờ vẫn cần xác minh trong [Khảo sát cửa hàng](../06-Lo-trinh/Khao-sat-cua-hang.md).
+
+**Giới hạn.** Hai mẫu cộng lại có 11 cửa hàng và 100 chuỗi trong khoảng 50.000 chuỗi. Mẫu 10 cửa hàng chỉ có 5 sản phẩm mỗi cửa hàng. Chưa tách theo thành phố hay nhóm sản phẩm.
+
+Tái lập: trong `FRESYN-ml`, chạy `python scripts/explore_freshretailnet.py --series 50` để tải nguồn, rồi chạy `python scripts/hourly_stockout_profile.py`.

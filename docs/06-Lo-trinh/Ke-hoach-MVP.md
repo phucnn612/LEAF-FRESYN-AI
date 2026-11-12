@@ -72,8 +72,8 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 - [x] Viết [Từ điển dữ liệu](../02-Du-lieu/Tu-dien-du-lieu.md), [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), [Kiểm tra chất lượng](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md). Phân biệt rõ cái đã xác minh với cái chưa biết.
 - [x] Viết lớp ánh xạ từ tên trường gốc sang tên cột chung.
 - [x] Chốt CSV 0.1 và trách nhiệm kiểm tra. Backend đọc tệp, nhóm dữ liệu và ML quản lý quy tắc nội dung trong `fresyn_ml.data`. Xem [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
-- [ ] Sửa `validate_csv` để từ chối `1_000`, `1e3`, `+2`, trả tổng số lỗi và tối đa 100 lỗi chi tiết. Chạy lại hai ca 73.000 dòng (hợp lệ và sai hàng loạt), so với giới hạn chờ của API trước khi tích hợp kiểm tra đồng bộ. Xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md).
-- [ ] Đo cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và một mẫu nhiều cửa hàng, vì cờ ngoài khung 6 đến 21 giờ có thể là giờ đóng cửa.
+- [x] Sửa `validate_csv` để từ chối `1_000`, `1e3`, `+2`, trả tổng số lỗi và tối đa 100 lỗi chi tiết. Chạy lại hai ca 73.000 dòng (hợp lệ và sai hàng loạt), so với giới hạn chờ của API trước khi tích hợp kiểm tra đồng bộ. Xong ngày 12/11/2026: 0,42 và 0,33 giây; giới hạn chờ API chưa chốt, để Backend đặt ở Phase 7. Xem [Rà soát hợp đồng dữ liệu, mục 4](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#4-phép-đo-bổ-sung-của-người-rà-soát).
+- [x] Đo cờ hết hàng và lượng bán theo từng giờ trên cả mẫu 50 chuỗi và một mẫu nhiều cửa hàng, vì cờ ngoài khung 6 đến 21 giờ có thể là giờ đóng cửa. Xong ngày 12/11/2026: khung 06–21 khớp ở 11 cửa hàng; số đo không ủng hộ cách hiểu "đóng cửa". Xem [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md#cờ-hết-hàng-và-lượng-bán-theo-giờ).
 - [x] Tạo một tệp CSV mẫu của một cửa hàng, kèm ghi công Dingdong-Inc và giấy phép CC BY 4.0.
 
 **Xong khi:** tệp mẫu qua bộ kiểm tra; mỗi loại tệp sai (thiếu cột, sai ngày, trùng khóa) bị từ chối đúng lý do; ba tài liệu dữ liệu không còn rỗng.

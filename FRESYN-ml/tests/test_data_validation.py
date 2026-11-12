@@ -1,8 +1,10 @@
+import time
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
-from fresyn_ml.data import validate_csv
+from fresyn_ml.data import MAX_ERROR_DETAILS, validate_csv
 
 FIXTURE = Path(__file__).parent / "fixtures" / "freshretailnet_train_sample.csv"
 
@@ -11,10 +13,18 @@ def table() -> pd.DataFrame:
     return pd.read_csv(FIXTURE, dtype=str, keep_default_na=False)
 
 
+def found(frame: pd.DataFrame) -> set[tuple[str, int, str]]:
+    return {(error["code"], error["row"], error["column"]) for error in validate_csv(frame)["details"]}
+
+
+def codes(frame: pd.DataFrame) -> set[str]:
+    return {code for code, _, _ in found(frame)}
+
+
 def test_official_source_fixture_is_valid():
     frame = table()
     assert len(frame) == 180
-    assert validate_csv(frame) == []
+    assert validate_csv(frame) == {"total_errors": 0, "details": []}
 
 
 def test_rejects_invalid_row_and_preserves_location():
@@ -23,27 +33,24 @@ def test_rejects_invalid_row_and_preserves_location():
     frame.loc[0, "hour_stockout_06"] = "unknown"
     frame.loc[1, "date"] = frame.loc[0, "date"]
     frame.loc[2, "hour_sale_12"] = "99"
-    errors = validate_csv(frame)
     assert {("invalid_quantity", 2, "sale_qty"),
             ("invalid_stockout", 2, "hour_stockout_06"),
             ("duplicate_product_date", 3, "date"),
-            ("hourly_sum_mismatch", 4, "sale_qty")} <= {
-                (error["code"], error["row"], error["column"]) for error in errors
-            }
+            ("hourly_sum_mismatch", 4, "sale_qty")} <= found(frame)
 
 
 def test_daily_only_and_unknown_stock_signal_are_allowed():
     frame = table().loc[:0, ["product_code", "date", "sale_qty", "quantity_unit"]]
-    assert validate_csv(frame) == []
+    assert validate_csv(frame)["total_errors"] == 0
     frame["hour_stockout_00"] = ""
-    assert any(error["code"] == "missing_hour_column" for error in validate_csv(frame))
+    assert "missing_hour_column" in codes(frame)
 
 
 def test_missing_required_and_bad_calendar_date():
     frame = table().loc[:0].copy()
     frame.loc[0, "date"] = "2024-02-30"
-    assert {error["code"] for error in validate_csv(frame)} == {"invalid_date"}
-    assert any(error["code"] == "missing_column" for error in validate_csv(frame.drop(columns="quantity_unit")))
+    assert codes(frame) == {"invalid_date"}
+    assert "missing_column" in codes(frame.drop(columns="quantity_unit"))
 
 
 def test_source_mapping_preserves_hourly_stock_signal():
@@ -58,13 +65,72 @@ def test_source_mapping_preserves_hourly_stock_signal():
     assert mapped.loc[0, "product_code"] == "frn:18:366"
     assert mapped.loc[0, "quantity_unit"] == "normalized"
     assert mapped.loc[0, "hour_stockout_06"] == 1
-    assert validate_csv(mapped.astype(str)) == []
+    assert validate_csv(mapped.astype(str))["total_errors"] == 0
 
 
 def test_rejects_changed_unit_and_unrecognized_column():
     frame = table().loc[:1].copy()
     frame.loc[1, "quantity_unit"] = "kg"
     frame["ignored_price"] = "10"
-    assert {error["code"] for error in validate_csv(frame)} == {
-        "inconsistent_unit", "unsupported_column"
-    }
+    assert codes(frame) == {"inconsistent_unit", "unsupported_column"}
+
+
+@pytest.mark.parametrize("value", ["1_000", "1e3", "+2", "2,5", "-0", ".5", "5.", "1 000", "NaN", "inf", "٣"])
+def test_rejects_quantity_outside_ascii_decimal_form(value):
+    frame = table().loc[:0, ["product_code", "date", "sale_qty", "quantity_unit"]].copy()
+    frame.loc[0, "sale_qty"] = value
+    assert found(frame) == {("invalid_quantity", 2, "sale_qty")}
+
+
+@pytest.mark.parametrize("value", ["0", "2", "2.5", "007.250", " 3 "])
+def test_accepts_ascii_decimal_quantity(value):
+    frame = table().loc[:0, ["product_code", "date", "sale_qty", "quantity_unit"]].copy()
+    frame.loc[0, "sale_qty"] = value
+    assert validate_csv(frame)["total_errors"] == 0
+
+
+def test_hourly_sum_uses_exact_decimal_tolerance():
+    frame = table().loc[:0, ["product_code", "date", "sale_qty", "quantity_unit"]].copy()
+    for hour in range(24):
+        frame[f"hour_sale_{hour:02d}"] = "0"
+    frame.loc[0, "hour_sale_10"] = "0.1"
+    frame.loc[0, "hour_sale_11"] = "0.2"
+    frame.loc[0, "sale_qty"] = "0.300001"
+    assert validate_csv(frame)["total_errors"] == 0
+    frame.loc[0, "sale_qty"] = "0.3000011"
+    assert codes(frame) == {"hourly_sum_mismatch"}
+
+
+def test_counts_every_error_but_caps_details_in_row_order():
+    frame = pd.concat([table()] * 3, ignore_index=True)
+    frame["sale_qty"] = "1e3"
+    result = validate_csv(frame)
+    # Every row: invalid sale_qty and a duplicate key after the first 180 rows.
+    assert result["total_errors"] == len(frame) + 2 * 180
+    assert len(result["details"]) == MAX_ERROR_DETAILS
+    rows = [error["row"] for error in result["details"]]
+    assert rows == sorted(rows)
+    assert result["details"][0] == {"row": 2, "column": "sale_qty", "code": "invalid_quantity"}
+
+
+def test_store_sized_table_validates_quickly():
+    # About one store: 406 copies of the 180-row fixture = 73,080 rows, 48 hour columns.
+    copies = 406
+    frame = pd.concat([table()] * copies, ignore_index=True)
+    frame["product_code"] = frame["product_code"] + ":" + (frame.index // 180).astype(str)
+    start = time.perf_counter()
+    assert validate_csv(frame)["total_errors"] == 0
+    frame["sale_qty"] = "-1"
+    result = validate_csv(frame)
+    elapsed = time.perf_counter() - start
+    assert result["total_errors"] == len(frame)
+    assert len(result["details"]) == MAX_ERROR_DETAILS
+    # Generous ceiling for slow CI runners; 0.4 s per case on the reviewer's laptop.
+    assert elapsed < 15
+
+
+def test_header_errors_come_before_row_errors_and_stop_row_checks():
+    frame = table().loc[:2].drop(columns="date")
+    frame.loc[0, "sale_qty"] = "bad"
+    result = validate_csv(frame)
+    assert result == {"total_errors": 1, "details": [{"row": 1, "column": "date", "code": "missing_column"}]}
