@@ -26,3 +26,11 @@ pipeline:
   backtest_days: 7
   # A product with no row on the origin day (history ended early) gets no forecast.
   stale_history: unavailable
+
+# Module B features (ML-08), in the fixed order the model sees them.
+# Lags and rolling means use demand labels (recovered demand) of days before the target.
+features:
+  columns: [lag_1, lag_7, mean_7, mean_14, label_days_14, day_of_week, is_weekend,
+            promo_planned, product, stockout_hours_lag_1, stockout_rate_7]
+  # A rolling mean needs at least this many labelled days in its window, otherwise NaN.
+  min_labels: {mean_7: 4, mean_14: 7}

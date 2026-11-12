@@ -39,6 +39,7 @@ from fresyn_ml.evaluation.backtest import (
     load_baseline_config,
     rolling_backtest,
 )
+from fresyn_ml.features import demand_labels
 from fresyn_ml.recovery import RecoveryConfig, load_recovery_config, recover_demand
 
 METADATA_VERSION = "1"
@@ -121,15 +122,6 @@ class PipelineOutputError(ValueError):
     def __init__(self, problems: list[str]):
         super().__init__("; ".join(problems))
         self.problems = problems
-
-
-def demand_labels(recovered: pd.DataFrame) -> pd.DataFrame:
-    """``product_code, date, label``: recovered demand, or observed sales when the stock-out
-    signal is unknown. Censored days that could not be recovered are left out."""
-    unknown = recovered["is_censored"].isna()
-    label = recovered["recovered_qty"].astype("Float64").where(~unknown, recovered["observed_qty"])
-    labels = recovered[["product_code", "date"]].assign(label=label.astype(float))
-    return labels[labels["label"].notna()].reset_index(drop=True)
 
 
 def fallback_forecast(labels: pd.DataFrame, origin: pd.Timestamp, config: PipelineConfig) -> dict[str, list[float]]:
