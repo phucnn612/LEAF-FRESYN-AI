@@ -44,18 +44,25 @@ flowchart LR
 
 | Bước | Công việc | Ứng với | Phụ thuộc | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| ML-01 | Bảng làm việc `daily`, `hourly` và dữ liệu thử tự tạo | Việc phát sinh | Phase 1 | Bắt buộc | Chờ rà soát |
-| ML-02 | MAE, WAPE, bias và cách chia theo thời gian | Phase 2a, mục 1 và 2 | ML-01 | Bắt buộc | Chờ rà soát |
-| ML-03 | Mô-đun C và chi phí mô phỏng | Phase 3 | Không | Bắt buộc | Chờ rà soát |
-| ML-04 | Trung bình 7 ngày, phân vị từ sai số, backtest cuốn chiếu | Phase 2a, mục 3 | ML-02, ML-03 | Bắt buộc | Chờ rà soát |
-| ML-05 | Giả lập hết hàng và bài "cắt tương lai" | Phase 2a, mục 4 và 5 | ML-04 | Bắt buộc | Chờ rà soát |
-| ML-06 | Mô-đun A, tỷ lệ tích lũy theo giờ | Phase 4 | ML-05 | Bắt buộc | Chờ rà soát |
-| ML-07 | Lát mỏng xuyên suốt, `run_pipeline` | Phase 5, Mốc 1 | ML-03, ML-06 | Bắt buộc | Chờ rà soát |
-| ML-08 | Đặc trưng cho mô-đun B | Phase 6, mục 1 | ML-07 | Nên có | Chờ rà soát |
-| ML-09 | LightGBM hồi quy phân vị, lưu mô hình, đo thời gian | Phase 6, mục 2 đến 5 | ML-08 | Nên có | Chờ rà soát |
-| ML-10 | So sánh với phương pháp cơ sở, đánh giá đầy đủ | Phase 6, mục 6 và Phase 2b | ML-09 | Nên có | Chờ rà soát |
-| ML-11 | Thực nghiệm tập lớn, bảng số cho báo cáo | Phase 9, phần ML | ML-07 tối thiểu | Bắt buộc | Chờ rà soát |
-| ML-12 | LightGBM theo giờ, phương pháp đối chứng của tác giả | Phase 4, phần cắt được | ML-10 | Cắt được | Chờ rà soát |
+| ML-01 | Bảng làm việc `daily`, `hourly` và dữ liệu thử tự tạo | Việc phát sinh, xem mục 5 | Phase 1 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-02 | MAE, WAPE, bias và cách chia theo thời gian | Phase 2a, mục 1 và 2 | ML-01 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-03 | Mô-đun C và chi phí mô phỏng | Phase 3 | Không | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-04 | Trung bình 7 ngày, phân vị từ sai số, backtest cuốn chiếu | Phase 2a, mục 3 | ML-02, ML-03 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-05 | Giả lập hết hàng và bài "cắt tương lai" | Phase 2a, mục 4 và 5 | ML-04 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-06 | Mô-đun A, tỷ lệ tích lũy theo giờ | Phase 4 | ML-05 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-07 | Lát mỏng xuyên suốt, `run_pipeline` | Phase 5, Mốc 1 | ML-03, ML-06 | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-08 | Đặc trưng cho mô-đun B | Phase 6, mục 1 | ML-07 | Nên có | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-09 | LightGBM hồi quy phân vị, lưu mô hình, đo thời gian | Phase 6, mục 2 đến 5 | ML-08 | Nên có | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-10 | So sánh với phương pháp cơ sở, đánh giá đầy đủ | Phase 6, mục 6 và Phase 2b | ML-09 | Nên có | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-11 | Thực nghiệm tập lớn, bảng số cho báo cáo | Phase 9, phần ML | ML-07 tối thiểu | Bắt buộc | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+| ML-12 | LightGBM theo giờ, phương pháp đối chứng của tác giả | Phase 4, phần cắt được | ML-10 | Cắt được | Xong — rà soát kỹ thuật độc lập 12/11/2026; phạm vi/bằng chứng ở ghi chú dưới bảng |
+
+**Ghi chú đóng trạng thái 12/11/2026:** theo yêu cầu người phụ trách và
+[biên bản rà soát độc lập](../03-Ky-thuat/Ra-soat-doc-lap-Backend-ML.md).
+“Xong” áp dụng cho đầu ra ML trong repo; không thay CI/review PR. ML-10/11
+giữ nguyên kết quả lịch sử và giới hạn tái lập; xem
+[diễn giải ML-11](../04-Thuc-nghiem/Ket-qua/Dien-giai-ML11.md).
+Không tuyên bố đã chạy lại nghiên cứu trên HEAD hoặc đã nghiệm thu POS thật.
 
 ## 4. Chi tiết từng bước
 

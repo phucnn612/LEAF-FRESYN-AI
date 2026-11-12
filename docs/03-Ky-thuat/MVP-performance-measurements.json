@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-12",
+  "commit": "1572d4a",
+  "threshold_status": "confirmed_local_mvp_pending_demo_machine_acceptance",
+  "ml_docker_2cpu_2gib": {
+    "csv_rows": 72750,
+    "products": 750,
+    "prepare_seconds": 1.37,
+    "pipeline_seconds": [
+      18.9,
+      16.94,
+      17.33
+    ],
+    "step_seconds_last_run": {
+      "recovery": 0.78,
+      "backtest": 9.23,
+      "forecast": 5.69,
+      "validate": 1.63
+    },
+    "peak_memory_mb": 667.6,
+    "statuses": {
+      "available": 750
+    },
+    "fits": {
+      "backtest": {
+        "training_rows": 63555,
+        "trained": true,
+        "train_dates": [
+          "2024-03-28",
+          "2024-06-25"
+        ],
+        "crossing_rows": 1122,
+        "predicted_rows": 5250
+      },
+      "tomorrow": {
+        "training_rows": 68655,
+        "trained": true,
+        "train_dates": [
+          "2024-03-28",
+          "2024-07-02"
+        ],
+        "crossing_rows": 98,
+        "predicted_rows": 750
+      }
+    }
+  },
+  "api_venv_400_rows": {
+    "case": "smoke",
+    "python": "3.14.7",
+    "platform": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+    "postgresql": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "omp_num_threads": 2,
+    "products": 4,
+    "days": 100,
+    "rows": 400,
+    "hourly_flags": true,
+    "csv_bytes": 32450,
+    "accepted_seconds": 0.292,
+    "upload_to_published_seconds": 1.647,
+    "method": "lightgbm_quantile",
+    "http_latency": {
+      "health": {
+        "requests": 20,
+        "median_ms": 1.39,
+        "p95_ms": 1.88
+      },
+      "products": {
+        "requests": 20,
+        "median_ms": 3.73,
+        "p95_ms": 5.69
+      },
+      "demand": {
+        "requests": 20,
+        "median_ms": 6.01,
+        "p95_ms": 7.85
+      },
+      "stockouts": {
+        "requests": 20,
+        "median_ms": 5.68,
+        "p95_ms": 8.29
+      },
+      "recommendation": {
+        "requests": 20,
+        "median_ms": 4.25,
+        "p95_ms": 5.93
+      }
+    },
+    "api_peak_rss_mib": 208.9
+  },
+  "api_docker_2cpu_2gib_180_rows_loopback": {
+    "health": {
+      "requests": 20,
+      "p95_ms": 0.73,
+      "median_ms": 0.53
+    },
+    "products": {
+      "requests": 20,
+      "p95_ms": 3.13,
+      "median_ms": 1.71
+    },
+    "demand": {
+      "requests": 20,
+      "p95_ms": 3.5,
+      "median_ms": 2.75
+    },
+    "stockouts": {
+      "requests": 20,
+      "p95_ms": 3.9,
+      "median_ms": 2.91
+    },
+    "recommendation": {
+      "requests": 20,
+      "p95_ms": 3.95,
+      "median_ms": 2.05
+    }
+  },
+  "threshold_confirmation": {
+    "date": "2026-11-12",
+    "confirmed_by": "Người phụ trách Backend–ML",
+    "import_seconds": 120,
+    "ml_seconds_per_run": 60,
+    "read_api_p95_ms": 250,
+    "requests_per_endpoint": 20,
+    "backend_memory_limit_bytes": 2147483648,
+    "require_no_oom": true,
+    "demo_machine_verified": false
+  }
+}

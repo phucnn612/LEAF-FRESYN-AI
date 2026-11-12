@@ -49,3 +49,24 @@ không skip. Chi tiết và giới hạn ở
 
 Đã build image mới `fresyn-backend:be11` sau sửa; smoke HTTP/ML/PostgreSQL,
 CORS/retry/restart đạt local với 2 CPU/2 GiB trên DB test riêng.
+
+## Bổ sung theo yêu cầu đóng các đầu việc
+
+- Rà soát kỹ thuật bởi reviewer Codex riêng: không phát hiện blocker P1/P2 mới;
+  60 tests mục tiêu leakage/recovery/features/model đạt. Không thay review GitHub.
+- Chạy lại BE-03 theo giờ, lưu artifact tổng hợp 100 chuỗi/11 cửa hàng, hash
+  nguồn khớp; cập nhật các trạng thái đủ bằng chứng, không đóng UI E2E còn thiếu.
+- Diễn giải ML-11 bằng tiếng Việt từ artifact lịch sử: chưa có ưu thế toàn diện,
+  tách ngày còn hàng, chi phí mô phỏng và hiệu quả vận hành chưa đo.
+- Thêm Compose/script nghiệm thu máy khác, đã PASS trên máy hiện tại: DB tmpfs
+  riêng không mở port, migration upgrade/downgrade, HTTP/ML/CORS/retry/restart,
+  tự dọn project. Máy thứ hai vẫn chờ người chạy và log.
+- Hướng dẫn Backend/infra được bổ sung; sửa hướng dẫn cũ về migration và cài ML.
+- ML Docker ba lượt: 18,90/16,94/17,33 giây; API p95 mẫu container 0,73–3,95 ms.
+  Người phụ trách đã chốt ngưỡng local import 120 s, ML 60 s, API p95 250 ms;
+  yêu cầu không OOM trong 2 GiB và đo lại trên đúng máy demo trước khi ghi đạt.
+- Ba điểm Backend trong lộ trình chung đã đối chiếu với phạm vi/quyết định hiện có.
+
+Người phụ trách chọn bàn giao bộ lệnh để thành viên khác chạy máy thứ hai;
+chưa có kết quả trên máy đó. Quyền yêu cầu chuyển phase thuộc người phụ trách
+dự án, trưởng nhóm backend hoặc người rà soát độc lập; không thay điều kiện đóng phase.

@@ -12,10 +12,10 @@
 
 | Phase | Công việc chính | Phụ thuộc | Tiêu chí chấp nhận | Trạng thái |
 |---|---|---|---|---|
-| 01 Foundation | FastAPI, môi trường, PostgreSQL, SQLAlchemy/Alembic, health, test, Docker. | Môi trường phát triển và Docker. | Backend, Swagger, DB, health, tests hoạt động. | Chờ rà soát — có bằng chứng ban đầu; xem mục 2. |
-| 02 Requirements & ERD | Phân tích MVP, ERD, khóa, ràng buộc, câu hỏi nghiệp vụ. | Tài liệu hiện có. | Có ERD để nhóm thảo luận; đánh dấu điều chưa chốt. | Chờ rà soát — ERD có schema đối chiếu trong migration BE-05. |
-| 03 Data exploration | Khảo sát FreshRetailNet-50K, chất lượng, ánh xạ và hợp đồng dữ liệu. | Dữ liệu mẫu có nguồn và điều kiện sử dụng rõ ràng. | Từ điển, CSV, fixture và báo cáo chất lượng có thể đối chiếu. | Chờ rà soát kết quả đo bổ sung theo giờ. |
-| 04 Finalize schema | Đối chiếu ERD với dữ liệu; thống nhất CSV, sản phẩm, dữ liệu thiếu, vòng đời, phân vị, đơn vị và contract. | Phase 03 và quyết định của nhóm/backend/ML. | Schema được nhóm phê duyệt; không còn vấn đề mở ảnh hưởng migration; backend–ML đồng thuận contract. | Chờ rà soát — schema BE-05 và hợp đồng Backend–ML đã được dùng trong luồng hiện tại. Đối chiếu các ràng buộc với migration và kiểm thử công bố. |
+| 01 Foundation | FastAPI, môi trường, PostgreSQL, SQLAlchemy/Alembic, health, test, Docker. | Môi trường phát triển và Docker. | Backend, Swagger, DB, health, tests hoạt động. | Xong — phần kỹ thuật nền tảng đã qua rà soát độc lập ngày 12/11/2026; Docker/PG/migration/HTTP đã có bằng chứng local. Xem [biên bản](../03-Ky-thuat/Ra-soat-doc-lap-Backend-ML.md). Nghiệm thu máy thứ hai ghi riêng. |
+| 02 Requirements & ERD | Phân tích MVP, ERD, khóa, ràng buộc, câu hỏi nghiệp vụ. | Tài liệu hiện có. | Có ERD để nhóm thảo luận; đánh dấu điều chưa chốt. | Xong — ERD/contract đã đối chiếu với 11 models, migration và test BE-05; rà soát độc lập ngày 12/11/2026. Xem biên bản rà soát. |
+| 03 Data exploration | Khảo sát FreshRetailNet-50K, chất lượng, ánh xạ và hợp đồng dữ liệu. | Dữ liệu mẫu có nguồn và điều kiện sử dụng rõ ràng. | Từ điển, CSV, fixture và báo cáo chất lượng có thể đối chiếu. | Xong — chạy lại đo theo giờ ngày 12/11/2026 trên mẫu 50 chuỗi và 10 cửa hàng; khớp báo cáo chất lượng. [Artifact](../02-Du-lieu/BE03-hourly-verification.json). Không mở rộng sang POS thật. |
+| 04 Finalize schema | Đối chiếu ERD với dữ liệu; thống nhất CSV, sản phẩm, dữ liệu thiếu, vòng đời, phân vị, đơn vị và contract. | Phase 03 và quyết định của nhóm/backend/ML. | Schema được nhóm phê duyệt; không còn vấn đề mở ảnh hưởng migration; backend–ML đồng thuận contract. | Xong — đối chiếu contract/ERD và ca sử dụng đã có migration/tests BE-05; dựa trên xác nhận review/CI PR #6 của người phụ trách và rà soát độc lập hiện tại. Không tạo migration mới. |
 | 05 Database implementation | SQLAlchemy models, khóa, constraints, index, Alembic, schemas cần thiết, tests. | **Phase 04 được nhóm phê duyệt.** | Migration upgrade/downgrade, schema khớp ERD, kiểm thử ràng buộc trên PostgreSQL. | Xong — PR #6 đã gộp vào main ở `b15b6fe`; 49 test đạt local. Người phụ trách xác nhận ngày 12/11/2026 cả hai check CI xanh và PR có người duyệt. Xem [bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md). |
 | 06 CSV import | Parser, validation, mapping, transaction, lỗi, fixtures và tests. | Phase 04–05 và CSV contract đã duyệt. | Import đúng, từ chối dữ liệu sai, rollback, không ghi dở dang hoặc trùng trái quy tắc. | Xong — PR #7 đã merge main ở `0757c0f`; người phụ trách xác nhận có review và yêu cầu đóng ngày 12/11/2026. Local 111 Backend + 28 ML test đạt, đã đo 73.000 dòng và kiểm tra Docker. Xem [bàn giao BE-06](../../FRESYN-backend/BE-06-handoff.md). |
 | 07 Core services & API | Router/service/schemas cho API không cần gọi ML theo phạm vi chốt 12/11/2026; hoãn gợi ý/kịch bản. | Schema BE-05, import BE-06 và contract API. | Request/response, status, OpenAPI và lỗi thống nhất; tests PostgreSQL; STORE_ID và ngân sách import 120 giây. | Chờ rà soát — hoàn thành triển khai local trên `feat/be07-core-api`: 161 Backend + 28 ML test đạt với `-W error`, có upload/status/active, sản phẩm/demand/stockouts/costs và health DB. Đã merge PR #8 ở `41dc500`; xác nhận merge bằng Git, chưa xác minh độc lập review PR. Retry/worker/công bố thuộc BE-08. Xem [bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md). |
@@ -24,7 +24,17 @@
 | 10 Testing & security | Unit, integration, end-to-end, upload, đồng thời, hiệu năng, logs và secrets. | Các luồng cần kiểm thử. | Có bằng chứng cho các kiểm tra tương ứng; nhóm xác định ngưỡng hiệu năng. | Chờ rà soát — mã kiểm thử, benchmark và workflow security đã có trên main qua PR #11. Có [bằng chứng local](../../FRESYN-backend/BE-10-handoff.md); còn UI E2E và ngưỡng hiệu năng. |
 | 11 Deployment & delivery | Docker, CI/CD, môi trường, migration, tài liệu và demo. | Phase liên quan sẵn sàng; nhóm chọn nền tảng. | Tái lập triển khai và demo CSV → gợi ý. | Chờ rà soát — phần Backend có trên main qua PR #11: smoke image trong CI, [Compose local](../../FRESYN-infra/README.md) và [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md). Còn nghiệm thu toàn hệ thống khi có Frontend. |
 
-## 2. Bằng chứng kiểm tra hiện trạng
+**Ngưỡng nghiệm thu cập nhật 12/11/2026:** người phụ trách đã chốt local
+import ≤120 s, ML riêng ≤60 s, API đọc p95 ≤250 ms và không OOM ở 2 GiB.
+Phải đo lại trên đúng máy demo trước khi ghi đạt; không phải SLA tải đồng
+thời/POS thật. [Chi tiết](../03-Ky-thuat/Nghiem-thu-hieu-nang-MVP.md).
+
+## 2. Bằng chứng nền tảng ban đầu (lịch sử)
+
+**Cập nhật 12/11/2026:** bảng dưới là mốc khảo sát đầu tiên, không phải hiện
+trạng schema/API. Hiện có migration `0001`, 480 tests, Docker/PG smoke và
+[biên bản rà soát độc lập](../03-Ky-thuat/Ra-soat-doc-lap-Backend-ML.md).
+
 
 | Tiêu chí Phase 01 | Bằng chứng | Trạng thái |
 |---|---|---|

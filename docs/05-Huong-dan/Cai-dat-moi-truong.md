@@ -85,6 +85,8 @@ Tệp `.env` chứa địa chỉ cơ sở dữ liệu ở máy bạn và **khôn
 
 **Cài xong khi:** smoke test API sau đây chạy qua.
 
+Để kiểm chứng đủ 278 tests Backend cần URL PostgreSQL test theo README Backend. Chạy thiếu DB và bị skip chưa chứng minh cả bộ đạt.
+
 ```bash
 python -m pytest tests/test_health.py
 ```
@@ -104,12 +106,12 @@ python -m venv .venv
 Kích hoạt môi trường ảo như bảng ở mục 3, rồi:
 
 ```bash
-python -m pip install ".[dev]"
+python -m pip install -c ../FRESYN-backend/constraints.txt ".[dev]"
 ```
 
-Gói này chưa có tệp khóa phiên bản, nên pip lấy bản mới nhất trong khoảng cho phép của `pyproject.toml`.
+Dùng chung constraints đã kiểm chứng với Backend để tránh hai môi trường lấy phiên bản khác nhau.
 
-**Cài xong khi:** bộ kiểm thử ML chạy qua.
+**Cài xong khi:** bộ pytest ML chạy hết không lỗi; mốc hiện tại có 202 tests ML.
 
 ```bash
 python -m pytest
@@ -133,7 +135,7 @@ Sau đó, trong `FRESYN-backend` với môi trường ảo đã kích hoạt:
 alembic upgrade head
 ```
 
-Lệnh này áp migration nghiệp vụ `0001`. Tiếp theo tạo cửa hàng và cấu hình `STORE_ID` theo [Chạy dự án](Chay-du-an.md#2-chạy-backend). Dùng [Compose test riêng](../../FRESYN-backend/README.md#postgresql-riêng-cho-kiểm-thử-database-be-05) cho pytest tích hợp.
+Migration `0001` tạo 11 bảng nghiệp vụ. Lệnh này thay đổi schema của DB trong DATABASE_URL; bộ nghiệm thu cô lập dùng DB test riêng. Tiếp theo tạo cửa hàng và cấu hình `STORE_ID` theo [Chạy dự án](Chay-du-an.md#2-chạy-backend). Dùng [Compose test riêng](../../FRESYN-backend/README.md#postgresql-riêng-cho-kiểm-thử-database-be-05) cho pytest tích hợp.
 
 ## 6. Lỗi thường gặp
 
@@ -150,6 +152,6 @@ Gặp lỗi không có trong bảng thì thêm vào đây sau khi giải quyết
 ## 7. Còn thiếu
 
 - Hướng dẫn cài frontend (chờ có mã).
-- Kiểm chứng trên macOS và Linux.
+- Nghiệm thu máy thứ hai theo [bộ lệnh cô lập](Nghiem-thu-may-thu-hai.md); macOS và image Linux ARM64 đã có bằng chứng local.
 - Kiểm chứng bước Docker và `alembic upgrade head` trên một máy thứ hai.
-- Tệp khóa phiên bản cho `fresyn_ml`.
+- Khi nâng dependency, cập nhật constraints chung và kiểm thử cả Backend/ML.
