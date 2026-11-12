@@ -23,7 +23,7 @@ Dàn ý từng slide cho phần thuyết trình. Nội dung chi tiết lấy t�
 | 6 | Cùng mức giữa 36, hai mặt hàng cần nhập khác nhau | Bảng hai mặt hàng ổn định và thất thường. Vì sao cần nhiều mức dự báo. | 60 giây | Làm được (số giả định, ghi rõ) |
 | 7 | Chủ cửa hàng đặt chi phí, hệ thống chọn mức nhập | Công thức α, ví dụ thiếu đắt gấp ba dư thì chọn mức 75%. | 50 giây | Làm được |
 | 8 | Demo: từ tệp CSV tới gợi ý nhập | Demo trực tiếp hoặc video: tải tệp, xem hết hàng, đổi chi phí, lượng nhập đổi theo. | 120 giây | *[chờ Phase 8; có thể dùng demo dòng lệnh sau Phase 5]* |
-| 9 | Phương pháp được kiểm chứng trên dữ liệu công khai có ghi nhận hết hàng | Cách giấu dữ liệu để kiểm tra phục hồi. So sánh với phương pháp cơ sở. | 60 giây | Phương pháp làm được. Số liệu *[chờ Phase 4, 6, 9]* |
+| 9 | Trung bình 7 ngày có pinball thấp hơn B trên các ngày còn hàng | 164 chuỗi, một cửa hàng, bảy ngày. Trên 648 cặp còn hàng, WAPE của B là 0,3076 và của trung bình 7 ngày là 0,2957. Pinball của B cao hơn 4,9% (KTC 95% từ +0,7% đến +9,4%). Chân slide ghi Dingdong-Inc, FreshRetailNet-50K, CC BY 4.0. | 60 giây | [Số liệu ML-11](../04-Thuc-nghiem/Ket-qua/ml-11-164-chuoi.md) |
 | 10 | Điều chúng tôi chưa biết | Dữ liệu chưa phải của Việt Nam, chưa đo ở cửa hàng thật, chưa tính tồn kho. | 40 giây | Làm được |
 | 11 | Tiếp theo: khảo sát và thí điểm tại TP.HCM | Lộ trình rút gọn và mô hình kinh doanh giả thuyết. | 40 giây | Làm được |
 | 12 | Cảm ơn | Liên hệ, ghi công dữ liệu, nguồn. | 10 giây | Làm được |

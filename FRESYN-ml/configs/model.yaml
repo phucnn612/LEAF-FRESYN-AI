@@ -1,0 +1,57 @@
+# Baseline forecasts and their error-based quantiles (docs/04-Thuc-nghiem/Phuong-phap-co-so.md).
+# Fixed in ML-10 (12/11/2026) from scripts/select_config.py, which only uses days before
+# the final 7 evaluation days; see reports/tables/selection.json.
+baseline:
+  window_days: 7
+  # Kept at 14 by judgement: the validation weeks had too few product-days with 7-20
+  # error days to compare thresholds, and the top levels need more than a handful of errors.
+  min_error_days: 14
+  # Step 0.10 (+0.95), trained on its own levels, cost 0.37% more than step 0.05 on
+  # validation (alpha 0.30-0.90) with 10 models instead of 18; the rule allowed 0.5%.
+  quantile_levels: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95]
+
+# Module A, hourly cumulative-share recovery (docs/03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md).
+# Chosen in ML-06 and confirmed by the ML owner on 12/11/2026 for the MVP.
+recovery:
+  # Minimum profile share of the in-stock selling hours; below it the day is not recovered.
+  min_available_share: 0.2
+  # Minimum earlier in-stock days for a product's own profile; fewer uses the store profile.
+  min_profile_days: 7
+
+# run_pipeline (ML-07). Quantile grid is baseline.quantile_levels. Confirmed by the ML owner
+# for the MVP on 12/11/2026.
+pipeline:
+  # fallback_baseline: empirical quantiles of demand labels in the last N days before the target.
+  fallback_window_days: 28
+  # Fewer labelled days in that window: no forecast (short_history).
+  min_history_days: 14
+  # Days at the end of the data with backtest quantiles for the scenario comparison.
+  backtest_days: 7
+  # A product with no row on the origin day (history ended early) gets no forecast.
+  stale_history: unavailable
+
+# Module B features (ML-08), in the fixed order the model sees them.
+# Lags and rolling means use demand labels (recovered demand) of days before the target.
+features:
+  columns: [lag_1, lag_7, mean_7, mean_14, label_days_14, day_of_week, is_weekend,
+            promo_planned, product, stockout_hours_lag_1, stockout_rate_7]
+  # A rolling mean needs at least this many labelled days in its window, otherwise NaN.
+  min_labels: {mean_7: 4, mean_14: 7}
+
+# Module B (ML-09): LightGBM quantile regression, one model per level of
+# baseline.quantile_levels, one model for all products, trained on each upload
+# (QĐ-04 option 1). Settings fixed in ML-10: lowest validation pinball loss of 12
+# candidates in scripts/select_config.py. Candidates differed by about 1%.
+model_b:
+  method: lightgbm_quantile
+  # Below this many labelled training rows for the whole store, every product uses fallback.
+  min_training_rows: 300
+  seed: 0
+  num_boost_round: 400
+  params:
+    learning_rate: 0.03
+    num_leaves: 7
+    min_data_in_leaf: 50
+    deterministic: true
+    force_row_wise: true
+    verbose: -1

@@ -1,0 +1,712 @@
+{
+  "record": {
+    "command": "python scripts/run_comparison.py",
+    "data": {
+      "dataset": "Dingdong-Inc/FreshRetailNet-50K",
+      "revision": "08c1fab7f9257bc73679d415d65d644165d351d4",
+      "sample": "50 series, one store, sample_train + sample_eval"
+    },
+    "code": {
+      "commit": "cdc8b3e5c885e32578cc005e470f66412fae91c5",
+      "uncommitted_changes": false
+    },
+    "evaluation_days": [
+      "2024-06-26",
+      "2024-07-02"
+    ],
+    "config_files": {
+      "model.yaml": "# Baseline forecasts and their error-based quantiles (docs/04-Thuc-nghiem/Phuong-phap-co-so.md).\n# Fixed in ML-10 (12/11/2026) from scripts/select_config.py, which only uses days before\n# the final 7 evaluation days; see reports/tables/selection.json.\nbaseline:\n  window_days: 7\n  # Kept at 14 by judgement: the validation weeks had too few product-days with 7-20\n  # error days to compare thresholds, and the top levels need more than a handful of errors.\n  min_error_days: 14\n  # Step 0.10 (+0.95), trained on its own levels, cost 0.37% more than step 0.05 on\n  # validation (alpha 0.30-0.90) with 10 models instead of 18; the rule allowed 0.5%.\n  quantile_levels: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95]\n\n# Module A, hourly cumulative-share recovery (docs/03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md).\n# Chosen in ML-06 and confirmed by the ML owner on 12/11/2026 for the MVP.\nrecovery:\n  # Minimum profile share of the in-stock selling hours; below it the day is not recovered.\n  min_available_share: 0.2\n  # Minimum earlier in-stock days for a product's own profile; fewer uses the store profile.\n  min_profile_days: 7\n\n# run_pipeline (ML-07). Quantile grid is baseline.quantile_levels. Confirmed by the ML owner\n# for the MVP on 12/11/2026.\npipeline:\n  # fallback_baseline: empirical quantiles of demand labels in the last N days before the target.\n  fallback_window_days: 28\n  # Fewer labelled days in that window: no forecast (short_history).\n  min_history_days: 14\n  # Days at the end of the data with backtest quantiles for the scenario comparison.\n  backtest_days: 7\n  # A product with no row on the origin day (history ended early) gets no forecast.\n  stale_history: unavailable\n\n# Module B features (ML-08), in the fixed order the model sees them.\n# Lags and rolling means use demand labels (recovered demand) of days before the target.\nfeatures:\n  columns: [lag_1, lag_7, mean_7, mean_14, label_days_14, day_of_week, is_weekend,\n            promo_planned, product, stockout_hours_lag_1, stockout_rate_7]\n  # A rolling mean needs at least this many labelled days in its window, otherwise NaN.\n  min_labels: {mean_7: 4, mean_14: 7}\n\n# Module B (ML-09): LightGBM quantile regression, one model per level of\n# baseline.quantile_levels, one model for all products, trained on each upload\n# (Q\u0110-04 option 1). Settings fixed in ML-10: lowest validation pinball loss of 12\n# candidates in scripts/select_config.py. Candidates differed by about 1%.\nmodel_b:\n  method: lightgbm_quantile\n  # Below this many labelled training rows for the whole store, every product uses fallback.\n  min_training_rows: 300\n  seed: 0\n  num_boost_round: 400\n  params:\n    learning_rate: 0.03\n    num_leaves: 7\n    min_data_in_leaf: 50\n    deterministic: true\n    force_row_wise: true\n    verbose: -1\n",
+      "cost.yaml": "# Cost scenarios for simulated cost in backtests. Sales in the research data are\n# `normalized`, so these are scenario weights, not money. alpha = cost_under /\n# (cost_under + cost_over); the evaluation plan tries alpha from 0.3 to 0.9.\n# Each pair sums to 10 so totals stay on one scale; compare methods within a scenario.\n# Kept as the fixed scenario set for the ML-10 comparison (12/11/2026).\nscenarios:\n  - {name: alpha_0.3, cost_over: 7, cost_under: 3}\n  - {name: alpha_0.5, cost_over: 5, cost_under: 5}\n  - {name: alpha_0.7, cost_over: 3, cost_under: 7}\n  - {name: alpha_0.9, cost_over: 1, cost_under: 9}\n",
+      "data.yaml": "# Selling window, inclusive of both hours. Only flags inside it are trusted\n# (docs/02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md).\nselling_hours:\n  start: 6\n  end: 21\n"
+    },
+    "seed": 0,
+    "libraries": {
+      "python": "3.14.7",
+      "fresyn_ml": "0.1.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "lightgbm": "4.6.0"
+    },
+    "model_b_fits": {
+      "backtest": {
+        "training_rows": 4237,
+        "trained": true,
+        "train_dates": [
+          "2024-03-28",
+          "2024-06-25"
+        ],
+        "crossing_rows": 97,
+        "predicted_rows": 350
+      },
+      "tomorrow": {
+        "training_rows": 4577,
+        "trained": true,
+        "train_dates": [
+          "2024-03-28",
+          "2024-07-02"
+        ],
+        "crossing_rows": 11,
+        "predicted_rows": 50
+      }
+    },
+    "lightgbm_sales_fit": {
+      "training_rows": 4500,
+      "trained": true,
+      "train_dates": [
+        "2024-03-28",
+        "2024-06-25"
+      ],
+      "crossing_rows": 99,
+      "predicted_rows": 350
+    },
+    "python": "3.14.7"
+  },
+  "coverage": [
+    {
+      "method": "lightgbm_quantile",
+      "pairs_with_result": 350,
+      "pairs_total": 350
+    },
+    {
+      "method": "lightgbm_sales",
+      "pairs_with_result": 350,
+      "pairs_total": 350
+    },
+    {
+      "method": "moving_average_7",
+      "pairs_with_result": 348,
+      "pairs_total": 350
+    },
+    {
+      "method": "same_weekday",
+      "pairs_with_result": 348,
+      "pairs_total": 350
+    },
+    {
+      "method": "fallback_baseline",
+      "pairs_with_result": 350,
+      "pairs_total": 350
+    }
+  ],
+  "overall": [
+    {
+      "method": "lightgbm_quantile",
+      "pairs": 348,
+      "in_stock_pairs": 207,
+      "stockout_recovered_pairs": 131,
+      "uncounted_pairs": 10,
+      "mae": 0.4423752460851893,
+      "wape": 0.3064955515601774,
+      "bias": 0.03684218665760424,
+      "pinball": 0.16947199456799783,
+      "cost_in_stock_alpha_0.3": 367.3480888060128,
+      "cost_stockout_alpha_0.3": 389.0111388971544,
+      "cost_in_stock_alpha_0.5": 457.8583796981709,
+      "cost_stockout_alpha_0.5": 491.9855454289392,
+      "cost_in_stock_alpha_0.7": 454.7410235908008,
+      "cost_stockout_alpha_0.7": 482.32690293783486,
+      "cost_in_stock_alpha_0.9": 288.9602871929161,
+      "cost_stockout_alpha_0.9": 311.89918159335207
+    },
+    {
+      "method": "lightgbm_sales",
+      "pairs": 348,
+      "in_stock_pairs": 207,
+      "stockout_recovered_pairs": 131,
+      "uncounted_pairs": 10,
+      "mae": 0.4256994511355709,
+      "wape": 0.29494188300385976,
+      "bias": -0.1066930088529642,
+      "pinball": 0.17376124238603147,
+      "cost_in_stock_alpha_0.3": 366.92126167963283,
+      "cost_stockout_alpha_0.3": 434.88450108484363,
+      "cost_in_stock_alpha_0.5": 440.59893192531587,
+      "cost_stockout_alpha_0.5": 578.5971515804906,
+      "cost_in_stock_alpha_0.7": 445.5397244358252,
+      "cost_stockout_alpha_0.7": 632.9337976233573,
+      "cost_in_stock_alpha_0.9": 337.18546337877325,
+      "cost_stockout_alpha_0.9": 528.306043182228
+    },
+    {
+      "method": "moving_average_7",
+      "pairs": 348,
+      "in_stock_pairs": 207,
+      "stockout_recovered_pairs": 131,
+      "uncounted_pairs": 10,
+      "mae": 0.4567701863354037,
+      "wape": 0.3164689512716423,
+      "bias": -0.007640851299853199,
+      "pinball": 0.1709328226363009,
+      "cost_in_stock_alpha_0.3": 363.51400000000007,
+      "cost_stockout_alpha_0.3": 388.5619990060703,
+      "cost_in_stock_alpha_0.5": 472.7571428571428,
+      "cost_stockout_alpha_0.5": 516.5562153628935,
+      "cost_in_stock_alpha_0.7": 449.94157142857136,
+      "cost_stockout_alpha_0.7": 567.4072089020892,
+      "cost_in_stock_alpha_0.9": 288.71900000000005,
+      "cost_stockout_alpha_0.9": 458.1821408851982
+    },
+    {
+      "method": "same_weekday",
+      "pairs": 348,
+      "in_stock_pairs": 207,
+      "stockout_recovered_pairs": 131,
+      "uncounted_pairs": 10,
+      "mae": 0.5062801932367149,
+      "wape": 0.35077149646885564,
+      "bias": 0.024333099039394842,
+      "pinball": 0.18889394927536235,
+      "cost_in_stock_alpha_0.3": 455.398,
+      "cost_stockout_alpha_0.3": 460.10590171900856,
+      "cost_in_stock_alpha_0.5": 524.0,
+      "cost_stockout_alpha_0.5": 609.5321256940774,
+      "cost_in_stock_alpha_0.7": 483.60900000000004,
+      "cost_stockout_alpha_0.7": 637.349265615751,
+      "cost_in_stock_alpha_0.9": 258.277,
+      "cost_stockout_alpha_0.9": 503.9647962322622
+    },
+    {
+      "method": "fallback_baseline",
+      "pairs": 348,
+      "in_stock_pairs": 207,
+      "stockout_recovered_pairs": 131,
+      "uncounted_pairs": 10,
+      "mae": 0.5241916552223922,
+      "wape": 0.36318128537348193,
+      "bias": -0.03215142624275149,
+      "pinball": 0.1949494716689028,
+      "cost_in_stock_alpha_0.3": 426.0567364560722,
+      "cost_stockout_alpha_0.3": 409.83463152583374,
+      "cost_in_stock_alpha_0.5": 542.5383631551758,
+      "cost_stockout_alpha_0.5": 540.4546366368622,
+      "cost_in_stock_alpha_0.7": 535.3707206943209,
+      "cost_stockout_alpha_0.7": 535.9895303950782,
+      "cost_in_stock_alpha_0.9": 314.48579507976496,
+      "cost_stockout_alpha_0.9": 360.8698942927305
+    }
+  ],
+  "calibration": [
+    {
+      "quantile_level": 0.1,
+      "lightgbm_quantile": 0.14009661835748793,
+      "lightgbm_sales": 0.08695652173913043,
+      "moving_average_7": 0.14492753623188406,
+      "same_weekday": 0.13526570048309178,
+      "fallback_baseline": 0.18357487922705315
+    },
+    {
+      "quantile_level": 0.2,
+      "lightgbm_quantile": 0.2946859903381642,
+      "lightgbm_sales": 0.178743961352657,
+      "moving_average_7": 0.28019323671497587,
+      "same_weekday": 0.26570048309178745,
+      "fallback_baseline": 0.3140096618357488
+    },
+    {
+      "quantile_level": 0.3,
+      "lightgbm_quantile": 0.42995169082125606,
+      "lightgbm_sales": 0.2608695652173913,
+      "moving_average_7": 0.42028985507246375,
+      "same_weekday": 0.34782608695652173,
+      "fallback_baseline": 0.4492753623188406
+    },
+    {
+      "quantile_level": 0.4,
+      "lightgbm_quantile": 0.5458937198067633,
+      "lightgbm_sales": 0.3961352657004831,
+      "moving_average_7": 0.5217391304347826,
+      "same_weekday": 0.4396135265700483,
+      "fallback_baseline": 0.5362318840579711
+    },
+    {
+      "quantile_level": 0.5,
+      "lightgbm_quantile": 0.6763285024154589,
+      "lightgbm_sales": 0.4927536231884058,
+      "moving_average_7": 0.5458937198067633,
+      "same_weekday": 0.5555555555555556,
+      "fallback_baseline": 0.642512077294686
+    },
+    {
+      "quantile_level": 0.6,
+      "lightgbm_quantile": 0.748792270531401,
+      "lightgbm_sales": 0.6135265700483091,
+      "moving_average_7": 0.6328502415458938,
+      "same_weekday": 0.6376811594202898,
+      "fallback_baseline": 0.7246376811594203
+    },
+    {
+      "quantile_level": 0.7,
+      "lightgbm_quantile": 0.8115942028985508,
+      "lightgbm_sales": 0.7053140096618358,
+      "moving_average_7": 0.7053140096618358,
+      "same_weekday": 0.7198067632850241,
+      "fallback_baseline": 0.7922705314009661
+    },
+    {
+      "quantile_level": 0.8,
+      "lightgbm_quantile": 0.9033816425120773,
+      "lightgbm_sales": 0.782608695652174,
+      "moving_average_7": 0.7777777777777778,
+      "same_weekday": 0.8115942028985508,
+      "fallback_baseline": 0.8695652173913043
+    },
+    {
+      "quantile_level": 0.9,
+      "lightgbm_quantile": 0.9371980676328503,
+      "lightgbm_sales": 0.8647342995169082,
+      "moving_average_7": 0.8647342995169082,
+      "same_weekday": 0.8888888888888888,
+      "fallback_baseline": 0.9371980676328503
+    },
+    {
+      "quantile_level": 0.95,
+      "lightgbm_quantile": 0.961352657004831,
+      "lightgbm_sales": 0.8985507246376812,
+      "moving_average_7": 0.893719806763285,
+      "same_weekday": 0.9227053140096618,
+      "fallback_baseline": 0.9468599033816425
+    }
+  ],
+  "changes": [
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.03151462306614783,
+      "ci_low": -0.1042322825023726,
+      "ci_high": 0.05423739677893976,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.00854621158050728,
+      "ci_low": -0.0688862883333577,
+      "ci_high": 0.07563977002661879,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": 0.010547293380758216,
+      "ci_low": -0.09967479858750412,
+      "ci_high": 0.1411312428442631,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.03151462306614772,
+      "ci_low": -0.10423228250237226,
+      "ci_high": 0.05423739677893999,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": 0.01066683424470205,
+      "ci_low": -0.05633298997721377,
+      "ci_high": 0.1127466088061309,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": 0.0008357163640633214,
+      "ci_low": -0.1077394458281649,
+      "ci_high": 0.18529723222514383,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": 0.039172695443076444,
+      "ci_low": -0.038076860379159944,
+      "ci_high": 0.13649321009502832,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.024684721167593016,
+      "ci_low": -0.11224735717567544,
+      "ci_high": 0.11606144235277215,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": 0.001163266267062868,
+      "ci_low": -0.07226835499570033,
+      "ci_high": 0.1189704572904031,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": 0.039172695443076444,
+      "ci_low": -0.03807686037916004,
+      "ci_high": 0.13649321009502854,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": 0.020652028652724308,
+      "ci_low": -0.07656375295829874,
+      "ci_high": 0.17684779973620088,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.1430227024101688,
+      "ci_low": -0.29738645947177317,
+      "ci_high": 0.20099930503300703,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.15608109805275638,
+      "ci_low": -0.2816170938900177,
+      "ci_high": -0.020389982912277373,
+      "verdict": "lower"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.13068759244536643,
+      "ci_low": -0.22606042562082768,
+      "ci_high": -0.022297667398866586,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.1377953747155748,
+      "ci_low": -0.24101995732682804,
+      "ci_high": -0.01350488603393514,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.15608109805275627,
+      "ci_low": -0.28161709389001793,
+      "ci_high": -0.02038998291227725,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.15060535435884803,
+      "ci_low": -0.2736436602970804,
+      "ci_high": -0.01943286453349319,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.08116585323154168,
+      "ci_low": -0.16457929056310455,
+      "ci_high": 0.04819781505544184,
+      "verdict": "not distinguishable"
+    }
+  ],
+  "changes_stockout": [
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.0475663039243327,
+      "ci_low": -0.12281916250549764,
+      "ci_high": 0.023426357615790254,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.12927006237399075,
+      "ci_low": -0.20366352488337483,
+      "ci_high": -0.05574466508099296,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": 0.0011559027702989777,
+      "ci_low": -0.06803039117549141,
+      "ci_high": 0.0707564675521105,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.04756630392433292,
+      "ci_low": -0.1228191625054971,
+      "ci_high": 0.02342635761579049,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.1499457614027877,
+      "ci_low": -0.2582393812700771,
+      "ci_high": -0.04213443702907745,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "moving_average_7",
+      "change": -0.3192681386691123,
+      "ci_low": -0.4330249412638971,
+      "ci_high": -0.1958818321806494,
+      "verdict": "lower"
+    },
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.14969241710741887,
+      "ci_low": -0.20097474381393834,
+      "ci_high": -0.09558553698561788,
+      "verdict": "lower"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.23041765461851715,
+      "ci_low": -0.26504158387938787,
+      "ci_high": -0.19129889426504115,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.1054840125901374,
+      "ci_low": -0.14240773960758638,
+      "ci_high": -0.06219643122054166,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.1496924171074191,
+      "ci_low": -0.20097474381393812,
+      "ci_high": -0.09558553698561789,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.2379504700982088,
+      "ci_low": -0.3027075606598962,
+      "ci_high": -0.1795103992566654,
+      "verdict": "lower"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "lightgbm_sales",
+      "change": -0.40962405102421096,
+      "ci_low": -0.4906631253915104,
+      "ci_high": -0.3298815847446539,
+      "verdict": "lower"
+    },
+    {
+      "amount": "abs_error",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.08968207120867033,
+      "ci_low": -0.2316235315922139,
+      "ci_high": 0.05154914632429544,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "pinball",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.09346692533535927,
+      "ci_low": -0.2280996055911408,
+      "ci_high": 0.036623975864072504,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.3",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.05080949980032823,
+      "ci_low": -0.1612871676958676,
+      "ci_high": 0.06020397038253038,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.5",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.08968207120867033,
+      "ci_low": -0.23162353159221444,
+      "ci_high": 0.05154914632429588,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.7",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.10011879787593725,
+      "ci_low": -0.2417876434143805,
+      "ci_high": 0.045004392491552775,
+      "verdict": "not distinguishable"
+    },
+    {
+      "amount": "cost_alpha_0.9",
+      "method": "lightgbm_quantile",
+      "reference": "fallback_baseline",
+      "change": -0.1357018512041751,
+      "ci_low": -0.2863803282703971,
+      "ci_high": 0.05023680842637079,
+      "verdict": "not distinguishable"
+    }
+  ],
+  "breakdown": [
+    {
+      "group": "category",
+      "value": "category_16",
+      "products": 12,
+      "in_stock_pairs": 51,
+      "wape_model_b": 0.35447507141051454,
+      "wape_average_7": 0.33854929709173665,
+      "bias_model_b": 0.24694501549725867,
+      "bias_average_7": 0.016520682023627727,
+      "pinball_change": 0.13958899434486582,
+      "ci_low": 0.003323080122858952,
+      "ci_high": 0.28718755067226637,
+      "verdict": "higher"
+    },
+    {
+      "group": "category",
+      "value": "category_21",
+      "products": 5,
+      "in_stock_pairs": 20,
+      "wape_model_b": 0.288857771882097,
+      "wape_average_7": 0.25390146157472887,
+      "bias_model_b": -0.06293707685372019,
+      "bias_average_7": -0.05055398396982558,
+      "pinball_change": 0.08442551971814471,
+      "ci_low": -0.12298582925188528,
+      "ci_high": 0.840015498033525,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "category",
+      "value": "category_4",
+      "products": 9,
+      "in_stock_pairs": 33,
+      "wape_model_b": 0.3156896938973433,
+      "wape_average_7": 0.326137502933083,
+      "bias_model_b": -0.03468447060481832,
+      "bias_average_7": -0.007231382921990677,
+      "pinball_change": -0.08733221413256176,
+      "ci_low": -0.15408627247709192,
+      "ci_high": 0.03032344301636746,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "category",
+      "value": "category_8",
+      "products": 5,
+      "in_stock_pairs": 21,
+      "wape_model_b": 0.2575324289646259,
+      "wape_average_7": 0.3428571428571429,
+      "bias_model_b": 0.0830042873709469,
+      "bias_average_7": 0.1105226480836237,
+      "pinball_change": -0.08561591435292437,
+      "ci_low": -0.18519908386188355,
+      "ci_high": 0.26728998436329277,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "category",
+      "value": "other",
+      "products": 19,
+      "in_stock_pairs": 82,
+      "wape_model_b": 0.29941974679846783,
+      "wape_average_7": 0.33164189677015077,
+      "bias_model_b": 0.03933506255448429,
+      "bias_average_7": -0.016762249860371295,
+      "pinball_change": -0.045911789368435874,
+      "ci_low": -0.12953818909764758,
+      "ci_high": 0.1014114150576851,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "stockout_level",
+      "value": "high",
+      "products": 17,
+      "in_stock_pairs": 67,
+      "wape_model_b": 0.2945522496822904,
+      "wape_average_7": 0.3115126427518247,
+      "bias_model_b": -0.019582550438509923,
+      "bias_average_7": -0.03220902438801021,
+      "pinball_change": -0.03257626971022154,
+      "ci_low": -0.09714492903306078,
+      "ci_high": 0.07078998087435082,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "stockout_level",
+      "value": "low",
+      "products": 17,
+      "in_stock_pairs": 78,
+      "wape_model_b": 0.35932766143103734,
+      "wape_average_7": 0.37685654637637933,
+      "bias_model_b": 0.13281617528655273,
+      "bias_average_7": 0.11464360274381157,
+      "pinball_change": -0.012189280446471495,
+      "ci_low": -0.15551097611443848,
+      "ci_high": 0.2508188612630089,
+      "verdict": "not distinguishable"
+    },
+    {
+      "group": "stockout_level",
+      "value": "medium",
+      "products": 16,
+      "in_stock_pairs": 62,
+      "wape_model_b": 0.27924401576023805,
+      "wape_average_7": 0.26619806247608296,
+      "bias_model_b": 0.0637132377873504,
+      "bias_average_7": -0.07748081609635256,
+      "pinball_change": 0.05766935756752267,
+      "ci_low": -0.03961590430387445,
+      "ci_high": 0.17825717494268556,
+      "verdict": "not distinguishable"
+    }
+  ]
+}

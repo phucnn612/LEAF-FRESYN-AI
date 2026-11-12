@@ -79,6 +79,7 @@ Khi nhận việc trong dự án, tự xác định phần nào của tài liệ
 - **Phase 0–9 của dự án:** đọc đúng mục trong [Kế hoạch MVP](docs/06-Lo-trinh/Ke-hoach-MVP.md) và dòng trạng thái tương ứng trong [Lộ trình tổng thể](docs/06-Lo-trinh/Lo-trinh-tong-the.md).
 - **Phase 10–15 của dự án:** đọc đúng mục trong [Giai đoạn mở rộng](docs/06-Lo-trinh/Giai-doan-mo-rong.md), dòng trạng thái trong Lộ trình tổng thể và tài liệu riêng của phase nếu có.
 - **BE-01 đến BE-11:** đọc dòng phase và phần chi tiết liên quan trong [Lộ trình backend](docs/06-Lo-trinh/Lo-trinh-backend.md). Nếu cách gọi phase còn mơ hồ và các cách hiểu dẫn đến công việc khác nhau, xác nhận lộ trình trước khi sửa.
+- **ML-01 đến ML-12:** đọc dòng bước ở mục 3 và phần chi tiết ở mục 5 của [Lộ trình ML](docs/06-Lo-trinh/Lo-trinh-ML.md), rồi mục tương ứng trong Kế hoạch MVP mà bước đó hoàn thành.
 - Từ mục phase, lần theo các đặc tả liên quan để xác định đầu vào, phạm vi, điều kiện phụ thuộc và tiêu chí hoàn thành. Đối chiếu những phần đã có trong repo để tránh làm lại. Chỉ cập nhật trạng thái ở lộ trình tương ứng khi có bằng chứng kiểm chứng và đã đáp ứng điều kiện đóng phase.
 
 Ví dụ: với **BE-04**, đọc mục BE-04, sau đó tra các phần liên quan trong ERD PostgreSQL, Data Contract Backend–ML và Quyết định kỹ thuật. Với lỗi **CSV bị từ chối**, tìm mã lỗi trong đặc tả CSV, hợp đồng API và mã validator. Chỉ đọc lộ trình nếu lỗi ảnh hưởng đến phạm vi hoặc tiêu chí hoàn thành của một phase.
