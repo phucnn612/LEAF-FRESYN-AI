@@ -13,10 +13,13 @@ dependencies = [
   "sqlalchemy>=2.0,<2.2",
   "alembic>=1.15,<2.0",
   "psycopg[binary]>=3.2,<4.0",
+  "fresyn-ml==0.1.0",
+  "pandas>=2.3,<4",
+  "python-multipart>=0.0.33,<0.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "httpx>=0.28,<1.0"]
+dev = ["pytest>=8,<10", "httpx>=0.28,<1.0", "httpx2>=2.0,<3.0"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

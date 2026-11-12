@@ -26,8 +26,12 @@ Ví dụ `date=01/06/2024` trả `invalid_date`. Hướng dẫn người dùng x
 
 ## Kiểm tra và nghiệm thu
 
-Backend kiểm tra an toàn tệp, đọc các cột với `dtype=str, keep_default_na=False` rồi dùng bộ quy tắc do nhóm dữ liệu/ML sở hữu trong `fresyn_ml.data.validate_csv`. Khi nội dung sai, từ chối cả tệp qua `422/csv_invalid`. Phản hồi có tổng số lỗi và tối đa 100 chi tiết gồm `row`, `column`, `code`. Dòng tiêu đề là dòng 1. Ví dụ hai dòng trùng khóa báo `duplicate_product_date`, còn ngày `2024-02-30` báo `invalid_date`.
+Backend kiểm tra an toàn tệp, giữ chuỗi và ô trống rồi dùng bộ quy tắc do nhóm dữ liệu/ML sở hữu trong `fresyn_ml.data.validate_csv`. Nếu dùng `pd.read_csv`, đặt `dtype=str, keep_default_na=False`; reader BE-06 dùng thư viện CSV chuẩn rồi tạo DataFrame chuỗi có cùng cách bảo toàn dữ liệu. Khi nội dung sai, từ chối cả tệp qua `422/csv_invalid`. Phản hồi có tổng số lỗi và tối đa 100 chi tiết gồm `row`, `column`, `code`. Dòng tiêu đề là dòng 1. Ví dụ hai dòng trùng khóa báo `duplicate_product_date`, còn ngày `2024-02-30` báo `invalid_date`.
 
 Các mã lỗi đang dùng gồm `missing_column`, `unsupported_column`, `missing_hour_column`, `empty_table`, `required`, `inconsistent_unit`, `invalid_date`, `duplicate_product_date`, `invalid_quantity`, `hourly_sum_mismatch`, `invalid_stockout`. Tệp [mẫu nghiên cứu 180 dòng](../../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv) có cả hai nhóm cột giờ.
+
+Sau khi validator chấp nhận nội dung, adapter Backend kiểm tra phạm vi lưu
+PostgreSQL sau làm tròn. Mã `quantity_out_of_range` thuộc bước này, không phải
+mã do validator ML trả về; xem [Data Contract](../03-Ky-thuat/Data-Contract-Backend-ML.md#nhận-diện-và-lưu-số-lượng).
 
 Hàm trả `{"total_errors": n, "details": [...]}`, với `details` gồm tối đa 100 lỗi đầu, xếp theo dòng. Từ ngày 12/11/2026, hàm từ chối `1_000`, `1e3`, `+2`. Kết quả đo lại hai ca 73.000 dòng đủ cột giờ nằm ở [rà soát hợp đồng dữ liệu, mục 4](Ra-soat-hop-dong-du-lieu.md#4-phép-đo-bổ-sung-của-người-rà-soát).

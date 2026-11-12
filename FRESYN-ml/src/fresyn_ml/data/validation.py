@@ -5,7 +5,7 @@ File size, encoding and CSV parsing belong to the backend. No database or HTTP h
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import numpy as np
 import pandas as pd
@@ -137,7 +137,15 @@ def _sum_mismatch(frame: pd.DataFrame, comparable: pd.Series) -> pd.Series:
     mismatch = gap > tolerance
     for position in np.flatnonzero(unsure):
         row = rows.iloc[position]
-        total = sum(Decimal(str(row[column]).strip()) for column in HOUR_SALE)
-        mismatch[position] = abs(total - Decimal(str(row["sale_qty"]).strip())) > SUM_TOLERANCE
+        quantities = [Decimal(str(row[column]).strip()) for column in HOUR_SALE]
+        daily_value = Decimal(str(row["sale_qty"]).strip())
+        values = quantities + [daily_value]
+        integer_width = max(1, max(value.adjusted() + 1 for value in values))
+        fractional_width = max(0, max(-value.as_tuple().exponent for value in values))
+        with localcontext() as context:
+            # Two carry digits cover a sum of 24 nonnegative source values.
+            context.prec = max(28, integer_width + fractional_width + 2)
+            total = sum(quantities)
+            mismatch[position] = abs(total - daily_value) > SUM_TOLERANCE
     result.loc[rows.index] = mismatch
     return result

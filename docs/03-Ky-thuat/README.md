@@ -57,14 +57,14 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 | Thành phần | Bằng chứng trong kho | Tình trạng |
 |---|---|---|
 | Frontend | `FRESYN-frontend/package.json` rỗng. `src/api/`, `src/components/`, `src/pages/` chỉ có `.gitkeep`. | Chưa triển khai |
-| Backend | `FRESYN-backend/app/main.py` có một endpoint `GET /health`. Có `app/config.py`, `app/database.py`, `pyproject.toml`, `constraints.txt`. `routers/`, `schemas/`, `services/` vẫn chỉ có `__init__.py` rỗng. | **Đã có nền.** Chưa có endpoint nghiệp vụ |
+| Backend | BE-06 đã merge PR #7 ở `0757c0f`. Nhánh BE-07 có router/service/schema cho upload/status/active, sản phẩm/demand/stockouts/costs, health DB và setup STORE_ID. [Bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md). | BE-07 hoàn thành local, chờ commit/push và review; gợi ý/kịch bản hoãn, worker/công bố thuộc BE-08 |
 | Học máy | Các gói mô hình A/B/C chưa có mã; `fresyn_ml.data` đã có mapper và validator trên nhánh làm việc. `configs/*.yaml` còn rỗng; `pyproject.toml`, script audit, validator và test đã có trên nhánh làm việc. `notebooks/`, `models/` chưa có mô hình. | Đã có nền dữ liệu; chưa có mô hình |
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chứa snapshot đã kiểm hash trên máy phát triển, bị Git bỏ qua; không có dữ liệu gốc trong commit. | Chưa tải về kho |
-| Cơ sở dữ liệu | Alembic đã cấu hình (`FRESYN-backend/alembic/`), `FRESYN-infra/docker-compose.yml` có dịch vụ PostgreSQL. Chưa có bảng hay migration nào. | Đã có nền. Chưa có lược đồ |
-| Đóng gói | `FRESYN-backend/Dockerfile` và `FRESYN-infra/docker-compose.yml` (chỉ có cơ sở dữ liệu) đã có nội dung. `FRESYN-frontend/Dockerfile` rỗng. | Một phần. Chưa chạy thử trong lần rà soát ngày 11/11/2026 |
-| CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã chạy: lần đầu tiên trên GitHub qua ngày 11/11/2026 |
-| Cấu hình chung | `.gitignore` và `FRESYN-backend/.env.example` đã có nội dung. `.env.example`, `.gitleaks.toml` và `.dockerignore` ở gốc kho còn rỗng. | Một phần |
-| Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` có fixture và 6 test validator trên nhánh làm việc. | Backend 1, ML 6 test cục bộ |
+| Cơ sở dữ liệu | BE-05 có 11 models, migration `0001` và Compose test riêng; PR #6 đã gộp ở `b15b6fe`. [Bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md). | BE-05 hoàn thành theo lộ trình backend |
+| Đóng gói | Dockerfile backend build từ gốc repo và cài ML cùng source; image `fresyn-backend:be07` được kiểm tra HTTP/CLI/DB local. Compose dev và test chỉ có DB; frontend Dockerfile còn rỗng. | Backend đóng gói đạt local; chưa có triển khai công khai |
+| CI | `Backend pytest` có PostgreSQL, vòng migration, cài ML cùng repo, chạy cả Backend/ML với `-W error`; BE-07 bổ sung `pip check`. BE-06 đã merge/review theo xác nhận người phụ trách. | Thay đổi BE-07 chưa push; chưa có kết quả GitHub cho PR này |
+| Cấu hình chung | `.gitignore`, backend `.env.example` và `.dockerignore` gốc đã có nội dung. `.env.example`, `.gitleaks.toml` gốc còn rỗng. | Một phần |
+| Kiểm thử | BE-07 chạy local 161 Backend + 28 ML test đạt với PostgreSQL; gồm HTTP, import/rollback/đồng thời, timeout và đọc khi công bố đổi; `-W error`, `CI=true`. | API thuộc phạm vi BE-07 đạt local; chưa thay thế tích hợp ML pipeline hoặc check GitHub |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 
