@@ -154,6 +154,10 @@ MVP dự kiến một cửa hàng; có bảng này không có nghĩa đã hỗ t
 
 Ràng buộc `row_count > 0`, `date_min <= date_max`; `UNIQUE(id, store_id)` cho khóa ngoại ghép. **Partial unique index** trên `store_id WHERE is_active` bảo đảm tối đa một bộ active trên mỗi cửa hàng, không bắt buộc lúc nào cũng có.
 
+Thêm `CHECK (NOT is_active OR active_run_id IS NOT NULL)`: bộ active phải có lượt phục vụ, còn bộ chưa từng công bố được giữ `active_run_id = NULL`. Bộ không còn active vẫn giữ con trỏ tới lượt đã công bố gần nhất của chính bộ đó. FK ghép chỉ bảo đảm lượt thuộc đúng bộ, không bảo đảm `status = 'succeeded'`; service kiểm tra trạng thái và kết quả trong giao dịch công bố ở mục 4.1.
+
+Quan hệ `dataset.active_run_id` và `pipeline_run.dataset_id` tạo vòng FK. Khi triển khai migration, tạo hai bảng rồi bổ sung FK từ dataset tới run. Khi nhập, tạo dataset với `is_active = false`, `active_run_id = NULL`, sau đó tạo run; không cần trì hoãn kiểm tra FK để ghi dữ liệu theo trình tự này.
+
 ### `product` và `dataset_product` — danh tính và ảnh chụp mặt hàng
 
 | Bảng.cột | Kiểu / null | Ý nghĩa |
@@ -168,7 +172,7 @@ Ràng buộc `row_count > 0`, `date_min <= date_max`; `UNIQUE(id, store_id)` cho
 | `dataset_product.unit` | text NOT NULL | Đơn vị tại thời điểm tải. Giá trị `normalized` dành cho dữ liệu nghiên cứu. |
 | `dataset_product.category` | text NULL | Nhóm hàng nếu có và được đặc tả. |
 
-PK `(dataset_id, product_id)`. FK `(dataset_id, store_id) → dataset(id, store_id)` và `(product_id, store_id) → product(id, store_id)`. Không tự xem cùng tên là cùng sản phẩm. Nếu mã bị tái sử dụng, đổi đơn vị hay thay đổi ý nghĩa, cần quy tắc đối soát trước khi giữ lại chi phí; không ngầm chuyển chi phí sang sản phẩm khác.
+PK `(dataset_id, product_id)`. FK `(dataset_id, store_id) → dataset(id, store_id)` và `(product_id, store_id) → product(id, store_id)`. Không tự xem cùng tên là cùng sản phẩm. Theo [quy tắc đơn vị qua nhiều lần tải](Data-Contract-Backend-ML.md#đơn-vị-sản-phẩm-qua-nhiều-lần-tải--quy-tắc-cho-be-04), Backend từ chối toàn bộ bản chụp bằng `409/product_unit_conflict` khi mã đổi đơn vị so với bộ đang phục vụ; nếu mã vắng trong bộ đó, đối chiếu các bản chụp từng được công bố có chứa mã. Đây là kiểm tra giữa các bản chụp tại service, không được bảo đảm chỉ bằng FK/unique hiện có. Giữ danh tính và chi phí cũ; đổi đơn vị thực sự hoặc tái sử dụng mã cho mặt hàng khác cần đối soát và cấp mã nguồn mới trong MVP.
 
 ### `sales_daily` và `sales_hourly` — quan sát bất biến theo bộ
 
@@ -181,7 +185,7 @@ PK `(dataset_id, product_id)`. FK `(dataset_id, store_id) → dataset(id, store_
 | `sales_hourly.sale_qty` | numeric(20,6) NULL | Giá trị đã biết ≥ 0. Khi CSV chỉ có cờ giờ, giữ `NULL`. |
 | `sales_hourly.is_stockout` | boolean NULL | Cờ CSV `1` → hết, `0` → còn, ô trống → chưa biết. |
 
-Nếu chỉ có dữ liệu ngày, bảng giờ có thể rỗng. CSV có thể chứa riêng 24 lượng bán, riêng 24 cờ, hoặc cả hai. Khi đủ 24 lượng bán, đối soát tổng giờ với ngày trước làm tròn theo sai số 0,000001 và sau làm tròn theo sai số tối đa 0,000013. Với POS, xác minh cách ghi giờ bán và cờ hết hàng khi khảo sát.
+Nếu chỉ có dữ liệu ngày, bảng giờ có thể rỗng. CSV có thể chứa riêng 24 lượng bán, riêng 24 cờ, hoặc cả hai. Khi đủ 24 lượng bán, đối soát tổng giờ với ngày trước làm tròn theo chênh lệch tuyệt đối tối đa `0.000001`; sau khi lưu `numeric(20,6)` theo half-up, dùng biên đối soát `0.0000135` theo [Data Contract](Data-Contract-Backend-ML.md). Biên sau lưu không thay thế kiểm tra trên số thập phân gốc của tệp. Với POS, xác minh cách ghi giờ bán và cờ hết hàng khi khảo sát.
 
 ### `pipeline_run` và `run_product` — lượt xử lý và kết quả theo mặt hàng
 
@@ -198,10 +202,12 @@ Nếu chỉ có dữ liệu ngày, bảng giờ có thể rỗng. CSV có thể 
 | `pipeline_run.model_storage_key` | text NULL | Tham chiếu artifact; không bắt buộc để đọc phân vị đã lưu. |
 | `run_product.run_id`, `product_id` | bigint NOT NULL | PK `(run_id, product_id)`. |
 | `run_product.dataset_id` | bigint NOT NULL | FK ghép `(run_id, dataset_id)` → `pipeline_run(id, dataset_id)` và `(dataset_id, product_id)` → `dataset_product`. Có `UNIQUE(run_id, dataset_id, product_id)` để kết quả tham chiếu. |
-| `run_product.result_status` | text NOT NULL | Đề xuất `available`, `fallback`, `unavailable`; ý nghĩa và thời điểm ghi cần ML thống nhất. |
+| `run_product.result_status` | text NOT NULL | CHECK thuộc `available`, `fallback`, `unavailable`; trạng thái dự báo phục vụ ngày kế tiếp theo [hợp đồng đầu ra BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04), không phải trạng thái phục hồi A. |
 | `run_product.warnings` | jsonb NOT NULL | Mảng mã cảnh báo bền vững theo lượt/mặt hàng, mặc định `[]`; ví dụ `short_history`. Cảnh báo theo yêu cầu như `alpha_clamped` tính lúc trả lời. |
 
 Mỗi lần chạy lại tạo `pipeline_run.id` mới, giữ lịch sử lượt trước. Lượt thành công hoặc thất bại đã kết thúc. Quy tắc đồng thời và chọn kết quả phục vụ ở mục 4.
+
+Ghi một `run_product` cho mọi sản phẩm trong bản chụp khi công bố, kể cả sản phẩm không có phân vị. `available` dùng phương pháp chính, `fallback` dùng `fallback_baseline`; cả hai phải có đủ lưới `tomorrow`. `unavailable` phải có cảnh báo và không có phân vị `tomorrow`, nhưng có thể còn kết quả backtest. Kiểm tra đủ sản phẩm, lưới, mối quan hệ trạng thái/kết quả và cấu trúc mảng cảnh báo thuộc service; CHECK trạng thái đơn lẻ không bảo đảm các điều kiện giữa nhiều hàng/bảng. Lượt hoàn tất hợp lệ vẫn `succeeded` nếu một phần hoặc mọi sản phẩm `unavailable`.
 
 ### `recovered_demand` — đầu ra A
 
@@ -221,13 +227,13 @@ Lượng quan sát lấy từ `sales_daily.sale_qty`, tránh hai bản sao khôn
 |---|---|---|
 | `run_id`, `product_id`, `target_date` | bigint, bigint, date NOT NULL | Lượt, mặt hàng và ngày đích. |
 | `dataset_id` | bigint NOT NULL | Cùng `run_id`, `product_id` FK → `run_product`. |
-| `kind` | text NOT NULL | Đề xuất `tomorrow` hoặc `backtest`. |
+| `kind` | text NOT NULL | `tomorrow` hoặc `backtest`, giới hạn bằng CHECK theo đặc tả BE-04. |
 | `method` | text NOT NULL | Mã phương pháp thực tế, kể cả fallback. |
 | `quantile_level` | numeric(7,6) NOT NULL | Mức phân vị trong khoảng **(0, 1)**; lưới cụ thể chưa quyết. |
 | `value` | numeric(20,6) NOT NULL | Nhu cầu dự báo không âm, cùng đơn vị sản phẩm. |
-| `forecast_origin_date` | date NOT NULL | Ngày cuối mà đầu vào được phép biết khi tạo dự báo; phải trước `target_date`. Mốc chính xác trong ngày vẫn cần ML/cửa hàng chốt. |
+| `forecast_origin_date` | date NOT NULL | Ngày cuối mà đầu vào được phép biết khi tạo dự báo; phải trước `target_date`. MVP dùng mốc kết thúc ngày theo lịch cửa hàng; cần xác minh lại giờ chốt đơn với POS thật. |
 
-PK `(run_id, product_id, target_date, kind, method, quantile_level)`. Theo thiết kế tạm, mỗi lượt/phương pháp/ngày đích chỉ có một origin; nếu cần nhiều origin hoặc nhiều lần huấn luyện cho cùng ngày phải mở rộng khóa. Với `tomorrow`, `target_date = dataset.date_max + 1` cho cả bộ. Với `backtest`, ngày đích cần khớp dữ liệu lịch sử dùng đánh giá. Lưới đủ mức, thứ tự không giảm và không rò rỉ tương lai là kiểm tra theo nhóm/ML, không được tuyên bố là đã bảo đảm bởi PK. Kiểm tra hữu hạn và không âm cả trước khi chuyển số.
+PK `(run_id, product_id, target_date, kind, method, quantile_level)`. Giữ một origin cho mỗi tổ hợp lượt/sản phẩm/ngày đích/loại/phương pháp trong MVP; service kiểm tra các hàng phân vị cùng nhóm có cùng origin. Nếu cần nhiều origin hoặc nhiều lần huấn luyện cho cùng ngày phải duyệt mở rộng khóa. CHECK `kind IN ('tomorrow', 'backtest')`, `0 < quantile_level AND quantile_level < 1`, `value >= 0` và `forecast_origin_date < target_date`. Với `tomorrow`, `target_date = dataset.date_max + 1`, origin là `dataset.date_max` cho cả bộ và chỉ có một phương pháp phục vụ mỗi sản phẩm/lượt. Với `backtest` ngày T, origin là T−1 và ngày đích khớp dữ liệu lịch sử dùng đánh giá. Lưới đầy đủ theo metadata, origin thống nhất, thứ tự không giảm và không rò rỉ tương lai là kiểm tra theo nhóm/ML, không được tuyên bố là đã bảo đảm bởi PK. Kiểm tra hữu hạn và không âm cả trước khi chuyển số và sau khi làm tròn.
 
 ### `cost_setting` — chi phí hiện tại
 
@@ -237,27 +243,53 @@ PK `(run_id, product_id, target_date, kind, method, quantile_level)`. Theo thi�
 | `cost_over`, `cost_under` | numeric(20,4) NOT NULL | Tương ứng `c_d`, `c_t`; hữu hạn và > 0, cùng tiền tệ và cùng đơn vị bán. |
 | `updated_at` | timestamptz NOT NULL | Lần cập nhật cuối. |
 
-Chỉ lưu cặp chi phí dương do người dùng đặt. Xem thử chi phí và so sánh kịch bản dùng phân vị đã lưu. Khi mã POS đổi ý nghĩa hoặc đổi đơn vị, phải đối soát trước khi tái dùng chi phí. Trên dữ liệu `normalized`, kết quả chỉ có ý nghĩa trong kịch bản mô phỏng.
+Chỉ lưu cặp chi phí dương do người dùng đặt. Xem thử chi phí và so sánh kịch bản dùng phân vị đã lưu. Không chuyển chi phí cũ sang danh tính mới khi đổi đơn vị hoặc tái sử dụng mã; áp dụng quy tắc đối soát tại `product`/`dataset_product` ở trên. Trên dữ liệu `normalized`, kết quả chỉ có ý nghĩa trong kịch bản mô phỏng.
 
 ## 4. Bất biến, giao dịch và vận hành
 
 1. **Toàn vẹn cùng cửa hàng/bộ:** dùng các FK ghép nêu ở trên, không chỉ kiểm tra từng ID riêng lẻ. Mỗi bản ghi giờ phải có ngày tương ứng; kết quả A phải trỏ đúng ngày bán của cùng bộ và đúng sản phẩm có trong lượt chạy. Forecast ngày mai không bắt buộc có hàng bán ngày đích.
-2. **Nhập và xuất bản.** CSV là một bản chụp đầy đủ. Khi nhập hợp lệ, tạo bộ chưa active và lượt `queued`. Khi thành công, một giao dịch ghi kết quả, đánh dấu `succeeded`, cập nhật `dataset.active_run_id` và chuyển cờ active sang bộ mới. Nếu chạy lại trên bộ đang active, chỉ đổi lượt phục vụ sau khi ghi đủ kết quả. Thất bại hoặc rollback giữ nguyên bộ và lượt đã xuất bản.
-3. **Lượt đang xử lý.** Mỗi cửa hàng có tối đa một lượt `queued` hoặc `running`. Khi nhận tệp hoặc chạy lại, khóa hàng cửa hàng rồi kiểm tra và tạo lượt trong cùng giao dịch ngắn. Không giữ khóa trong khi chạy ML. Nếu backend khởi động lại, đánh dấu thất bại các lượt dở dang của tiến trình đã dừng.
-4. **Đọc kết quả.** Đọc bộ có `is_active` rồi theo `active_run_id` đến lượt thành công của đúng bộ đó. Theo dõi tiến độ của lượt đang chạy bằng ID riêng.
+2. **Nhập và xuất bản.** CSV là một bản chụp đầy đủ. Khi nhập hợp lệ, tạo bộ chưa active và lượt `queued`. Chỉ công bố sau khi ghi đủ kết quả hợp lệ; giao dịch và cách rollback theo mục 4.1. Nếu chạy lại trên bộ đang active, chỉ đổi lượt phục vụ sau khi ghi đủ kết quả. Thất bại giữ nguyên bộ và lượt đã xuất bản.
+3. **Lượt đang xử lý.** Mỗi cửa hàng có tối đa một lượt `queued` hoặc `running`. Mọi đường tạo lượt, kể cả upload và retry, dùng cùng giao thức khóa ở mục 4.1. Đây là bất biến do service thực thi; partial unique index của dataset không ngăn hai run cùng chạy. Nếu backend khởi động lại, đánh dấu thất bại các lượt dở dang của tiến trình đã dừng.
+4. **Đọc kết quả.** Đọc bộ có `is_active` rồi theo `active_run_id` đến lượt thành công của đúng bộ đó; không lấy lượt có thời điểm tạo mới nhất để thay thế. Trong một phản hồi, lấy cặp dataset/run bằng cùng truy vấn rồi dùng cố định hai ID cho mọi truy vấn kết quả tiếp theo, tránh trộn kết quả khi có công bố đồng thời. Theo dõi tiến độ của lượt đang chạy bằng ID riêng. Nếu chưa từng công bố thành công, không có bộ phục vụ; không tự chọn bộ chưa hoàn tất.
 5. **Phân vị và backtest.** So sánh phương pháp theo cùng ngày, nguồn nhu cầu và lưới phân vị. Tách ngày có nhu cầu quan sát được, ngày có phục hồi và ngày thiếu tín hiệu. Hai baseline điểm dùng sai số lịch sử theo [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
 6. **Chỉ mục dự kiến:** ngoài PK/unique: `pipeline_run(dataset_id, created_at DESC)` cho lịch sử; `forecast_quantile(run_id, product_id, kind, target_date, method, quantile_level)` cho tra cứu; PK theo ngày/giờ phục vụ lịch sử một sản phẩm. Đo `EXPLAIN` trên dữ liệu đại diện trước khi thêm hoặc giữ chỉ mục trùng lặp.
 7. **Xóa và lưu giữ:** mặc định đề xuất `RESTRICT/NO ACTION` cho quan hệ cha/con để tránh xóa nhầm lịch sử, không xóa dây chuyền tự động. Thời hạn giữ, quy trình xóa có chủ đích cả DB, kho tệp và backup cần được chốt trước dữ liệu thật. Lưu tệp ngoài DB không cùng giao dịch ACID: cần cơ chế dọn tệp mồ côi khi ghi DB lỗi và xử lý tệp thiếu.
 8. **Quyền và dữ liệu thật:** schema với `store_id` không tạo cách ly truy cập. Chưa có đăng nhập; không đưa dữ liệu thật lên bản công khai chưa có kiểm soát truy cập. Không lưu CSV không liên quan, thông tin khách mua, đường dẫn do người dùng chọn hay secret vào metadata/log.
 
+### 4.1. Giao thức nhận lượt và công bố — đặc tả BE-04
+
+Các bước dưới đây là đặc tả cần triển khai và kiểm thử trên PostgreSQL, chưa phải bằng chứng cơ chế đã hoạt động.
+
+**Nhận upload hoặc retry:**
+
+1. Đọc tệp và kiểm tra nội dung trước giao dịch nhận lượt. Mở giao dịch ở mức `READ COMMITTED`, khóa hàng `store` tương ứng bằng `SELECT ... FOR UPDATE`.
+2. Sau khi lấy được khóa, dùng truy vấn mới tìm mọi run `queued/running` qua dataset thuộc cửa hàng. Nếu có, kết thúc giao dịch và trả `409/run_in_progress`; không tạo dataset/run mới. Yêu cầu tới sau phải kiểm tra lại sau khi lấy khóa, không dùng kết quả đọc trước khi chờ khóa.
+3. Với upload, đối chiếu đơn vị với dữ liệu đã công bố trong chính giao dịch này, rồi ghi toàn bộ bản chụp, dataset chưa active và run `queued`. Với retry, xác nhận dataset thuộc cửa hàng và tạo run có ID mới. Commit trước khi khởi chạy tác vụ nền; mọi lỗi trước commit rollback toàn bộ phần ghi DB của yêu cầu.
+4. Tác vụ chỉ chuyển `queued → running` một lần bằng cập nhật có điều kiện; chỉ tác vụ chuyển trạng thái thành công mới được chạy ML. Thực hiện ML ngoài giao dịch và không giữ khóa cửa hàng trong thời gian tính toán.
+
+**Công bố kết quả:**
+
+1. Kiểm tra đầu ra ML theo Data Contract. Mở giao dịch, khóa hàng `store` rồi hàng run theo cùng thứ tự ở mọi đường ghi trạng thái; xác nhận run vẫn `running` và thuộc đúng dataset/cửa hàng. Run đã kết thúc không được công bố lại.
+2. Ghi đủ `run_product`, kết quả A/B và metadata hợp lệ, rồi đánh dấu run `succeeded`, đặt `finished_at`. Tiêu chí đủ kết quả theo sản phẩm phải khớp hợp đồng đầu ra ML; không suy ra thành công chỉ từ việc hàm ML đã trả về.
+3. Cập nhật `dataset.active_run_id` sang run vừa thành công. Nếu đổi dataset, tắt `is_active` của bộ cũ trước khi bật bộ mới để không vi phạm partial unique index. Nếu chạy lại trên bộ active, chỉ đổi con trỏ lượt phục vụ. Giữ con trỏ đã công bố trên bộ cũ để truy vết.
+4. Commit tất cả thay đổi một lần. Độc giả thấy cặp cũ hoặc cặp mới đã hoàn chỉnh, không thấy trạng thái trung gian của giao dịch. Nếu bất kỳ bước nào lỗi, rollback toàn bộ giao dịch công bố; sau rollback, dùng giao dịch riêng theo cùng thứ tự khóa để đánh dấu run chưa kết thúc là `failed`, ghi mã lỗi an toàn và `finished_at`. Không sửa con trỏ phục vụ hoặc xóa kết quả cũ trong đường xử lý lỗi.
+
+Nếu tiến trình chết sau khi nhận lượt hoặc giữa lúc công bố, cơ chế phục hồi của MVP phải đánh dấu `queued/running` thuộc tiến trình đã dừng là `failed` trước khi nhận lượt mới. Không đổi run `succeeded/failed` đã kết thúc; kết quả trả về muộn của tác vụ đã bị đánh dấu lỗi không được công bố. Khi ghi DB chưa thực hiện được, giữ run chưa kết thúc để phục hồi sau, không mở lượt mới bằng cách bỏ qua kiểm tra.
+
 ## 5. Duyệt ERD trước migration
 
 Backend và ML đối chiếu 11 bảng theo một luồng trên giấy trước khi duyệt schema. Khi có migration, dùng lại luồng này làm ca kiểm thử tích hợp.
 
-1. Tải một CSV hợp lệ. Kiểm tra cửa hàng, bộ dữ liệu, danh tính sản phẩm và tên/đơn vị trên bản chụp (`store`, `dataset`, `product`, `dataset_product`). Thử mã có số 0 ở đầu, thiếu tên và cùng mã đổi đơn vị.
+1. Tải một CSV hợp lệ. Kiểm tra cửa hàng, bộ dữ liệu, danh tính sản phẩm và tên/đơn vị trên bản chụp (`store`, `dataset`, `product`, `dataset_product`). Thử mã có số 0 ở đầu, thiếu tên, cùng mã/cùng đơn vị và mã mới. Cùng mã đổi đơn vị phải từ chối toàn bộ bản chụp, không tạo dataset/lượt chạy hay sửa chi phí; thử cả mã vắng ở bộ active nhưng có trong bộ từng công bố. Kiểm tra khác biệt chữ hoa/thường của đơn vị và mã nguồn mới có chi phí riêng. Chỉ đổi tên không tự tạo danh tính mới.
 2. Đọc lại dữ liệu ngày và giờ (`sales_daily`, `sales_hourly`). Đối chiếu một ngày có 24 số lẻ sau làm tròn. Trong một tệp khác, thử chỉ có doanh số ngày hoặc có cờ giờ mà thiếu bán giờ.
-3. Chạy và xem dự báo (`pipeline_run`, `run_product`, `recovered_demand`, `forecast_quantile`). Kiểm tra cảnh báo cho ngày thiếu tín hiệu và truy ngược được phân vị dự báo/backtest tới lượt sinh ra nó.
+3. Chạy và xem dự báo (`pipeline_run`, `run_product`, `recovered_demand`, `forecast_quantile`). Kiểm tra cảnh báo cho ngày thiếu tín hiệu và truy ngược được phân vị dự báo/backtest tới lượt sinh ra nó. Đối chiếu các ca phương pháp chính, fallback, unavailable, backtest và đầu ra sai hợp đồng trong [Data Contract](Data-Contract-Backend-ML.md#đầu-ra-ml-để-duyệt-schema-be-04); xác nhận có trạng thái cho mọi sản phẩm và không dùng lại phân vị lượt cũ để lấp kết quả thiếu của lượt mới.
 4. Thay chi phí (`cost_setting`), đọc lại phân vị của cùng lượt để tính mức hàng nên có cho ngày đích.
-5. Tải bộ mới rồi để lượt xử lý lỗi. Kiểm tra vẫn đọc đúng kết quả cũ. Chạy lại tạo ID mới. Thử hai yêu cầu đồng thời của cùng cửa hàng và kiểm tra một lượt duy nhất được nhận.
+5. Tải bộ mới rồi để lượt xử lý lỗi. Kiểm tra vẫn đọc đúng kết quả cũ. Chạy lại tạo ID mới. Khi triển khai BE-05 và các service tương ứng, kiểm thử các ca sau trên PostgreSQL:
+   - DB từ chối dataset active có con trỏ NULL, con trỏ sang run của dataset khác và hai dataset active của cùng cửa hàng. Tạo dataset chưa active rồi tạo run phải hợp lệ dù có vòng FK.
+   - Upload/upload, upload/retry và retry/retry đồng thời chỉ nhận một run khi hai yêu cầu cạnh tranh trong cùng thời gian xử lý; yêu cầu còn lại nhận `409/run_in_progress`, không ghi dataset/run dở dang.
+   - Tác vụ chỉ được nhận một lần; run `failed/succeeded` không được công bố lại. Run chưa hoàn tất không được service chọn làm lượt phục vụ.
+   - Chèn lỗi sau khi ghi kết quả, sau khi đổi con trỏ và sau khi tắt bộ cũ nhưng trước commit: toàn bộ công bố rollback, cặp cũ cùng chi phí giữ nguyên; trạng thái lỗi được ghi bằng giao dịch riêng.
+   - Công bố lần đầu, đổi bộ và chạy lại bộ active đều thành công theo đúng trình tự. Đọc đồng thời không trộn dataset/run trong cùng phản hồi; trường hợp chưa có kết quả thành công không trả bộ dở dang.
+   - Khởi động lại khi có run dở dang: phục hồi trạng thái lỗi rồi mới nhận lượt mới; kết quả đến muộn không thay thế bộ/lượt đang phục vụ.
 
 Ghi kết quả rà soát tập bảng, khóa, kiểu dữ liệu và ràng buộc giao dịch vào BE-04. Khi schema đã được nhóm duyệt, chuyển sang models, migration và kiểm thử trên PostgreSQL. Metadata tái lập, cách lưu giữ/xóa tệp và chính sách dữ liệu thật cần hoàn thiện theo giai đoạn tương ứng.
