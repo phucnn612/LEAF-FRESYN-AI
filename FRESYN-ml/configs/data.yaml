@@ -1,0 +1,5 @@
+# Selling window, inclusive of both hours. Only flags inside it are trusted
+# (docs/02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md).
+selling_hours:
+  start: 6
+  end: 21

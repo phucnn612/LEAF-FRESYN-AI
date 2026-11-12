@@ -1,0 +1,9 @@
+# Cost scenarios for simulated cost in backtests. Sales in the research data are
+# `normalized`, so these are scenario weights, not money. alpha = cost_under /
+# (cost_under + cost_over); the evaluation plan tries alpha from 0.3 to 0.9.
+# Each pair sums to 10 so totals stay on one scale; compare methods within a scenario.
+scenarios:
+  - {name: alpha_0.3, cost_over: 7, cost_under: 3}
+  - {name: alpha_0.5, cost_over: 5, cost_under: 5}
+  - {name: alpha_0.7, cost_over: 3, cost_under: 7}
+  - {name: alpha_0.9, cost_over: 1, cost_under: 9}
