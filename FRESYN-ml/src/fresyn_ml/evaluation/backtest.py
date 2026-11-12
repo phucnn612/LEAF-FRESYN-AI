@@ -40,6 +40,8 @@ def load_baseline_config(path: Path = CONFIGS / "model.yaml") -> BaselineConfig:
     levels = tuple(float(level) for level in raw["quantile_levels"])
     if not levels or any(not 0 < level < 1 for level in levels) or list(levels) != sorted(set(levels)):
         raise ValueError("quantile_levels must be strictly increasing inside (0, 1)")
+    if any(round(level, 6) != level for level in levels):
+        raise ValueError("quantile_levels may have at most 6 decimals")
     return BaselineConfig(int(raw["window_days"]), int(raw["min_error_days"]), levels)
 
 
@@ -48,7 +50,8 @@ def load_cost_scenarios(path: Path = CONFIGS / "cost.yaml") -> list[dict[str, ob
 
 
 def level_column(level: float) -> str:
-    return f"q{level:.2f}"
+    """Wide column name for a level, exact to the 6 decimals a level may have: ``q0.1``, ``q0.125``."""
+    return "q" + f"{level:.6f}".rstrip("0")
 
 
 def forecast_for_day(

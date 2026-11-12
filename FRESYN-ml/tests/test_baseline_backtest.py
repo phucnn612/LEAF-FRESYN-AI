@@ -13,6 +13,7 @@ from fresyn_ml.evaluation import (
     stock_status,
     summarize,
 )
+from fresyn_ml.evaluation.backtest import level_column
 from fresyn_ml.forecast import moving_average
 
 LEVELS = (0.1, 0.25, 0.5, 0.75, 0.9)
@@ -84,7 +85,7 @@ def test_matches_independent_implementation(product):
     point, count, quantiles = naive_forecast(daily, status, product, target, CONFIG)
     assert got["point"] == pytest.approx(point)
     assert got["error_days"] == count
-    assert [got[f"q{level:.2f}"] for level in LEVELS] == pytest.approx(quantiles)
+    assert [got[level_column(level)] for level in LEVELS] == pytest.approx(quantiles)
 
 
 def test_stockout_day_never_enters_the_error_set():
@@ -96,7 +97,7 @@ def test_stockout_day_never_enters_the_error_set():
     assert stock_status(daily, hourly)[hit].eq("stockout").all()
     changed = daily.copy()
     changed.loc[hit, "sale_qty"] = 1e3
-    columns = [f"q{level:.2f}" for level in LEVELS]
+    columns = [level_column(level) for level in LEVELS]
     before = forecast_for_day(daily, hourly, target, CONFIG).set_index("product_code").loc["OUT"]
     after = forecast_for_day(changed, hourly, target, CONFIG).set_index("product_code").loc["OUT"]
     assert after["point"] != pytest.approx(before["point"])
@@ -130,7 +131,7 @@ def test_rolling_backtest_forecasts_ignore_later_days():
     full = rolling_backtest(daily, hourly, days, CONFIG)
     cut = pd.Timestamp("2026-02-06")
     shorter = rolling_backtest(daily[daily["date"] < cut], hourly[hourly["date"] < cut], days[days < cut], CONFIG)
-    columns = ["product_code", "target_date", "point", "error_days", "reason"] + [f"q{l:.2f}" for l in LEVELS]
+    columns = ["product_code", "target_date", "point", "error_days", "reason"] + [level_column(l) for l in LEVELS]
     pd.testing.assert_frame_equal(full[full["target_date"] < cut][columns].reset_index(drop=True), shorter[columns])
 
 
@@ -139,7 +140,7 @@ def test_reasons_when_result_is_empty():
     strict = BaselineConfig(7, 50, LEVELS)
     result = forecast_for_day(daily, hourly, pd.Timestamp("2026-01-20"), strict)
     assert set(result["reason"]) == {"insufficient_error_days"}
-    assert result[[f"q{l:.2f}" for l in LEVELS]].isna().all().all()
+    assert result[[level_column(l) for l in LEVELS]].isna().all().all()
     early = forecast_for_day(daily, hourly, pd.Timestamp("2026-01-05"), CONFIG)
     assert set(early["reason"]) == {"missing_point_forecast"}
 
@@ -175,14 +176,14 @@ def test_partial_quantile_row_is_not_a_result():
     daily, hourly = tables()
     result = rolling_backtest(daily, hourly, pd.date_range("2026-02-03", "2026-02-09"), CONFIG)
     complete = summarize(result, CONFIG, [])["pairs_with_result"]
-    result.loc[result["reason"].isna().idxmax(), "q0.10"] = np.nan
+    result.loc[result["reason"].isna().idxmax(), level_column(0.1)] = np.nan
     assert summarize(result, CONFIG, [])["pairs_with_result"] == complete - 1
 
 
 def test_quantiles_non_negative_and_increasing():
     daily, hourly = tables()
     result = rolling_backtest(daily, hourly, pd.date_range("2026-02-03", "2026-02-09"), CONFIG)
-    values = result[[f"q{l:.2f}" for l in LEVELS]].dropna().to_numpy()
+    values = result[[level_column(l) for l in LEVELS]].dropna().to_numpy()
     assert len(values) > 0
     assert (values >= 0).all()
     assert (np.diff(values, axis=1) >= 0).all()
@@ -198,3 +199,8 @@ def test_two_runs_give_identical_summary():
     assert first["pairs_total"] == 21
     assert first["pairs_with_result"] + sum(first["missing_reasons"].values()) == 21
     assert first["pairs_scored_in_stock"] <= first["pairs_with_result"]
+
+
+def test_level_columns_stay_distinct_beyond_two_decimals():
+    assert level_column(0.1) == "q0.1"
+    assert len({level_column(l) for l in (0.1, 0.105, 0.11, 0.123456)}) == 4

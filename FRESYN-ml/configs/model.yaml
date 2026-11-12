@@ -14,3 +14,15 @@ recovery:
   min_available_share: 0.2
   # Minimum earlier in-stock days for a product's own profile; fewer uses the store profile.
   min_profile_days: 7
+
+# run_pipeline (ML-07). Quantile grid is baseline.quantile_levels. Confirmed by the ML owner
+# for the MVP on 12/11/2026.
+pipeline:
+  # fallback_baseline: empirical quantiles of demand labels in the last N days before the target.
+  fallback_window_days: 28
+  # Fewer labelled days in that window: no forecast (short_history).
+  min_history_days: 14
+  # Days at the end of the data with backtest quantiles for the scenario comparison.
+  backtest_days: 7
+  # A product with no row on the origin day (history ended early) gets no forecast.
+  stale_history: unavailable
