@@ -20,5 +20,11 @@ def moving_average(daily: pd.DataFrame, window: int = 7) -> pd.DataFrame:
         point = sales.rolling(window, min_periods=window).mean().shift(1)
         parts.append(pd.DataFrame({"product_code": product, "date": days, "point": point.to_numpy()}))
     if not parts:
-        return pd.DataFrame({"product_code": [], "date": pd.Series(dtype="datetime64[ns]"), "point": []})
+        return pd.DataFrame(
+            {
+                "product_code": daily["product_code"].iloc[:0],
+                "date": pd.Series(dtype="datetime64[ns]"),
+                "point": pd.Series(dtype="float64"),
+            }
+        )
     return pd.concat(parts, ignore_index=True)

@@ -90,7 +90,9 @@ def forecast_for_day(
             row.update({level_column(l): max(0.0, point + o) for l, o in zip(config.quantile_levels, offsets)})
         rows.append(row)
     columns = ["product_code", "target_date", "point", "error_days", "reason"]
-    return pd.DataFrame(rows).reindex(columns=columns + [level_column(l) for l in config.quantile_levels])
+    result = pd.DataFrame(rows, columns=columns + [level_column(l) for l in config.quantile_levels])
+    # Keep key dtypes when no product has history yet, so callers can still merge.
+    return result.astype({"product_code": past["product_code"].dtype, "target_date": "datetime64[ns]"})
 
 
 def rolling_backtest(
