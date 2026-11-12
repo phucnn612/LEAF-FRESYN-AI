@@ -150,7 +150,7 @@ def main() -> None:
     record = {
         "command": "python scripts/run_comparison.py",
         "data": {"dataset": "Dingdong-Inc/FreshRetailNet-50K", "revision": REVISION, "sample": "50 series, one store, sample_train + sample_eval"},
-        "code": {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", "."))},
+        "code": {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", ".", ":!reports"))},
         "evaluation_days": [eval_days[0].date().isoformat(), eval_days[-1].date().isoformat()],
         "config_files": {name: (ROOT / "configs" / name).read_text(encoding="utf-8") for name in ("model.yaml", "cost.yaml", "data.yaml")},
         "seed": result.metadata["seed"],
