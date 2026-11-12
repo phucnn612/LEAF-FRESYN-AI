@@ -48,6 +48,13 @@ Tệp tải lên là đầu vào duy nhất từ bên ngoài, nên là nơi cầ
 | Thông báo lỗi chỉ nói về nội dung tệp | Không lộ đường dẫn máy chủ hay chi tiết nội bộ. |
 | Chỉ cho một lượt xử lý chạy tại một thời điểm | Tránh việc gửi tệp liên tục làm nghẽn máy chủ. |
 
+BE-07 còn giới hạn toàn bộ body multipart ở 20 MiB + 64 KiB trước khi parse,
+chỉ nhận một trường file, không tin `Content-Length` hay MIME tệp. Ngân sách
+import mặc định 120 giây; lỗi trước commit rollback, không trả timeout rồi bỏ
+thread tiếp tục ghi. Các bước CPU chỉ kiểm tra tại mốc, không bị ngắt tức thì.
+Các lần đọc/validate của yêu cầu cạnh tranh vẫn có thể chạy trước khi lấy khóa;
+đây chưa phải giới hạn tổng CPU/RAM cho nhiều request đồng thời.
+
 Nếu sau này có chức năng **xuất** dữ liệu ra CSV để mở bằng Excel, cần xử lý các ô bắt đầu bằng `=`, `+`, `-`, `@` để tránh bị hiểu là công thức. MVP chưa có chức năng xuất.
 
 ## 4. Secret và cấu hình

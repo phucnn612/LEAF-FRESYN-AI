@@ -44,6 +44,8 @@ jobs:
             FRESYN-ml/pyproject.toml
       - name: Install backend
         run: python -m pip install -c constraints.txt ../FRESYN-ml -e '.[dev]'
+      - name: Check dependencies
+        run: python -m pip check
       - name: Check migration upgrade and downgrade
         run: |
           python -m alembic upgrade head

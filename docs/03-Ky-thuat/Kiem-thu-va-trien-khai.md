@@ -76,11 +76,16 @@ Những điểm cần giải quyết trước khi chọn nền tảng thuê ngo�
 
 ## 4. Cấu hình
 
-**[Đề xuất]** Các giá trị cấu hình dự kiến. Hiện mới có một biến thật: `DATABASE_URL` trong `FRESYN-backend/.env.example`. Tên các biến còn lại là tạm, chốt khi viết mã rồi ghi vào `.env.example`.
+**Đã triển khai ở BE-07:** `DATABASE_URL`, `STORE_ID` và
+`IMPORT_TIMEOUT_SECONDS` (mặc định 120), theo `FRESYN-backend/.env.example`.
+`STORE_ID` trỏ tới cửa hàng tạo bằng lệnh `app.init_store`, không tự seed lúc
+startup. Những cấu hình còn lại trong bảng vẫn là đề xuất cho các phase sau.
 
 | Cấu hình | Dùng bởi | Là secret không | Ghi chú |
 |---|---|---|---|
 | Chuỗi kết nối cơ sở dữ liệu | Backend | **Có** | Chứa mật khẩu. |
+| `STORE_ID` | Backend | Không | ID cửa hàng đã khởi tạo; bắt buộc cho API nghiệp vụ. |
+| `IMPORT_TIMEOUT_SECONDS` | Backend | Không | Ngân sách import, mặc định 120 giây; kiểm tra tại các mốc và giới hạn câu lệnh DB, không ngắt CPU tức thì. |
 | Thư mục kho tệp | Backend | Không | Nơi lưu CSV gốc và mô hình. |
 | Đường dẫn tệp cấu hình mô hình | Backend | Không | Trỏ tới bản `model.yaml` đã chọn từ nghiên cứu. |
 | Danh sách địa chỉ frontend được phép gọi | Backend | Không | Cho CORS. |

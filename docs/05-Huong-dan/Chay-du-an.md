@@ -2,7 +2,7 @@
 
 Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo sát dữ liệu. Cần làm xong [Cài đặt môi trường](Cai-dat-moi-truong.md) trước.
 
-> **Hiện chạy được gì (11/11/2026):** backend với một endpoint `/health`, bài kiểm thử của backend và của `fresyn_ml`, và script khảo sát dữ liệu. **Chưa chạy được luồng từ CSV tới gợi ý nhập**: chưa có mô hình, chưa có endpoint nghiệp vụ, chưa có giao diện.
+> **Hiện chạy được gì (12/11/2026, nhánh BE-07):** backend có upload/status, đọc snapshot đã công bố, sản phẩm/demand/stockouts/costs và health DB. **Chưa chạy được luồng từ CSV tới gợi ý nhập**: chưa có pipeline ML, chưa có giao diện. Upload tạo run queued và chưa tự chạy; không tự công bố snapshot. Xem [bàn giao BE-07](../../FRESYN-backend/BE-07-handoff.md).
 
 ## 1. Bảng lệnh
 
@@ -32,14 +32,38 @@ uvicorn app.main:app --reload
 
 `--reload` tự khởi động lại khi bạn sửa mã. Dừng bằng `Ctrl+C`.
 
+Trước API nghiệp vụ: bật PostgreSQL, chạy `alembic upgrade head`, rồi tạo cửa
+hàng rõ tên/múi giờ (chỉ làm một lần cho cửa hàng mới):
+
+```bash
+python -m app.init_store --name "Fresyn demo" --timezone "Asia/Ho_Chi_Minh"
+```
+
+Điền `STORE_ID` thực tế được trả về vào `FRESYN-backend/.env`, giữ
+`IMPORT_TIMEOUT_SECONDS=120`, rồi chạy lại API. Không tự tạo seed khi startup.
+Không cần lệnh tạo cửa hàng nếu đã có ID và đang dùng lại dữ liệu cũ.
+
 Kiểm tra backend đang sống:
 
 | Địa chỉ | Thấy gì |
 |---|---|
 | <http://127.0.0.1:8000/health> | `{"status":"ok"}` |
+| <http://127.0.0.1:8000/api/v1/health> | `{"status":"ok","database":"ok"}` khi PostgreSQL kết nối được; nếu không, trả 503 |
 | <http://127.0.0.1:8000/docs> | Trang tài liệu API tự sinh (Swagger UI) |
 
-Endpoint `/health` chỉ cho biết backend đang chạy. Nó **không** kiểm tra kết nối cơ sở dữ liệu, nên backend chạy được cả khi chưa bật PostgreSQL. Các endpoint khác trong [Backend và API](../03-Ky-thuat/Backend-va-API.md) là thiết kế, chưa tồn tại.
+Endpoint `/health` chỉ cho biết backend đang chạy; `/api/v1/health` kiểm tra DB.
+Các API BE-07 đang có trong OpenAPI; recommendation/scenarios/retry vẫn hoãn.
+
+Ví dụ gửi CSV công khai/mẫu (thay đường dẫn tệp), khi cửa hàng chưa có run dở dang:
+
+```bash
+curl --max-time 150 -F "file=@sales.csv" http://127.0.0.1:8000/api/v1/datasets
+```
+
+`202` trả ID dataset/run đã commit. Dùng `GET /api/v1/datasets/{id}` theo dõi;
+run vẫn queued cho tới khi BE-08 được triển khai. Timeout curl là giới hạn chờ
+client, khác ngân sách xử lý 120 giây ở backend. Không mở bản chưa đăng nhập ra
+công khai với dữ liệu cửa hàng thật; MVP chỉ chạy local với dữ liệu mẫu.
 
 ## 3. Chạy kiểm thử
 
@@ -52,6 +76,16 @@ cd FRESYN-backend
 ```bash
 python -m pytest
 ```
+
+Để chạy đủ PostgreSQL integration tests, bật Compose test riêng theo
+[backend README](../../FRESYN-backend/README.md), rồi từ `FRESYN-backend`:
+
+```bash
+FRESYN_TEST_DATABASE_URL='postgresql+psycopg://fresyn_test:fresyn_test_local@127.0.0.1:55433/fresyn_test' \
+  .venv/bin/python -m pytest tests ../FRESYN-ml/tests -q -ra -W error
+```
+
+Thiếu URL test thì local skip các ca DB; không coi đó là xác nhận import/API DB đạt.
 
 Học máy:
 

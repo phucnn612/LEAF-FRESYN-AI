@@ -1,8 +1,9 @@
 # Bàn giao BE-06 — CSV import
 
-Ngày 12/11/2026: **đã hoàn thành triển khai và kiểm chứng local**, sẵn sàng
-commit/push và mở PR trên nhánh `feat/be06-csv-import`. Chưa có kết quả CI hoặc
-review cho PR này; lộ trình giữ **Chờ rà soát** đến khi nhóm nghiệm thu.
+Ngày 12/11/2026: **BE-06 hoàn thành**, PR #7 đã merge vào main tại `0757c0f`.
+Git remote đã được đối chiếu; người phụ trách xác nhận PR đã có review và yêu
+cầu đóng BE-06. Trạng thái từng check CI chưa được truy vấn độc lập trong phiên
+này; không dùng kết quả local bên dưới để thay thế bằng chứng GitHub.
 
 ## Phạm vi đã hoàn thành
 
@@ -131,8 +132,8 @@ authentication, triển khai công khai hoặc đo tải production trong phase 
 - [x] Hoàn thành năm task BE-06 và bằng chứng local tương ứng.
 - [x] Giữ nguyên schema; không thêm endpoint hoặc thuật toán pipeline ML.
 - [x] Tài liệu ghi rõ lựa chọn tên sản phẩm, giới hạn, sai khác trạng thái và đo hiệu năng.
-- [ ] Người phụ trách kiểm tra diff, commit/push và mở PR.
-- [ ] `Backend pytest` và `ML pytest` trên GitHub xanh, có thành viên khác duyệt.
-- [ ] Sau merge, ghi commit/PR thực tế và chuyển BE-06 sang `Xong`.
+- [x] Người phụ trách kiểm tra diff, commit/push và mở PR #7.
+- [x] PR có review và được nhóm merge theo xác nhận người phụ trách; workflow hai check đã có trong PR. Kết quả từng check chưa xác minh độc lập trong phiên đóng phase.
+- [x] PR #7 đã merge ở `0757c0f`, lộ trình chuyển BE-06 sang `Xong` theo yêu cầu người phụ trách.
 
 Tiêu đề commit/PR gợi ý: `feat(backend): implement BE-06 transactional CSV import`.
