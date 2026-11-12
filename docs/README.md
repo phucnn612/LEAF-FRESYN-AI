@@ -33,7 +33,7 @@ Hệ thống được thiết kế và xây dựng thế nào.
 - [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP và dữ liệu mỗi màn hình cần.
 - [Backend và API](03-Ky-thuat/Backend-va-API.md): các lớp của backend, hợp đồng API đề xuất và định dạng lỗi.
 - [Lưu trữ dữ liệu](03-Ky-thuat/Luu-tru-du-lieu.md): loại dữ liệu nào lưu ở đâu và các bảng dự kiến.
-- [ERD PostgreSQL](03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md): bản đề xuất 11 bảng, chờ nhóm duyệt.
+- [ERD PostgreSQL](03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md): 11 bảng đã triển khai ở BE-05; theo dõi thay đổi schema cùng migration.
 - [Data Contract Backend–ML](03-Ky-thuat/Data-Contract-Backend-ML.md): bảng làm việc, trạng thái thiếu và tác động đến ERD.
 - [Pipeline học máy](03-Ky-thuat/Pipeline-hoc-may.md): quy tắc thời gian, huấn luyện, lưu mô hình và tính tái lập.
 - [Mô-đun A: Phục hồi nhu cầu](03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md): ước lượng nhu cầu bị bỏ lỡ khi hết hàng.
@@ -72,6 +72,11 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Bàn giao BE-07](../FRESYN-backend/BE-07-handoff.md): API không cần gọi ML, STORE_ID, lệnh khởi tạo cửa hàng, deadline import và bằng chứng kiểm thử.
 - [Bàn giao BE-08](../FRESYN-backend/BE-08-handoff.md): pipeline ML nền, công bố/retry/restart, recommendation, kiểm thử và PR description.
 - [Bàn giao BE-09](../FRESYN-backend/BE-09-handoff.md): CORS, cấu hình origin, flow/error contract cho Frontend và điều kiện nghiệm thu còn lại.
+- [Bàn giao BE-10](../FRESYN-backend/BE-10-handoff.md): kiểm thử/an toàn Backend, sửa multipart bị cắt, audit secret/dependency, benchmark và phần chờ Frontend.
+- [Rà soát Backend–ML trước BE-11](03-Ky-thuat/Ra-soat-Backend-ML-truoc-BE11.md): sáu lỗi đã tái hiện/sửa, 474 tests, QĐ-04 đã chốt, số đo ML/Docker và điều kiện còn lại.
+- [Rà soát tổng thể sau BE-11](03-Ky-thuat/Ra-soat-tong-the-sau-BE11.md): kiểm tra hợp đồng đầu ra ML, đối chiếu business/tài liệu và giới hạn nghiệm thu.
+- [Bàn giao BE-11](../FRESYN-backend/BE-11-handoff.md): smoke image/CI, demo API, cấu hình Frontend và checklist nghiệm thu UI.
+- [Vận hành Backend Docker local](../FRESYN-infra/README.md): Compose một worker 2 CPU/2 GiB, build/migration/khởi tạo và dừng/restart; Frontend còn chờ.
 - [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): các giả định về POS và vận hành cần xác minh ở Phase 10.
 - [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
 - [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.

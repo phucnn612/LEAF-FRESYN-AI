@@ -78,14 +78,17 @@ def build_features(
     * ``mean_7``, ``mean_14``: mean label over T-7..T-1 and T-14..T-1, NaN with fewer
       than ``min_labels`` labelled days. ``label_days_14``: labelled days in T-14..T-1.
     * ``stockout_hours_lag_1``: stocked-out selling hours on T-1 (0 if in stock, NaN
-      if unknown). ``stockout_rate_7``: share of days with a stock-out among days of
-      T-7..T-1 whose status is known.
+      if any selling-hour flag is missing). ``stockout_rate_7``: share of days with
+      a stock-out among days of T-7..T-1 whose status is known.
     * ``day_of_week`` (Monday 0), ``is_weekend``, ``promo_planned`` (0), ``product``
       (categorical code, categories sorted).
     """
     start, end = selling_hours or load_selling_hours()
     window = hourly[hourly["hour"].between(start, end)]
     out_hours = window["is_stockout"].eq(True).fillna(False).groupby([window["product_code"], window["date"]]).sum()
+    known_hours = window["hour"].where(window["is_stockout"].notna()).groupby(
+        [window["product_code"], window["date"]]).nunique()
+    out_hours = out_hours.where(known_hours.eq(end - start + 1))
     day = recovered[KEYS + ["is_censored"]].copy()
     counts = pd.MultiIndex.from_frame(day[KEYS]).map(out_hours.to_dict().get)
     censored = day["is_censored"]

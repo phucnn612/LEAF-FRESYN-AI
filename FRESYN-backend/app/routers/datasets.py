@@ -26,6 +26,13 @@ Runtime = Annotated[object, Depends(get_runtime)]
 MAX_UPLOAD_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024
 
 
+class CompleteMultiPartParser(MultiPartParser):
+    complete = False
+
+    def on_end(self):
+        self.complete = True
+
+
 @router.post("", status_code=202, response_model=DatasetAccepted,
              responses={status: {"model": ErrorResponse} for status in (400, 408, 413)},
              openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
@@ -57,9 +64,14 @@ async def upload(request: Request, background_tasks: BackgroundTasks, engine: Ap
         for chunk in chunks:
             budget.remaining()
             yield chunk
+        # python-multipart.finalize() does not reject a truncated message.
+        # Raise inside parse() so Starlette closes even unfinished file parts.
+        if not parser.complete:
+            raise MultiPartException("Incomplete multipart message")
 
     try:
-        form = await MultiPartParser(request.headers, body(), max_files=1, max_fields=0).parse()
+        parser = CompleteMultiPartParser(request.headers, body(), max_files=1, max_fields=0)
+        form = await parser.parse()
     except (MultiPartException, MultipartParseError, ValueError) as error:
         if isinstance(error, ImportTimedOut):
             raise

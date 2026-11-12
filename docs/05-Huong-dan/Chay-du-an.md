@@ -9,6 +9,15 @@ Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo s
 
 > **Hiện chạy được gì (12/11/2026, nhánh BE-08):** CSV mẫu → pipeline ML thật chạy nền → công bố snapshot → đọc sản phẩm và recommendation. Có retry/trạng thái từng run/phục hồi sau restart; chưa có frontend hoặc scenarios. Giờ bán 06–21 chỉ áp dụng cho dữ liệu mẫu đã xác minh. Xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
 
+**Bổ sung từ nhánh BE-10 ngày 12/11/2026:** Backend–ML có 474 tests đạt local;
+image Docker và Compose Backend một worker, 2 CPU/2 GiB đã kiểm chứng trên DB
+test riêng, gồm HTTP/ML/retry/restart và `stop`/`up`. Để chạy Backend trong
+Docker, làm theo [hướng dẫn hạ tầng](../../FRESYN-infra/README.md). Phần bên
+dưới hướng dẫn chạy bằng venv; không chạy hai cách với cùng `STORE_ID`.
+
+Bàn giao cho Frontend, demo bằng Swagger và smoke image tái lập ở
+[BE-11](../../FRESYN-backend/BE-11-handoff.md).
+
 ## 1. Bảng lệnh
 
 Mọi lệnh chạy trong thư mục của gói tương ứng, với môi trường ảo của gói đó đã kích hoạt. Cột cuối cho biết lệnh đã được chạy thử thành công ở đâu.
@@ -130,7 +139,7 @@ Các tệp trong `data/` đã được git bỏ qua. Dữ liệu thuộc Dingdon
 
 ## 5. Thử hàm kiểm tra CSV
 
-Đây là phần duy nhất của luồng sản phẩm đã chạy được. Trong `FRESYN-ml`, với môi trường ảo đã kích hoạt, mở Python:
+Có thể thử validator riêng trước khi upload qua API. Trong `FRESYN-ml`, với môi trường ảo đã kích hoạt, mở Python:
 
 ```python
 import pandas as pd
@@ -155,7 +164,7 @@ Lỗi cài đặt xem ở [Cài đặt môi trường, mục 6](Cai-dat-moi-truo
 
 ## 7. Còn thiếu
 
-- Lệnh chạy cả hệ thống bằng một lệnh (Compose hiện chỉ có cơ sở dữ liệu).
+- Compose và nghiệm thu cả hệ thống gồm Frontend; Compose DB + Backend đã có ở hướng dẫn hạ tầng.
 - Lệnh chạy frontend.
-- Lệnh chạy luồng CSV → gợi ý nhập (Phase 5 trong [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md)).
-- Lệnh chạy thực nghiệm và backtest.
+- Nghiệm thu luồng CSV → gợi ý nhập trên giao diện; Backend đã có API và Swagger, xem [BE-08](../../FRESYN-backend/BE-08-handoff.md).
+- Hướng dẫn thực nghiệm/backtest cho người mới; ML có các script và báo cáo ở `FRESYN-ml`.

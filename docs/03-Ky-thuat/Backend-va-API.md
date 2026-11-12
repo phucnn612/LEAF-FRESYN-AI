@@ -134,6 +134,9 @@ thread rồi trả lỗi trong khi DB tiếp tục commit; đây không phải h
 Body multipart giới hạn 20 MiB + 64 KiB envelope, nội dung file vẫn 20 MiB.
 Chỉ nhận một trường file, không thêm form field; tên phải có đuôi `.csv`, MIME
 không được dùng thay validation nội dung.
+BE-10 kiểm tra dấu kết thúc toàn bộ multipart. Body bị cắt trả
+`400/file_rejected`, `details.reason=invalid_multipart`, kể cả khi một file
+trước đó đã hoàn chỉnh; đóng các file tạm và không ghi snapshot/run.
 
 **Đo cuối BE-06 ngày 12/11/2026:** CSV tổng hợp 73.000 dòng, đủ 53 cột,
 10.074.775 byte: trung vị ba lần đọc + validate/adapter hợp lệ 2,592 giây,

@@ -80,6 +80,26 @@ def test_stockout_hours_lag_1_by_status():
     assert row(features, 6)["is_weekend"] == 1 and row(features, 6)["day_of_week"] == 6
 
 
+@pytest.mark.parametrize("missing", ["null", "absent"])
+def test_stockout_hours_with_partial_flags_stay_unknown(missing):
+    recovered, hourly = hand_tables()
+    last_hour = (hourly["date"] == START + 9 * DAY) & (hourly["hour"] == 21)
+    if missing == "null":
+        hourly.loc[last_hour, "is_stockout"] = pd.NA
+    else:
+        hourly = hourly[~last_hour]
+    target = row(build_features(recovered, hourly, CONFIG, (6, 21)), 10)
+    assert math.isnan(target["stockout_hours_lag_1"])
+    # At least one known True still proves that the day had a stock-out.
+    assert target["stockout_rate_7"] == pytest.approx(1 / 7)
+
+
+def test_missing_flags_outside_selling_hours_do_not_hide_known_count():
+    recovered, hourly = hand_tables()
+    hourly.loc[hourly["hour"] == 0, "is_stockout"] = pd.NA
+    assert row(build_features(recovered, hourly, CONFIG, (6, 21)), 10)["stockout_hours_lag_1"] == 3
+
+
 def test_short_history_is_marked_not_invented():
     features = build_features(*hand_tables(), CONFIG)
     first = row(features, 0)

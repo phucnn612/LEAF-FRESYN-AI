@@ -61,7 +61,11 @@ def storage_rows(result, daily, config, product_ids, *, dataset_id, run_id):
         flag = None if pd.isna(row.is_censored) else row.is_censored
         if flag is not None and not isinstance(flag, (bool, np.bool_)):
             invalid()
-        value = None if pd.isna(row.recovered_qty) else quantity(row.recovered_qty)
+        value = None
+        if not pd.isna(row.recovered_qty):
+            # ML copies/floors observed demand in float; retain its exact DB value.
+            source = expected[key] if float(row.recovered_qty) == float(expected[key]) else row.recovered_qty
+            value = quantity(source)
         if value is not None and value < quantity(expected[key]):
             invalid()
         recovered.append({**base, "product_id": product_ids[row.product_code], "sales_date": key[1],

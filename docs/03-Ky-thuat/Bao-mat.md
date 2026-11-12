@@ -53,7 +53,14 @@ chỉ nhận một trường file, không tin `Content-Length` hay MIME tệp. N
 import mặc định 120 giây; lỗi trước commit rollback, không trả timeout rồi bỏ
 thread tiếp tục ghi. Các bước CPU chỉ kiểm tra tại mốc, không bị ngắt tức thì.
 Các lần đọc/validate của yêu cầu cạnh tranh vẫn có thể chạy trước khi lấy khóa;
-đây chưa phải giới hạn tổng CPU/RAM cho nhiều request đồng thời.
+khóa DB không giới hạn tổng CPU/RAM cho các bước đó. Theo lựa chọn người phụ
+trách ngày 12/11/2026, [Compose Backend](../../FRESYN-infra/docker-compose.backend.yml)
+giới hạn container ở 2 CPU/2 GiB không swap, một worker. Nhiều request vẫn có
+thể làm đầy giới hạn và khiến container bị dừng; chưa có hard timeout/cancel
+riêng từng run ML. Cách dừng/restart và phạm vi kiểm chứng ở
+[hướng dẫn hạ tầng](../../FRESYN-infra/README.md); venv không có giới hạn Docker.
+BE-10 từ chối multipart chưa có dấu kết thúc hoàn chỉnh, kể cả khi đã đọc xong
+một file trước đó; đóng cả file tạm dở dang, trả 400 trước khi ghi database.
 
 Nếu sau này có chức năng **xuất** dữ liệu ra CSV để mở bằng Excel, cần xử lý các ô bắt đầu bằng `=`, `+`, `-`, `@` để tránh bị hiểu là công thức. MVP chưa có chức năng xuất.
 
@@ -61,13 +68,19 @@ Nếu sau này có chức năng **xuất** dữ liệu ra CSV để mở bằng 
 
 **Secret** là giá trị phải giữ kín, ví dụ mật khẩu cơ sở dữ liệu.
 
-Tình trạng các tệp bảo vệ (kiểm tra ngày 11/11/2026):
+Tình trạng các tệp bảo vệ (cập nhật BE-10 ngày 12/11/2026):
 
 | Tệp | Hiện trạng | Ghi chú |
 |---|---|---|
 | `.gitignore` | Đã có: tệp `.env`, môi trường ảo, `build/`, `node_modules/`, nội dung của `FRESYN-ml/data/` và `FRESYN-ml/models/`. | Bổ sung mỗi khi có thư mục sinh tệp mới. Kho đã ở trên GitHub, nên tệp lỡ đưa lên là đã công khai. |
 | `.env.example` | `FRESYN-backend/.env.example` có `DATABASE_URL` với mật khẩu chỉ dùng ở máy cá nhân. Tệp ở gốc kho còn rỗng. | Chỉ ghi tên biến và giá trị dùng ở máy cá nhân, không ghi secret thật. Danh sách biến ở [Kiểm thử và triển khai, mục 4](Kiem-thu-va-trien-khai.md#4-cấu-hình). |
-| Cấu hình `.gitleaks.toml` | Rỗng | Tệp có sẵn cho thấy nhóm định dùng gitleaks để quét secret. Chưa có cấu hình nên chưa quét gì. |
+| Cấu hình `.gitleaks.toml` | BE-10 bật rule mặc định, không allowlist | Gitleaks 8.30.1 không phát hiện secret trong 32 commit local và working tree theo rule đã chạy; `.env`/dữ liệu bị ignore không nằm trong bản xuất working tree. Chưa có kết quả CI BE-10. |
+
+BE-10 thêm workflow security quét lịch sử Git và advisory cho 46 dependency
+công khai khóa trong constraints; không phát hiện advisory tại lần kiểm tra.
+Gói ML local không được tra PyPI. Các số này không thay cho kiểm soát secret
+hoặc chứng minh không có lỗ hổng. Phạm vi, lệnh và giới hạn ở
+[bàn giao BE-10](../../FRESYN-backend/BE-10-handoff.md).
 
 Quy tắc:
 
@@ -93,7 +106,6 @@ Phần hướng dẫn Codex trong `CLAUDE.md` từng nhắc tới một dự án
 
 ## 7. Vấn đề còn bỏ ngỏ
 
-- Có đăng nhập trong MVP không, và nếu có thì cơ chế nào ([QĐ-05](Quyet-dinh-ky-thuat.md)).
-- Bản trình diễn chạy ở máy cá nhân hay trên mạng.
-- Giới hạn kích thước tệp và số dòng.
+- Cơ chế kiểm soát truy cập nếu chuyển sang dữ liệu thật hoặc triển khai công khai; MVP cục bộ với dữ liệu mẫu đã chốt chưa có đăng nhập theo QĐ-05.
+- Ngưỡng tải và giới hạn tổng tài nguyên cho triển khai ngoài bản trình diễn cục bộ.
 - Thời gian giữ tệp CSV gốc và dữ liệu đã nhập, và cách xóa khi chủ cửa hàng yêu cầu. Cần chốt trước thí điểm.

@@ -121,7 +121,7 @@ Màn hình so sánh kịch bản hoạt động cùng cách: backtest lưu các 
 | **Khi người dùng xem hoặc đổi chi phí** | C: tra phân vị và tính lượng nhập. Cộng chi phí mô phỏng cho màn hình so sánh. | Backend | Mỗi yêu cầu, phải nhanh |
 | **Theo lịch** | Không có trong MVP. Dữ liệu mới chỉ vào hệ thống khi người dùng tải tệp, nên không có gì để chạy định kỳ. | | |
 
-**[Chưa quyết định]** Mô hình B phục vụ tệp CSV của cửa hàng được huấn luyện trên dữ liệu nào. Bảng trên giả định huấn luyện trên chính dữ liệu cửa hàng tải lên. Lý do và phương án thay thế nằm ở [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận) và [QĐ-04](Quyet-dinh-ky-thuat.md).
+**[Đã chốt cho MVP]** Mô hình B huấn luyện trên dữ liệu cửa hàng sau mỗi upload, người phụ trách Backend–ML xác nhận ngày 12/11/2026. Cấu hình/phương pháp lấy từ nghiên cứu; không dùng model FreshRetailNet huấn luyện sẵn để phục vụ trực tiếp. Lý do và phương án thay thế nằm ở [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận) và [QĐ-04](Quyet-dinh-ky-thuat.md).
 
 ## 6. Giả định ảnh hưởng tới kiến trúc
 

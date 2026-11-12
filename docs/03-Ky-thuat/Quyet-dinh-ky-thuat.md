@@ -22,7 +22,7 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 | [QĐ-01](#qđ-01-backend-gọi-fresyn_ml-như-một-thư-viện) | Backend gọi `fresyn_ml` như một thư viện, xử lý nền trong cùng tiến trình | Đã chốt | Backend, ML, hạ tầng |
 | [QĐ-02](#qđ-02-postgresql-cho-dữ-liệu-vận-hành) | PostgreSQL cho dữ liệu vận hành | Đã chốt | Backend, hạ tầng |
 | [QĐ-03](#qđ-03-lưu-dãy-phân-vị-tính-c-theo-yêu-cầu) | Lưu dãy phân vị, tính C theo yêu cầu ở backend | Đã chốt | Mọi phần |
-| [QĐ-04](#qđ-04-mô-hình-b-học-từ-dữ-liệu-cửa-hàng-tải-lên) | Mô hình B học từ dữ liệu cửa hàng tải lên | Đề xuất | ML, backend |
+| [QĐ-04](#qđ-04-mô-hình-b-học-từ-dữ-liệu-cửa-hàng-tải-lên) | Mô hình B học từ dữ liệu cửa hàng tải lên | Đã chốt cho MVP, người phụ trách Backend–ML xác nhận 12/11/2026 | ML, backend |
 | [QĐ-05](#qđ-05-mvp-chưa-có-đăng-nhập) | MVP chưa có đăng nhập | Đã chốt | Backend, frontend, bảo mật |
 | [QĐ-06](#qđ-06-dùng-fetch-không-dùng-axios-xgboost-chỉ-để-so-sánh) | Dùng `fetch`, không dùng Axios. XGBoost chỉ để so sánh | Đề xuất | Frontend, ML |
 | [QĐ-07](#qđ-07-mỗi-tệp-tải-lên-là-một-bản-chụp-đầy-đủ) | Mỗi tệp tải lên là một bản chụp đầy đủ, thay bộ cũ | Đã chốt | Backend, frontend |
@@ -84,11 +84,13 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 ## QĐ-04. Mô hình B học từ dữ liệu cửa hàng tải lên
 
-**Trạng thái:** Đề xuất. **Đây là quyết định cần nhóm thảo luận nhất**, vì hồ sơ chưa đề cập và nó ảnh hưởng tới cả kiến trúc lẫn thông điệp của dự án.
+**Trạng thái:** Đã chốt cho MVP. Người phụ trách Backend–ML xác nhận ngày 12/11/2026: huấn luyện trên dữ liệu cửa hàng sau mỗi upload. Xác nhận này không thay thế CI/review PR của nhóm.
 
-**Bối cảnh:** nghiên cứu làm trên FreshRetailNet-50K, còn ứng dụng nhận tệp CSV của một cửa hàng. Chưa có tài liệu nào nói mô hình phục vụ cửa hàng đó được huấn luyện trên dữ liệu nào.
+**Đối chiếu mã và phép đo:** PR ML #9 và tích hợp BE-08 đã thực hiện cách này. Ngày 12/11/2026, pipeline ML trên 72.750 dòng mẫu nhân bản mất 14,43 giây/RSS 825,9 MiB ở macOS; trong Docker giới hạn 2 CPU/2 GiB mất 16,07 giây/RSS Python 592,3 MiB. Đây là thời gian ML, không gồm import/DB/HTTP và không phải SLA. Xem [rà soát trước BE-11](Ra-soat-Backend-ML-truoc-BE11.md).
 
-**Phương án đề xuất:** mỗi lần tải tệp, huấn luyện mô hình trên chính dữ liệu của cửa hàng, dùng danh sách đặc trưng và siêu tham số đã chọn trong nghiên cứu.
+**Bối cảnh:** nghiên cứu làm trên FreshRetailNet-50K, còn ứng dụng nhận tệp CSV của một cửa hàng. Cần phân biệt chọn phương pháp từ nghiên cứu với huấn luyện model phục vụ cửa hàng.
+
+**Phương án MVP:** mỗi lần tải tệp, huấn luyện mô hình trên chính dữ liệu của cửa hàng, dùng danh sách đặc trưng và siêu tham số đã chọn trong nghiên cứu.
 
 **Phương án bị loại:** dùng mô hình huấn luyện sẵn trên FreshRetailNet-50K. Lượng bán của bộ đó đã nhân với một hệ số không công bố nên thang đo không khớp với đơn vị của cửa hàng, và dữ liệu đến từ thị trường khác. Dùng được thì cần thêm bước chuẩn hóa từng chuỗi và một thực nghiệm chứng minh mô hình chuyển sang được, cả hai chưa có trong kế hoạch.
 
@@ -160,9 +162,11 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 **Bối cảnh:** danh sách công nghệ nêu Vercel kết hợp Render hoặc Railway ở dạng dự kiến.
 
-**Lý do hoãn:** chưa biết thời gian và bộ nhớ của một lượt xử lý. Gói miễn phí của Render có dịch vụ ngủ sau 15 phút, đĩa không bền và cơ sở dữ liệu hết hạn sau 30 ngày. Railway chưa được tra cứu.
+**Lý do hoãn:** đã có số đo local cho import và ML, nhưng chưa chọn tải/máy đích, nhu cầu đường dẫn công khai và ngày thi. Chưa dùng phép đo local để cam kết nền tảng production.
 
 **Môi trường MVP đã chốt:** phát triển và trình diễn bằng Docker Compose tại máy với dữ liệu mẫu. Chỉ hoãn lựa chọn nhà cung cấp công khai.
+
+**Bổ sung 12/11/2026:** người phụ trách chọn giữ một API worker, giới hạn Backend bằng Docker 2 CPU/2 GiB, không dùng swap; giữ ngân sách import 120 giây và chưa đặt SLA ML mới. Ngắt cứng riêng từng lượt ML tiếp tục hoãn; có quy trình dừng/khởi động lại cả container. Cấu hình ở `FRESYN-infra/docker-compose.backend.yml`, cách chạy ở [README hạ tầng](../../FRESYN-infra/README.md).
 
 **Điều kiện để quyết:** có số đo của một lượt xử lý thật, biết bản trình diễn có cần đường dẫn công khai không, và biết ngày thi.
 

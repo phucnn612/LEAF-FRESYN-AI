@@ -46,6 +46,36 @@ choice.recommended_qty, choice.alpha, choice.target_date, choice.warnings
 
 `.venv/bin/python scripts/measure_pipeline.py` đo thời gian và bộ nhớ đỉnh của một lượt trên mẫu 50 chuỗi và trên bảng khoảng 73.000 dòng nhân bản từ mẫu.
 
+### Rà soát trước BE-11
+
+Đã sửa đặc trưng số giờ hết hàng khi thiếu cờ trong giờ bán; giờ thiếu giữ NaN,
+không thành giờ còn hàng. Lưu model chỉ được thực hiện sau fit hoàn tất; fallback
+xóa model cũ. Metadata model bổ sung `selling_hours`, load từ chối giờ bán khác
+hoặc thiếu. Artifact cũ thiếu trường này cần huấn luyện/lưu lại. Backend hiện dùng
+kết quả trong DB, chưa phục vụ bằng cách nạp artifact.
+
+Calibration/so sánh tương đối trả NaN rõ ràng khi không đủ dữ liệu hoặc mẫu số
+bằng 0. Không tự thay số liệu thực nghiệm đã công bố. Bằng chứng và giới hạn ở
+[báo cáo rà soát](../docs/03-Ky-thuat/Ra-soat-Backend-ML-truoc-BE11.md).
+
+Sau khi sửa ML, cài lại gói local trong cả hai venv trước khi test; cài kiểu wheel
+không tự nhận thay đổi trong `src/`:
+
+```bash
+# Từ thư mục gốc repo; cài cả dependency/dev theo phiên bản đã khóa của Backend.
+FRESYN-ml/.venv/bin/python -m pip install -c FRESYN-backend/constraints.txt './FRESYN-ml[dev]'
+# Venv Backend đã cài đầy đủ: thay wheel ML bằng mã hiện tại.
+FRESYN-backend/.venv/bin/python -m pip install -c FRESYN-backend/constraints.txt --no-deps --force-reinstall ./FRESYN-ml
+```
+
 Lệnh `explore_freshretailnet.py` ở trên tải snapshot nguồn về `data/raw/` và tạo tập con cùng `audit.json` ở `data/processed/`; các tệp lớn bị Git bỏ qua. Snapshot được ghim revision và SHA-256 trong script. Cần mạng để tải lần đầu. Python 3.14 đã được dùng để kiểm tra trên máy phát triển ngày 11/11/2026. Xem [báo cáo chất lượng](../docs/02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md) và [CSV spec](../docs/02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 
 `tests/fixtures/freshretailnet_train_sample.csv` gồm 180 hàng của hai chuỗi train, một cửa hàng. Dữ liệu gốc: **Dingdong-Inc, FreshRetailNet-50K**, [Hugging Face dataset](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CSV này là bản chuyển cột và chọn tập con của dữ liệu gốc; giá trị bán đã chuẩn hóa, không mang đơn vị kg hay doanh thu. Không dùng eval để tạo fixture train.
+
+## Rà soát sau BE-11
+
+Bổ sung kiểm tra khóa product-day và giá trị hữu hạn ở đầu ra phục hồi,
+từ chối phân vị có null/mã ngoài đầu vào trước groupby. Bộ hồi quy tích hợp
+đạt 480 tests (278 Backend + 202 ML), không skip, `-W error`. Không đổi
+thuật toán/siêu tham số hoặc báo cáo thực nghiệm. Xem
+[báo cáo tổng thể](../docs/03-Ky-thuat/Ra-soat-tong-the-sau-BE11.md).

@@ -1,5 +1,9 @@
 # Bàn giao BE-09 — chuẩn bị tích hợp Frontend
 
+**Bổ sung BE-11:** dùng [hướng dẫn bàn giao/kết nối](BE-11-handoff.md) khi
+Frontend sẵn sàng. Có Compose Backend và smoke image tái lập trong CI; số
+442 tests bên dưới là bằng chứng tại mốc BE-09.
+
 Ngày 12/11/2026. Người phụ trách chọn hoàn thành phần Backend, chờ Frontend.
 `FRESYN-frontend/package.json`, README và Dockerfile hiện rỗng; chưa có ứng dụng
 React để nghiệm thu. **Không đánh dấu toàn bộ BE-09 Xong.** Scenarios/POS thật

@@ -2,7 +2,7 @@
 
 Fresyn AI giúp chủ cửa hàng thực phẩm tươi trả lời câu hỏi lặp lại mỗi ngày: **"Ngày mai nên nhập bao nhiêu cho từng mặt hàng?"**
 
-Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu ngày mai và đề xuất lượng nhập theo chi phí nhập dư và nhập thiếu do cửa hàng đặt. Chủ cửa hàng xem lý do, thử các kịch bản và tự quyết định.
+Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu ngày mai và đề xuất lượng nhập theo chi phí nhập dư và nhập thiếu do cửa hàng đặt. Chủ cửa hàng xem lý do, điều chỉnh chi phí dư/thiếu để xem gợi ý và tự quyết định. API kịch bản hiện được hoãn trong MVP.
 
 Dự án dự thi **AI in Economics 2026**, Trường Đại học Công nghệ Kỹ thuật TP.HCM.
 
@@ -38,10 +38,14 @@ Giải thích đầy đủ ở [Tổng quan dự án](docs/01-Tong-quan/Tong-qua
 | `FRESYN-ml/` | Gói Python `fresyn_ml`: dữ liệu, A/B/C và đánh giá | PR #9 có pipeline, LightGBM phân vị, recommendation và 169 tests; bằng chứng thực nghiệm trong docs |
 | `FRESYN-backend/` | API bằng FastAPI | BE-07 đã merge; nhánh BE-08 có pipeline nền, retry, công bố, recommendation và CORS BE-09. [Bàn giao](FRESYN-backend/BE-09-handoff.md) |
 | `FRESYN-frontend/` | Giao diện web bằng React | Chưa có mã |
-| `FRESYN-infra/` | Docker Compose | Có dịch vụ PostgreSQL |
+| `FRESYN-infra/` | Docker Compose | PostgreSQL + overlay Backend local, [cách chạy](FRESYN-infra/README.md) |
 | `docs/` | Tài liệu | Xem [mục lục](docs/README.md) |
 
 ## Chạy thử nhanh
+
+Để chạy Backend + PostgreSQL bằng Docker, xem [hướng dẫn hạ tầng](FRESYN-infra/README.md).
+[Bàn giao BE-11](FRESYN-backend/BE-11-handoff.md) có luồng demo API, cấu hình
+Frontend, smoke image/CI và checklist nghiệm thu khi giao diện sẵn sàng.
 
 Cần Python 3.14. Backend cài kèm gói ML từ cùng repo để dùng validator CSV chung.
 

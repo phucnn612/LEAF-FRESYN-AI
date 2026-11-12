@@ -1,5 +1,6 @@
 import io
 import threading
+from decimal import Decimal
 
 import pandas as pd
 import pytest
@@ -7,12 +8,25 @@ from sqlalchemy import delete, func, insert, select, text, update
 
 from app.dependencies import get_runtime
 from app.main import api as app
-from app.models import Dataset, PipelineRun, RunProduct, SalesHourly
+from app.models import Dataset, PipelineRun, RecoveredDemand, RunProduct, SalesHourly
 from app.services import csv_import, pipeline
 from app.services.errors import OwnershipLost
 from app.services.pipeline_runtime import PipelineRuntime
 from test_core_api import api, upload
 from test_pipeline_integration import accept, sample, state
+
+
+@pytest.mark.parametrize("quantity", ["10000000000.000001", "100000000000.000001", "99999999999999.999999"])
+def test_in_stock_recovery_preserves_exact_stored_quantity(api, quantity):
+    row = {"product_code": "001", "date": "2026-11-01", "sale_qty": quantity, "quantity_unit": "kg"}
+    row.update({f"hour_stockout_{hour:02d}": "0" for hour in range(24)})
+    accepted = accept(api, pd.DataFrame([row]).to_csv(index=False).encode())
+    pipeline.execute_run(api.engine, api.store, accepted.run_id)
+    assert state(api, accepted.run_id)["status"] == "succeeded"
+    with api.engine.connect() as connection:
+        recovered = connection.execute(select(RecoveredDemand.recovered_qty)
+            .where(RecoveredDemand.run_id == accepted.run_id)).scalar_one()
+    assert recovered == Decimal(quantity)
 
 
 def test_large_preview_costs_keep_alpha_and_quantity(api):

@@ -1,6 +1,10 @@
 # Kiểm thử và triển khai
 
-> **Trạng thái:** phần lớn là thiết kế. **Đã có:** một bài kiểm thử backend (`FRESYN-backend/tests/test_health.py`), `FRESYN-backend/Dockerfile`, dịch vụ PostgreSQL trong `FRESYN-infra/docker-compose.yml`, và quy trình CI `.github/workflows/backend-tests.yml`. **Chưa có:** kiểm thử cho học máy và frontend, `Dockerfile` của frontend (rỗng). **Lệnh duy nhất đã chạy thử thành công** tính đến ngày 11/11/2026 là pytest của backend: 1 bài qua ở máy cá nhân (Python 3.14 trên Windows) và trong CI trên GitHub (Ubuntu). Docker, kết nối PostgreSQL và migration **chưa được chạy thử** trong lần rà soát đó. Lệnh chạy backend nằm ở [README của backend](../../FRESYN-backend/README.md).
+> **Trạng thái 12/11/2026:** BE-05–07 và ML đã có trên main; BE-08/Backend BE-09 nằm trong PR #10. Nhánh BE-10 sau [rà soát trước BE-11](Ra-soat-Backend-ML-truoc-BE11.md) có **278 Backend + 196 ML tests đạt local**, gồm Uvicorn HTTP thật/PostgreSQL và kiểm thử theo thời gian của ML. Có benchmark, quét secret/dependency và workflow security mới; chưa có CI/review cho BE-10 hoặc UI E2E. Frontend chưa có ứng dụng. Chi tiết và giới hạn bằng chứng ở [bàn giao BE-10](../../FRESYN-backend/BE-10-handoff.md); lệnh chạy ở [README Backend](../../FRESYN-backend/README.md).
+
+**Bổ sung cùng ngày:** QĐ-04 được người phụ trách chốt cho MVP. Đã build và
+kiểm chứng Docker Backend 2 CPU/2 GiB, gồm HTTP/ML/DB và dừng/khởi động lại;
+xem [hướng dẫn vận hành](../../FRESYN-infra/README.md). Chưa đóng BE-11.
 
 ## 1. Kiểm thử phần mềm khác đánh giá mô hình
 
@@ -20,7 +24,9 @@ Một mô hình có thể qua mọi bài kiểm thử phần mềm mà vẫn d�
 
 ## 2. Kiểm thử phần mềm theo từng phần
 
-**[Đề xuất]** Mức tối thiểu cho MVP. Danh sách chi tiết nằm ở cuối tài liệu của từng mô-đun.
+Mức tối thiểu cho MVP. Kiểm thử Backend/ML trong bảng đã có ở repo và được
+chạy hồi quy ở BE-10; phần Frontend vẫn chờ triển khai. Danh sách chi tiết nằm
+ở cuối tài liệu của từng mô-đun.
 
 | Phần | Công cụ | Nơi đặt | Kiểm thử gì trước |
 |---|---|---|---|
@@ -63,12 +69,12 @@ Phần nghiên cứu ngoại tuyến (notebook, script) **không** thuộc bản
 
 | Cách | Dùng khi | Trạng thái |
 |---|---|---|
-| **Docker Compose ở máy cá nhân** | Phát triển và trình diễn MVP một cửa hàng với dữ liệu mẫu | Compose đã có PostgreSQL. Cần ghép backend và frontend rồi chạy kiểm thử đầu cuối. |
+| **Docker Compose ở máy cá nhân** | Phát triển và trình diễn MVP một cửa hàng với dữ liệu mẫu | Đã có PostgreSQL và overlay Backend một worker, 2 CPU/2 GiB không swap, kiểm chứng HTTP/ML/DB và stop/up trên DB test riêng. Xem [cách chạy](../../FRESYN-infra/README.md). Frontend/UI E2E còn chờ. |
 | **Nền tảng thuê ngoài** (Vercel cho frontend, Render hoặc Railway cho backend và cơ sở dữ liệu) | Cần đường dẫn công khai | [Chưa quyết định]. Đánh giá ở [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không). |
 
 Những điểm cần giải quyết trước khi chọn nền tảng thuê ngoài:
 
-1. **Đo một lượt xử lý thật:** thời gian và bộ nhớ đỉnh khi chạy A + B trên một tệp cỡ một cửa hàng. Chưa có con số này thì chưa biết gói nào đủ.
+1. **Đo trên tải và máy đích:** BE-10 có baseline HTTP/ML 400 dòng, import 73.000 dòng, ML riêng 72.750 dòng mẫu nhân bản và smoke toàn luồng 73.000 dòng trong Docker 2 CPU/2 GiB. Đỉnh cgroup smoke khoảng 1,92 GiB, sát giới hạn; chưa đo nhiều client/máy production hoặc chốt SLA mới. Xem [bằng chứng và phạm vi](../../FRESYN-backend/BE-10-handoff.md); không dùng số local để tự chọn gói production.
 2. **Dịch vụ ngủ khi không có truy cập** (gói miễn phí của Render): lượt xử lý nền đang chạy sẽ mất, và lần mở đầu tiên chờ lâu.
 3. **Đĩa không bền** (gói miễn phí của Render): CSV gốc và tệp mô hình mất khi khởi động lại. Thiết kế đã để gợi ý nhập không phụ thuộc tệp mô hình, nhưng khả năng kiểm tra lại và tái lập thì mất.
 4. **Cơ sở dữ liệu miễn phí hết hạn sau 30 ngày** (Render): phải tính theo ngày thi.
@@ -104,7 +110,7 @@ Cách quản lý secret ở [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu
 
 | Mức | Kiểm tra | Cho biết |
 |---|---|---|
-| 1. Sống | Gọi endpoint health. Hiện là `GET /health`, chỉ cho biết backend đang chạy. Bản đề xuất `GET /api/v1/health` kiểm tra thêm cơ sở dữ liệu. | Backend đang chạy. |
+| 1. Sống | `GET /health` xác nhận ứng dụng phản hồi; `GET /api/v1/health` đã triển khai và kiểm tra thêm cơ sở dữ liệu. | Phân biệt tiến trình sống và DB sẵn sàng. |
 | 2. Giao diện | Mở frontend, thấy trang nhập dữ liệu, không có lỗi gọi API. | Frontend được phục vụ và biết đúng địa chỉ backend. |
 | 3. Luồng chính | Tải một tệp CSV mẫu → chờ lượt xử lý `succeeded` → mở gợi ý nhập của một mặt hàng → đổi chi phí → thấy lượng nhập đổi theo. | Toàn bộ luồng A → B → C hoạt động. |
 
@@ -114,7 +120,18 @@ Khi một lượt xử lý thất bại, nơi xem đầu tiên là trường `er
 
 ## 6. CI
 
-Đã có `.github/workflows/backend-tests.yml`: mỗi lần đẩy mã lên `main` và mỗi yêu cầu gộp, quy trình cài backend theo `constraints.txt` rồi chạy pytest. Lần chạy đầu tiên trên GitHub qua ngày 11/11/2026. **[Đề xuất]** thêm dần theo thứ tự: pytest của `fresyn_ml` (khi gói cài được), kiểm tra kiểu và Vitest của frontend, quét secret bằng gitleaks.
+`.github/workflows/backend-tests.yml` cài Backend theo `constraints.txt`,
+kiểm tra dependency/migration và chạy cả Backend + ML pytest trên PostgreSQL.
+ML còn có workflow riêng. BE-10 thêm `security-checks.yml`: Gitleaks rule mặc
+định trên lịch sử Git và pip-audit cho 46 dependency công khai đã khóa; gói
+local `fresyn-ml` kiểm tra bằng source/tests, không tra PyPI. Workflow chạy trên
+PR và push `main`. Các lệnh security đã đạt local; chưa có kết quả GitHub cho
+BE-10. Kiểm tra kiểu/Vitest Frontend vẫn chưa triển khai.
+
+BE-11 bổ sung build image và smoke HTTP/ML/PostgreSQL thật trong workflow
+Backend, giới hạn 2 CPU/2 GiB. Script chỉ dùng DB/role `fresyn_test` và tự dọn
+cửa hàng test; xem [cách chạy](../../FRESYN-backend/BE-11-handoff.md). Đã đạt local,
+chưa có kết quả job GitHub mới.
 
 Không đưa đánh giá mô hình vào CI. Nó cần bộ dữ liệu lớn và chạy lâu.
 
@@ -125,14 +142,14 @@ Tự động triển khai (phần "CD") chưa cần cho tới khi chọn nền t
 1. `.gitignore` đã có (tệp `.env`, môi trường ảo, `build/`, `node_modules/`, dữ liệu và mô hình của `FRESYN-ml`). Bổ sung mỗi khi có thư mục sinh tệp mới.
 2. Điền `pyproject.toml` của `FRESYN-ml` để cài được gói và chạy được pytest.
 3. CI chạy pytest của backend đã có. Thêm pytest của `fresyn_ml` sau bước 2.
-4. `docker-compose.yml` đã có cơ sở dữ liệu. Khi tới tuần làm API: thêm backend, rồi frontend.
+4. `docker-compose.yml` đã có DB; `docker-compose.backend.yml` bổ sung Backend. [Hướng dẫn hạ tầng](../../FRESYN-infra/README.md) có build/migration/khởi tạo/dừng/restart; Frontend chưa ghép.
 5. Điền `.env.example`.
 6. Viết [Cài đặt môi trường](../05-Huong-dan/Cai-dat-moi-truong.md) và [Chạy dự án](../05-Huong-dan/Chay-du-an.md) với những lệnh **đã chạy thử thành công**.
 
 ## 8. Vấn đề còn bỏ ngỏ
 
 - Nền tảng triển khai ([QĐ-09](Quyet-dinh-ky-thuat.md)).
-- Thời gian và bộ nhớ của một lượt xử lý (chưa đo).
+- Thời gian và bộ nhớ trên tải/máy triển khai: đã có baseline local trong bàn giao BE-10, chưa có SLA mới theo lựa chọn người phụ trách.
 - Kho tệp khi triển khai lên nền tảng không giữ đĩa.
 - Công cụ quản lý gói Python và Node (chưa chọn, không thuộc phạm vi tài liệu này).
 - Có cần môi trường thử nghiệm riêng tách khỏi bản trình diễn không.

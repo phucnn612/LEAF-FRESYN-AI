@@ -114,6 +114,22 @@ def test_relative_change_interval():
     assert first == second and first[1] <= first[0] <= first[2] and first[1] < first[2]
 
 
+def test_calibration_without_in_stock_days_is_undefined():
+    outcomes = OUTCOMES.assign(status="unknown")
+    result = calibration(QUANTILES, outcomes, ["low", "high"], LEVELS)
+    assert result[["low", "high"]].isna().all().all()
+
+
+@pytest.mark.parametrize("a, b, clusters", [([], [], []), ([0.0], [0.0], ["P"]), ([1.0], [0.0], ["P"])])
+def test_relative_change_without_a_positive_baseline_is_undefined(a, b, clusters):
+    assert np.isnan(relative_change_ci(a, b, clusters)).all()
+
+
+def test_relative_change_does_not_discard_zero_denominator_bootstrap_samples():
+    point, low, high = relative_change_ci([0.0, 1.0], [0.0, 2.0], ["P", "Q"], n_boot=100)
+    assert point == -.5 and np.isnan(low) and np.isnan(high)
+
+
 def test_observed_as_labels_undoes_recovery():
     recovered = pd.DataFrame({"observed_qty": [3.0, 4.0], "recovered_qty": pd.array([5.0, pd.NA], dtype="Float64")})
     assert observed_as_labels(recovered)["recovered_qty"].tolist() == [3.0, 4.0]

@@ -56,3 +56,15 @@ jobs:
           python -m alembic check
       - name: Run tests
         run: python -m pytest tests ../FRESYN-ml/tests -q -ra -W error
+      - name: Build delivery image
+        working-directory: .
+        run: docker build -f FRESYN-backend/Dockerfile -t fresyn-backend:ci .
+      - name: Smoke delivery image with real ML and PostgreSQL
+        timeout-minutes: 3
+        working-directory: .
+        run: >-
+          docker run --rm --network host --cpus=2 --memory=2g --memory-swap=2g
+          -e DATABASE_URL -e OMP_NUM_THREADS=2
+          -v "$PWD/FRESYN-backend/scripts/docker_smoke.py:/smoke/smoke.py:ro"
+          -v "$PWD/FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv:/smoke/sample.csv:ro"
+          fresyn-backend:ci python /smoke/smoke.py

@@ -4,6 +4,12 @@ Hướng dẫn chuẩn bị máy để chạy được phần backend và phần
 
 > **Đã kiểm chứng tới đâu (11/11/2026):** các bước cài backend và cài `fresyn_ml` đã chạy thành công trên Windows 11 với Git Bash và Python 3.14.7. Bước cơ sở dữ liệu bằng Docker **chưa được chạy thử** trong lần kiểm tra đó, vì máy kiểm tra không có Docker; các lệnh của bước này chép từ `FRESYN-backend/README.md`. Chưa kiểm chứng trên macOS và Linux, ngoài việc CI chạy trên Ubuntu. Frontend chưa có mã nên chưa có gì để cài.
 
+**Cập nhật 12/11/2026:** đã kiểm chứng Backend–ML trên macOS ARM64/Python
+3.14.7 với PostgreSQL test Docker, và image Backend Linux ARM64 trong giới
+hạn 2 CPU/2 GiB. Nếu chạy hoàn toàn bằng Docker, xem
+[hướng dẫn hạ tầng](../../FRESYN-infra/README.md); phần venv dưới đây vẫn dùng
+cho phát triển/pytest. Bằng chứng và phạm vi ở [BE-10](../../FRESYN-backend/BE-10-handoff.md).
+
 ## 1. Cần có sẵn
 
 | Công cụ | Phiên bản | Dùng cho | Bắt buộc |

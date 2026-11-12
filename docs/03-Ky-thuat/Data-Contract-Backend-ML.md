@@ -1,6 +1,6 @@
 # Data Contract Backend–ML 0.1
 
-Nhóm FRESYN duyệt hợp đồng cho MVP ngày 11/11/2026. Hàm kiểm tra bảng đã có trong `fresyn_ml.data`. Tích hợp upload và nghiệm thu lược đồ thuộc các bước triển khai tiếp theo. [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) · [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md).
+Nhóm FRESYN duyệt hợp đồng cho MVP ngày 11/11/2026. Hiện đã có validator dùng chung, import/upload và tích hợp `run_pipeline`/`recommend`; trạng thái nghiệm thu từng bước ở [Lộ trình backend](../06-Lo-trinh/Lo-trinh-backend.md). [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md) · [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md).
 
 ## Biên giới xử lý
 
@@ -27,7 +27,7 @@ Ngày có doanh số nhưng thiếu tín hiệu cần để phục hồi đượ
 
 ## Đầu ra ML để duyệt schema BE-04
 
-Các quy tắc dưới đây là phần bổ sung để nhóm rà soát và duyệt schema BE-04, chưa phải xác nhận phê duyệt mới của cả nhóm. Chưa có hàm pipeline A/B/C hoạt động trong repo.
+Các quy tắc dưới đây được soạn cho cổng duyệt schema BE-04. BE-08 hiện đã áp dụng chúng tại biên Backend–ML; bằng chứng triển khai không thay thế điều kiện review/CI của từng PR.
 
 - ML trả một kết quả trạng thái cho mọi sản phẩm của bản chụp, kể cả khi không có phân vị. Backend ánh xạ sang một `run_product` cho mỗi sản phẩm. `result_status` mô tả dự báo phục vụ cho ngày kế tiếp: `available` là có đủ phân vị từ phương pháp chính, `fallback` là có đủ phân vị từ `fallback_baseline`, `unavailable` là không có phân vị ngày kế tiếp và phải có mã cảnh báo giải thích (ví dụ `insufficient_forecast_data`). Trạng thái phục hồi A vẫn thể hiện riêng qua `recovered_qty`, `is_censored` và `method`, không suy ra từ `result_status`.
 - Với `tomorrow`, mọi sản phẩm dùng `target_date = dataset.date_max + 1`, `forecast_origin_date = dataset.date_max`. Chỉ có một phương pháp phục vụ cho mỗi sản phẩm/lượt; phương pháp so sánh được lưu với `kind = backtest`. Khi lịch sử riêng của sản phẩm kết thúc sớm hơn ngày gốc chung, ML phải xử lý khoảng thiếu bằng quy tắc đã ghi trong cấu hình hoặc trả `unavailable` kèm cảnh báo, không đổi ngày đích riêng của sản phẩm.
@@ -55,6 +55,10 @@ Các ca nghiệm thu khi triển khai:
 - Đối soát tổng bán của 24 giờ với lượng bán ngày bằng số thập phân từ tệp, chênh lệch tuyệt đối tối đa `0.000001`. Lưu từng lượng vào `numeric(20,6)` bằng cách làm tròn gần nhất đến sáu chữ số thập phân, trường hợp đúng giữa hai mức làm tròn lên. Báo lỗi nếu kết quả vượt phạm vi kiểu lưu.
 - Khi đọc lại, mỗi lượng đã làm tròn có thể lệch tối đa `0.0000005`. Với đủ 24 giờ, biên chênh lệch sau lưu là `0.000001 + (24 + 1) × 0.0000005 = 0.0000135`. Ví dụ 24 giờ đều bán `0.1000005`, ngày bán `2.400012`: tệp đối soát đúng trước lưu. Sau lưu, tổng giờ là `2.400024`, chênh ngày `0.000012`, vẫn đạt. Dùng ví dụ này để nghiệm thu trước migration.
 
+ML tính toán bằng float. Khi đầu ra phục hồi bằng chính lượng quan sát theo biểu diễn float (sao chép hoặc chặn dưới), Backend lưu lại `Decimal` nguồn từ `sales_daily`, tránh mất chữ số ở lượng lớn. Các ước lượng khác vẫn được làm tròn và kiểm tra phạm vi/điều kiện `recovered_qty ≥ observed_qty`; không dùng quy tắc này để nhận phân vị tràn số. Không thay kiểu `numeric(20,6)` hoặc quy tắc CSV.
+
+Số giờ hết hàng chính xác chỉ có khi biết đủ mọi cờ trong khung bán. Có ít nhất một cờ True nhưng thiếu cờ khác: vẫn biết ngày có hết hàng, còn `stockout_hours_lag_1` phải là NaN. Không coi giờ thiếu là không hết hàng; cờ thiếu ngoài khung bán không ảnh hưởng tổng trong khung.
+
 **Adapter BE-06 task 2:** `app.services.csv_validation.validate_and_adapt` nhận
 kết quả reader, gọi đúng validator của `fresyn_ml.data` trên chuỗi nguồn, rồi mới
 chuyển đổi. Validator ML tự đặt ngữ cảnh Decimal cục bộ đủ chính xác để đối soát
@@ -69,8 +73,8 @@ khả năng lưu, không thêm quy tắc vào validator ML hoặc đổi ngưỡ
 `bool`/`None` và SHA-256 của tệp gốc. Tên trống thành `None`; mã và đơn vị được
 trim theo quy tắc CSV nhưng không đổi chữ hoa/thường hay số 0 đầu mã. Không có
 nhóm giờ thì `hourly` rỗng; chỉ có cờ thì lượng giờ là `None`. Chưa tự tính tổng
-giờ hết hàng khi chưa có ngữ cảnh nguồn/khung giờ bán. Adapter chưa ghi DB,
-chưa tạo cảnh báo pipeline hay endpoint upload.
+giờ hết hàng khi chưa có ngữ cảnh nguồn/khung giờ bán. Adapter là bước chuyển đổi,
+không ghi DB; service import và endpoint upload hiện đã gọi bước này.
 
 ### Đơn vị sản phẩm qua nhiều lần tải — quy tắc cho BE-04
 
@@ -81,7 +85,7 @@ Sau khi `validate_csv` chấp nhận nội dung tệp, Backend kiểm tra đơn 
 - Nếu chỉ là lỗi xuất tệp, sửa tại nguồn rồi tải lại. Nếu thực sự đổi đơn vị hoặc dùng mã cho mặt hàng khác, đối soát thủ công và cấp mã nguồn mới cho danh tính mới trong MVP; thiết lập chi phí riêng, không tự chuyển chi phí cũ. Không đổi nhãn đơn vị mà giữ nguyên số lượng để vượt kiểm tra.
 - Đổi tên không đủ để kết luận mã đã đổi ý nghĩa. Hệ thống chưa tự phát hiện được việc tái sử dụng mã nhưng giữ nguyên đơn vị; người phụ trách dữ liệu phải đối soát và dùng mã mới khi xác nhận là mặt hàng khác.
 
-Giữ mô hình `product` và `cost_setting` hiện tại, chưa thêm phiên bản sản phẩm hay API ghi đè xung đột. Phản hồi lỗi nằm trong [Backend và API](Backend-va-API.md#42-gửi-tệp-csv). BE-06 task 3 đã triển khai kiểm tra này trong `app.services.csv_import`, chưa có endpoint.
+Giữ mô hình `product` và `cost_setting` hiện tại, chưa thêm phiên bản sản phẩm hay API ghi đè xung đột. Phản hồi lỗi nằm trong [Backend và API](Backend-va-API.md#42-gửi-tệp-csv). Kiểm tra nằm trong `app.services.csv_import` và được endpoint upload BE-07 sử dụng.
 
 **Tên trên snapshot — chốt ngày 12/11/2026:** với cùng mã có tên khác nhau
 theo ngày, lấy tên không trống ở ngày mới nhất; không phụ thuộc thứ tự dòng
@@ -98,3 +102,10 @@ Backend sở hữu giao dịch và trạng thái run; ML trả kết quả cùng
 
 - Dữ liệu/ML và Backend đo lại hai bảng 73.000 dòng đủ 48 cột giờ (hợp lệ và sai hàng loạt), ghi thời gian đối chiếu giới hạn chờ của API, kiểm tra tổng lỗi và mức trần 100 chi tiết trước khi gọi đồng bộ.
 - Backend và ML đối chiếu ERD với các cột rỗng, ví dụ làm tròn và ca tải tệp → xử lý → xem dự báo → đổi chi phí → tải bộ mới lỗi → xem kết quả thành công trước. Dùng kết quả rà soát để duyệt tập bảng cần cho demo và backtest trước khi viết migration.
+
+### Kiểm chứng bổ sung sau BE-11
+
+`validate_output` đối chiếu đúng tập khóa recovered với daily, yêu cầu lượng
+quan sát/phục hồi đã biết hữu hạn, từ chối null trong bảng phân vị và mã ngoài
+đầu vào trước groupby. Đây là thực thi hợp đồng hiện có, không thêm trường.
+Chi tiết và ca tái hiện ở [rà soát tổng thể](Ra-soat-tong-the-sau-BE11.md).

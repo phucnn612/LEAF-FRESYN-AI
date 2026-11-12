@@ -178,3 +178,27 @@ def test_case_wrong_output_is_rejected(corrupt, message):
     corrupt(result)
     with pytest.raises(PipelineOutputError, match=message):
         validate_output(result, daily, CONFIG)
+
+
+@pytest.mark.parametrize("corruption", ["unknown_quantile_product", "null_quantile_method",
+    "wrong_recovered_product", "wrong_recovered_date", "infinite_recovery", "infinite_observed"])
+def test_output_boundary_rejects_foreign_keys_and_nonfinite_recovery(corruption):
+    daily, hourly = tables()
+    result = run_pipeline(daily, hourly, primary=None)
+    if corruption == "unknown_quantile_product":
+        extra = result.quantiles[result.quantiles["kind"] == "backtest"].copy()
+        extra["product_code"] = "NOT_IN_INPUT"
+        result.quantiles = pd.concat([result.quantiles, extra], ignore_index=True)
+    elif corruption == "null_quantile_method":
+        index = result.quantiles[result.quantiles["kind"] == "backtest"].index
+        result.quantiles.loc[index, "method"] = None
+    elif corruption == "wrong_recovered_product":
+        result.recovered.loc[0, "product_code"] = "NOT_IN_INPUT"
+    elif corruption == "wrong_recovered_date":
+        result.recovered.loc[0, "date"] -= 100 * DAY
+    elif corruption == "infinite_recovery":
+        result.recovered.loc[0, "recovered_qty"] = float("inf")
+    else:
+        result.recovered.loc[0, "observed_qty"] = float("inf")
+    with pytest.raises(PipelineOutputError):
+        validate_output(result, daily, CONFIG)

@@ -6,13 +6,18 @@ Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng qu
 
 > **Hiện trạng 12/11/2026:** main đã có schema/import/API BE-05–07 và pipeline ML qua PR #9. Nhánh BE-08 tích hợp ML nền, retry/công bố và recommendation, đã kiểm chứng local; scenarios/POS thật hoãn và frontend chưa triển khai. Các mục thiết kế chưa triển khai vẫn cần đọc đúng trạng thái. Xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
 
+**Cập nhật rà soát BE-11:** working tree có phần Backend BE-10/BE-11, Compose
+2 CPU/2 GiB, smoke image/CI và hướng dẫn kết nối Frontend. Bảng BE-08 bên
+dưới giữ bằng chứng lịch sử; hiện trạng mới xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md)
+và [báo cáo rà soát cuối](Ra-soat-tong-the-sau-BE11.md).
+
 ## Cách đọc nhãn trạng thái
 
 Các nhãn phân biệt thiết kế với tiến độ triển khai.
 
 | Nhãn | Nghĩa |
 |---|---|
-| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Hiện chỉ nền backend mang nhãn này, xem bảng tình trạng bên dưới. |
+| **[Đã triển khai]** | Có mã chạy được trong kho, kèm đường dẫn file làm bằng chứng. Backend và ML đã có mã; xem bằng chứng cùng phạm vi ở bảng tình trạng bên dưới. |
 | **[Đã chốt cho MVP]** | Nhóm đã duyệt thiết kế cho bản trình diễn một cửa hàng ngày 11/11/2026. Tiến độ lập trình theo dõi riêng. |
 | **[Kế hoạch]** | Nhóm đã ghi trong hồ sơ dự thi hoặc trong các tài liệu trước đó. |
 | **[Đề xuất]** | Được đưa ra lần đầu trong bộ tài liệu kỹ thuật này, kèm lý do. Chưa được nhóm xác nhận. |
@@ -29,7 +34,7 @@ Các đề xuất quan trọng được gom lại ở [Quyết định kỹ thu�
 | [Giao diện người dùng](Giao-dien-nguoi-dung.md) | Năm màn hình cần dữ liệu gì, xử lý trạng thái tải, rỗng, lỗi ra sao? |
 | [Backend và API](Backend-va-API.md) | Backend chia lớp thế nào, hợp đồng request/response, lỗi, cách gọi phần học máy? |
 | [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) | Loại dữ liệu nào lưu ở đâu, các bảng dự kiến, migration? |
-| [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) | Bản đề xuất 11 bảng nào cần nhóm duyệt trước migration? |
+| [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) | 11 bảng và các ràng buộc nào đã triển khai ở BE-05? |
 | [Data Contract Backend–ML](Data-Contract-Backend-ML.md) | Cột và giá trị thiếu đi qua Backend/ML thế nào? |
 | [Pipeline học máy](Pipeline-hoc-may.md) | Dữ liệu đi qua A, B, C thế nào, quy tắc thời gian, đặc trưng, lưu mô hình, tính tái lập? |
 | [Mô-đun A: Phục hồi nhu cầu](Mo-dun-A-Phuc-hoi-nhu-cau.md) | Ước lượng nhu cầu bị bỏ lỡ khi hết hàng bằng cách nào? |
@@ -50,7 +55,7 @@ Mọi vai trò đều đọc [Kiến trúc hệ thống](Kien-truc-he-thong.md) 
 | **AI/ML** | [Pipeline học máy](Pipeline-hoc-may.md) → [Mô-đun A](Mo-dun-A-Phuc-hoi-nhu-cau.md) → [Mô-đun B](Mo-dun-B-Du-bao-nhu-cau.md) → [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md) → [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md) | `FRESYN-ml/` |
 | **Hạ tầng** | [Bộ công nghệ](Bo-cong-nghe.md) → [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md) → [Bảo mật](Bao-mat.md) → [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) | `FRESYN-infra/`, `.github/` |
 
-## Bảng tình trạng triển khai
+## Bảng tình trạng tại mốc BE-08 (lịch sử)
 
 Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗng" nghĩa là file dài 0 byte.
 

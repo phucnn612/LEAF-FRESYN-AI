@@ -1,5 +1,8 @@
 # FRESYN backend
 
+Bàn giao mới nhất: [BE-11](BE-11-handoff.md) — Docker, smoke image/CI, cấu hình
+và checklist kết nối Frontend; nghiệm thu UI/toàn hệ thống còn chờ.
+
 ## Yêu cầu
 
 - Python 3.14, Docker Desktop và Docker Compose.
@@ -54,6 +57,11 @@ docker build -f FRESYN-backend/Dockerfile -t fresyn-backend .
 
 Dockerfile chỉ copy mã/metadata gói cần thiết; `.dockerignore` gốc loại `.env`,
 môi trường ảo và dữ liệu/mô hình ML khỏi build context.
+
+Để chạy cả Backend trong Docker với một worker, giới hạn 2 CPU/2 GiB và quy
+trình stop/restart, xem [hướng dẫn Compose Backend](../FRESYN-infra/README.md).
+Các lệnh migration/khởi tạo trong hướng dẫn đó dùng DB phát triển; bộ test
+tiếp tục dùng project/DB riêng bên dưới.
 
 ## PostgreSQL riêng cho kiểm thử database (BE-05)
 
@@ -413,3 +421,32 @@ cross-origin; restart Backend khi đổi cấu hình. Nếu Vite chạy port kh�
 **442 tests đạt: 259 Backend + 183 ML.** Frontend hiện chưa có ứng dụng, nên
 BE-09 còn chờ tích hợp và nghiệm thu trên trình duyệt; chưa có UI E2E.
 Xem [bàn giao BE-09](BE-09-handoff.md) và [PR description gộp](PR-BE08-BE09.md).
+
+## BE-10 — kiểm thử và an toàn Backend
+
+Nhánh `test/be10-backend-security` sau rà soát trước BE-11 có **474 tests đạt: 278 Backend + 196 ML**,
+gồm HTTP qua Uvicorn thật, cập nhật chi phí đồng thời và restart. Sửa multipart
+bị cắt nhưng có thể được nhận: nay trả 400/file_rejected, đóng file tạm trước
+khi import. Rà soát bổ sung sửa độ chính xác lượng phục hồi, đặc trưng cờ thiếu,
+lưu/nạp model và đánh giá trên mẫu không xác định. Schema/migration và CSV giữ nguyên;
+metadata artifact ML bổ sung `selling_hours`. Xem [báo cáo](../docs/03-Ky-thuat/Ra-soat-Backend-ML-truoc-BE11.md).
+
+Đã quét secret bằng Gitleaks và advisory cho 46 dependency công khai bằng
+pip-audit; thêm workflow CI security, chưa có kết quả GitHub cho BE-10.
+Có công cụ benchmark chỉ cho database/role `fresyn_test`, ví dụ:
+
+```bash
+FRESYN_TEST_DATABASE_URL='postgresql+psycopg://fresyn_test:fresyn_test_local@127.0.0.1:55433/fresyn_test' \
+  .venv/bin/python scripts/benchmark_backend.py --case smoke
+```
+
+Chạy sau pytest đã áp dụng migration test. Case `smoke` đo HTTP/ML trên 400
+dòng; `import73k` và `import73k-hourly` đo import service tới commit, không
+chạy ML. Công cụ dùng macOS/Linux và tự dọn cửa hàng test do nó tạo.
+Người phụ trách chọn đo trước, chưa đặt SLA mới; UI E2E chờ Frontend.
+Sau rà soát đã build/kiểm chứng image và stop/up Compose 2 CPU/2 GiB, gồm
+luồng HTTP 73.000 dòng/24 cờ giờ (đỉnh cgroup 1,92 GiB, sát giới hạn). ML riêng
+72.750 dòng/750 SKU mẫu nhân bản mất 16,07 giây trong Docker. QĐ-04 đã được
+người phụ trách chốt cho MVP; chưa thêm ngắt cứng riêng từng run ML.
+Số đo, cách chạy đầy đủ và điều kiện review ở [bàn giao BE-10](BE-10-handoff.md),
+description chuẩn bị sẵn ở [PR-BE10.md](PR-BE10.md). Chưa commit/push BE-10.

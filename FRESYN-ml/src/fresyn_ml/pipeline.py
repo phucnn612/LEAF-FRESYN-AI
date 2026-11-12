@@ -291,6 +291,10 @@ def validate_output(result: PipelineResult, daily: pd.DataFrame, config: Pipelin
             problems.append(f"{row.product_code}: available needs the primary method")
 
     quantiles = result.quantiles
+    if quantiles[QUANTILE_COLUMNS].isna().any().any():
+        problems.append("quantiles must not contain null keys or values")
+    if not set(quantiles["product_code"]) <= expected:
+        problems.append("quantiles contain products outside input")
     tomorrow = quantiles[quantiles["kind"] == TOMORROW]
     served = products[products["result_status"] != UNAVAILABLE].set_index("product_code")["method"]
     groups = tomorrow.groupby("product_code")["method"].agg(lambda m: set(m))
@@ -321,7 +325,15 @@ def validate_output(result: PipelineResult, daily: pd.DataFrame, config: Pipelin
     recovered = result.recovered
     if len(recovered) != len(daily) or recovered.duplicated(["product_code", "date"]).any():
         problems.append("recovered must have one row per daily row")
+    if set(map(tuple, recovered[["product_code", "date"]].to_numpy())) != set(
+        map(tuple, daily[["product_code", "date"]].to_numpy())
+    ):
+        problems.append("recovered keys must match input product-days")
+    if not np.isfinite(recovered["observed_qty"].to_numpy(dtype=float)).all():
+        problems.append("observed_qty must be finite")
     known = recovered["recovered_qty"].notna()
+    if not np.isfinite(recovered.loc[known, "recovered_qty"].to_numpy(dtype=float)).all():
+        problems.append("known recovered_qty must be finite")
     if (recovered.loc[known, "recovered_qty"].astype(float) < recovered.loc[known, "observed_qty"] - 1e-9).any():
         problems.append("recovered_qty below observed_qty")
     if problems:
