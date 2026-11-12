@@ -1,5 +1,7 @@
 # FRESYN backend
 
+Mã Backend hiện tại đã có trên `main` từ PR #11 (`ffe2a42`). Các mục BE-05–10 bên dưới ghi lại từng mốc triển khai.
+
 Bàn giao mới nhất: [BE-11](BE-11-handoff.md) — Docker, smoke image/CI, cấu hình
 và checklist kết nối Frontend; nghiệm thu UI/toàn hệ thống còn chờ.
 
@@ -432,7 +434,7 @@ lưu/nạp model và đánh giá trên mẫu không xác định. Schema/migrati
 metadata artifact ML bổ sung `selling_hours`. Xem [báo cáo](../docs/03-Ky-thuat/Ra-soat-Backend-ML-truoc-BE11.md).
 
 Đã quét secret bằng Gitleaks và advisory cho 46 dependency công khai bằng
-pip-audit; thêm workflow CI security, chưa có kết quả GitHub cho BE-10.
+pip-audit. Workflow security có trong `.github/workflows/security-checks.yml`.
 Có công cụ benchmark chỉ cho database/role `fresyn_test`, ví dụ:
 
 ```bash

@@ -194,16 +194,18 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **8a. Dựng với dữ liệu giả** (làm được ngay khi hợp đồng API được duyệt):
 
-- [ ] Khởi tạo dự án, lớp gọi API tách riêng, kiểu dữ liệu theo ví dụ JSON trong tài liệu.
-- [ ] Màn hình 1 (nhập CSV), 2 (chọn mặt hàng), 4 (gợi ý nhập và đổi chi phí), theo thứ tự đó.
-- [ ] Đủ ba trạng thái tải, rỗng, lỗi cho mọi khối dữ liệu.
+- [x] Khởi tạo dự án, lớp gọi API tách riêng, kiểu dữ liệu sinh từ OpenAPI.
+- [x] Màn hình 1 (nhập CSV), 2 (chọn mặt hàng), 4 (gợi ý nhập và đổi chi phí), theo thứ tự đó.
+- [x] Đủ ba trạng thái tải, rỗng, lỗi cho mọi khối dữ liệu.
 
 **8b. Nối API thật:**
 
-- [ ] Thay dữ liệu giả bằng API, hỏi trạng thái lượt xử lý định kỳ.
-- [ ] Màn hình 3 (phân tích hết hàng) và 5 (so sánh kịch bản) nếu còn thời gian.
+- [x] Thay dữ liệu giả bằng API, hỏi trạng thái lượt xử lý định kỳ.
+- [x] Màn hình 3 (phân tích hết hàng). Màn hình 5 (so sánh kịch bản) được hoãn cùng API scenarios.
 
 **Xong khi:** trên trình duyệt, người dùng tải tệp, chọn mặt hàng và đổi chi phí để xem “Mức hàng nên có cho ngày …” qua API thật. Sau khi một lượt xử lý mới thất bại, người dùng vẫn xem được kết quả thành công trước đó.
+
+**Bằng chứng (12/11/2026):** bằng chứng ở [bàn giao Frontend](../../FRESYN-frontend/FE-handoff.md), gồm luồng từ CSV tới lưu chi phí trên Backend thật và ca lượt mới bị gián đoạn. Phase chưa chuyển sang "Xong" vì còn chờ nhóm xác nhận.
 
 **Đọc trước:** [Giao diện người dùng](../03-Ky-thuat/Giao-dien-nguoi-dung.md).
 

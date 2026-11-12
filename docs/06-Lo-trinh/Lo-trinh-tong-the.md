@@ -89,7 +89,7 @@ Hai phase có màu vàng vì mỗi phase chia đôi: phần tối thiểu là b�
 | 5 | Lát mỏng xuyên suốt | Một lệnh: CSV → A → phân vị → C → lượng nhập | ML | Bắt buộc |
 | 6 | Mô-đun B | LightGBM phân vị, ba phương pháp cơ sở, đo thời gian | ML | Nên có |
 | 7 | Backend | Bảng dữ liệu, tải tệp, lượt xử lý, API | Backend | Bắt buộc |
-| 8 | Frontend | Năm màn hình, nối API thật | Frontend | Bắt buộc (màn 1, 2, 4), nên có (màn 3, 5) |
+| 8 | Frontend | Nối API thật cho nhập CSV, sản phẩm và gợi ý nhập | Frontend | Bắt buộc (màn 1, 2, 4), nên có (màn 3); màn 5 hoãn |
 | 9 | Đóng gói và dự thi | Docker Compose, hướng dẫn chạy, số liệu, slide, video | Hạ tầng, cả nhóm | Bắt buộc |
 | 10 | Khảo sát cửa hàng | Dữ liệu POS thật, các quy tắc nghiệp vụ được chốt | Cả nhóm | Sau MVP |
 | 11 | Thí điểm | Số đo vận hành đầu tiên ở cửa hàng thật | Cả nhóm | Sau MVP |
@@ -211,7 +211,7 @@ Mỗi phase giao một thứ dùng được ngay, và để sẵn một chỗ n�
 | Phase backend ([chi tiết](Lo-trinh-backend.md)) | Tương ứng trong lộ trình chung | Ghi chú |
 |---|---|---|
 | 01 Foundation | Phase 0 (phần backend) | Đã rà soát và gộp vào `main` ngày 11/11/2026. Docker và PostgreSQL chưa được chạy thử trong lần rà soát đó. |
-| 02 Requirements and ERD | Phase 1 và đầu Phase 7 | ERD là đề xuất chưa duyệt. |
+| 02 Requirements and ERD | Phase 1 và đầu Phase 7 | Schema nghiệp vụ đã triển khai ở BE-05. |
 | 03 Data exploration | Phase 1 | Cùng một việc. Nên làm **một lần**, không làm hai lần ở hai mảng. |
 | 04 Finalize schema | Cổng giữa Phase 1 và Phase 7 | Áp dụng hợp đồng MVP và duyệt schema bằng luồng trình diễn và backtest. |
 | 05 Database implementation | Phase 7 | |
@@ -262,12 +262,12 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 
 | Phase | Trạng thái | Bằng chứng / ghi chú | Người phụ trách |
 |---|---|---|---|
-| 0 | Chờ rà soát | Nền backend đã vào `main` (commit `ef54c6b`): một endpoint `/health`, cấu hình cơ sở dữ liệu, 1 bài test chạy qua, Compose có PostgreSQL. Gói `fresyn_ml` cài được và pytest chạy xanh. CI chạy pytest của cả backend và ML, xanh trên `main` (12/11/2026). [Quy ước đóng góp](../05-Huong-dan/Quy-uoc-dong-gop.md) đã chốt các điểm kỹ thuật ngày 12/11/2026. **Còn chờ:** hai thành viên còn lại xác nhận quy ước; Docker và PostgreSQL chưa chạy thử. | Chưa ghi |
-| 1 | Chờ rà soát | Có từ điển, CSV 0.1, audit mẫu 50 chuỗi, fixture và 6 test validator ban đầu. Còn cập nhật validator theo đặc tả đã duyệt, đo hiệu năng và kiểm tra cờ theo giờ trên mẫu mở rộng. | Backend và ML |
-| 2 đến 6 | Chưa bắt đầu | Các gói trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. | Chưa ghi |
-| 7 | Chưa bắt đầu | Chỉ có nền backend ở Phase 0; [lộ trình backend](Lo-trinh-backend.md). Schema chưa duyệt. | Backend |
-| 8 | Chưa bắt đầu | `FRESYN-frontend/package.json` rỗng. | Chưa ghi |
-| 9 | Chưa bắt đầu | | Chưa ghi |
+| 0 | Chờ rà soát | Backend, ML, PostgreSQL và Compose đã có. Có bằng chứng local cho DB và Docker ở [BE-11](../../FRESYN-backend/BE-11-handoff.md). | Nhóm |
+| 1 | Chờ rà soát | Có CSV 0.1, validator, fixture, kiểm tra theo giờ trên mẫu và số đo import 73.000 dòng. Mapping POS thật thuộc Phase 10. | Backend và ML |
+| 2 đến 6 | Chờ rà soát | Mã ML-01–12 đã vào main qua PR #9, gồm chỉ số, A/B/C, pipeline và backtest. Xem [lộ trình ML](Lo-trinh-ML.md) và báo cáo thực nghiệm. | ML |
+| 7 | Chờ rà soát | Schema, CSV import, API và tích hợp ML đã có trên main. Xem [lộ trình backend](Lo-trinh-backend.md). | Backend |
+| 8 | Chưa bắt đầu | Frontend có khung thư mục. Backend có CORS và [hợp đồng tích hợp](../03-Ky-thuat/Giao-dien-nguoi-dung.md) cho bốn màn hình ưu tiên. | Frontend |
+| 9 | Chưa bắt đầu | Có demo API và Compose Backend local. Demo trình duyệt và nghiệm thu toàn hệ thống chờ Frontend. | Chưa ghi |
 | 10, 11 | Chưa bắt đầu | Xem [Khảo sát cửa hàng](Khao-sat-cua-hang.md) và [Thí điểm](Thi-diem.md). | Chưa ghi |
 | 12 đến 15 | Chưa bắt đầu | Xem [Giai đoạn mở rộng](Giai-doan-mo-rong.md). | Chưa ghi |
 

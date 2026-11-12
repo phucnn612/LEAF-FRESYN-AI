@@ -1,6 +1,6 @@
 # Kiểm thử và triển khai
 
-> **Trạng thái 12/11/2026:** BE-05–07 và ML đã có trên main; BE-08/Backend BE-09 nằm trong PR #10. Nhánh BE-10 sau [rà soát trước BE-11](Ra-soat-Backend-ML-truoc-BE11.md) có **278 Backend + 196 ML tests đạt local**, gồm Uvicorn HTTP thật/PostgreSQL và kiểm thử theo thời gian của ML. Có benchmark, quét secret/dependency và workflow security mới; chưa có CI/review cho BE-10 hoặc UI E2E. Frontend chưa có ứng dụng. Chi tiết và giới hạn bằng chứng ở [bàn giao BE-10](../../FRESYN-backend/BE-10-handoff.md); lệnh chạy ở [README Backend](../../FRESYN-backend/README.md).
+> **Trạng thái 12/11/2026:** `main` tại `ffe2a42` có kiểm thử Backend–ML, benchmark, kiểm tra bảo mật và smoke image với ML thật/PostgreSQL. [Rà soát sau BE-11](Ra-soat-tong-the-sau-BE11.md) ghi nhận 480 test đạt local. UI E2E và nghiệm thu toàn hệ thống chờ Frontend.
 
 **Bổ sung cùng ngày:** QĐ-04 được người phụ trách chốt cho MVP. Đã build và
 kiểm chứng Docker Backend 2 CPU/2 GiB, gồm HTTP/ML/DB và dừng/khởi động lại;
@@ -125,13 +125,13 @@ kiểm tra dependency/migration và chạy cả Backend + ML pytest trên Postgr
 ML còn có workflow riêng. BE-10 thêm `security-checks.yml`: Gitleaks rule mặc
 định trên lịch sử Git và pip-audit cho 46 dependency công khai đã khóa; gói
 local `fresyn-ml` kiểm tra bằng source/tests, không tra PyPI. Workflow chạy trên
-PR và push `main`. Các lệnh security đã đạt local; chưa có kết quả GitHub cho
-BE-10. Kiểm tra kiểu/Vitest Frontend vẫn chưa triển khai.
+PR và push `main`. Các lệnh security đã đạt ở lần kiểm tra local ghi trong bàn giao BE-10.
+Kiểm tra kiểu/Vitest Frontend chưa triển khai.
 
 BE-11 bổ sung build image và smoke HTTP/ML/PostgreSQL thật trong workflow
 Backend, giới hạn 2 CPU/2 GiB. Script chỉ dùng DB/role `fresyn_test` và tự dọn
 cửa hàng test; xem [cách chạy](../../FRESYN-backend/BE-11-handoff.md). Đã đạt local,
-chưa có kết quả job GitHub mới.
+kết quả từng lần chạy xem trong GitHub Actions.
 
 Không đưa đánh giá mô hình vào CI. Nó cần bộ dữ liệu lớn và chạy lâu.
 

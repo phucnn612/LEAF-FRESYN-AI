@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> **Trạng thái.** Nhóm đã chốt kiến trúc MVP một cửa hàng. Backend gọi `fresyn_ml` như thư viện, lưu dữ liệu vận hành và phân vị trong PostgreSQL. Hiện repo có nền backend. [Bảng tình trạng triển khai](README.md#bảng-tình-trạng-triển-khai).
+> **Trạng thái.** Backend–ML đã triển khai luồng một cửa hàng với PostgreSQL. Sơ đồ có cả Frontend dự kiến. Xem [bảng tình trạng triển khai](README.md#bảng-tình-trạng-triển-khai).
 
 ## 1. Hệ thống trong một đoạn
 
@@ -15,26 +15,23 @@ flowchart LR
     BE["Backend API<br/>FastAPI<br/>FRESYN-backend/"]
     ML["Thư viện fresyn_ml<br/>A, B, C<br/>FRESYN-ml/"]
     DB[("Cơ sở dữ liệu<br/>dữ liệu vận hành")]
-    FS[("Kho tệp<br/>CSV gốc, mô hình")]
     RES["Nghiên cứu ngoại tuyến<br/>notebook, script<br/>FreshRetailNet-50K"]
 
     U --> FE
     FE -- "HTTP/JSON" --> BE
     BE -- "gọi hàm Python" --> ML
     BE --> DB
-    BE --> FS
     RES -- "dùng chung mã" --> ML
     RES -. "cấu hình mô hình đã chọn" .-> ML
 ```
 
 | Thành phần | Chịu trách nhiệm | Không làm | Vị trí | Trạng thái |
 |---|---|---|---|---|
-| **Frontend** | Hiển thị năm màn hình, kiểm tra biểu mẫu ở mức cơ bản, gọi API, vẽ biểu đồ. | Không tính lượng nhập, không tự suy ra nhu cầu. Mọi con số nghiệp vụ lấy từ API. | `FRESYN-frontend/` | [Kế hoạch] React. Chưa có mã. |
-| **Backend API** | Nhận và kiểm tra CSV, lưu dữ liệu, điều phối lượt xử lý, trả kết quả, giữ cài đặt chi phí. | Không chứa công thức phục hồi, dự báo hay newsvendor. Các công thức đó nằm trong `fresyn_ml`. | `FRESYN-backend/app/` | [Kế hoạch] FastAPI. Đã có nền (`/health`), chưa có nghiệp vụ. |
-| **Thư viện `fresyn_ml`** | Toàn bộ logic A, B, C, tạo đặc trưng và đánh giá. Nhận và trả DataFrame hoặc kiểu dữ liệu thuần Python. | Không biết gì về HTTP, cơ sở dữ liệu hay người dùng. | `FRESYN-ml/src/fresyn_ml/` | [Kế hoạch] cấu trúc gói. Chưa có mã. |
-| **Cơ sở dữ liệu** | Lưu dữ liệu vận hành: mặt hàng, lịch sử bán đã nhập, kết quả phục hồi, phân vị dự báo, chi phí. | Không lưu bộ dữ liệu nghiên cứu. | Chưa có | [Đề xuất] xem [Lưu trữ dữ liệu](Luu-tru-du-lieu.md) |
-| **Kho tệp** | Giữ tệp CSV gốc và tệp mô hình đã huấn luyện. | | Chưa có | [Đề xuất] |
-| **Nghiên cứu ngoại tuyến** | Thử nghiệm trên FreshRetailNet-50K để chọn phương pháp và siêu tham số, tạo bảng số cho báo cáo. | Không phục vụ người dùng. Không chạy trong ứng dụng. | `FRESYN-ml/notebooks/`, `scripts/`, `reports/` | [Kế hoạch] Chưa có mã. |
+| **Frontend** | Hiển thị bốn màn hình ưu tiên, kiểm tra biểu mẫu ở mức cơ bản, gọi API, vẽ biểu đồ. | Không tính lượng nhập, không tự suy ra nhu cầu. Mọi con số nghiệp vụ lấy từ API. | `FRESYN-frontend/` | [Kế hoạch] React. Chưa có mã. |
+| **Backend API** | Nhận CSV, điều phối run, công bố snapshot, trả gợi ý và lưu chi phí. | Công thức A/B/C nằm trong `fresyn_ml`. | `FRESYN-backend/app/` | [Đã triển khai] FastAPI. |
+| **Thư viện `fresyn_ml`** | Logic A/B/C, tạo đặc trưng và đánh giá. | Không phụ thuộc HTTP hay cơ sở dữ liệu. | `FRESYN-ml/src/fresyn_ml/` | [Đã triển khai] Pipeline và các mô-đun. |
+| **Cơ sở dữ liệu** | Lưu dữ liệu bán, run, nhu cầu phục hồi, phân vị và chi phí. | Bộ nghiên cứu gốc tải riêng. | `FRESYN-backend/app/models/` | [Đã triển khai] PostgreSQL và migration `0001`. |
+| **Nghiên cứu ngoại tuyến** | Thử nghiệm và lập báo cáo trên FreshRetailNet-50K. | Chạy riêng với luồng API. | `FRESYN-ml/scripts/`, `FRESYN-ml/reports/` | [Đã triển khai] Script và báo cáo. |
 
 Hai ranh giới quan trọng nhất:
 
@@ -51,7 +48,7 @@ Backend gọi trực tiếp thư viện `fresyn_ml`. A và B chạy nền trong 
 | Tiến trình worker riêng + hàng đợi | Tách tải nặng khỏi API, chạy lại được khi lỗi. | Thêm Redis hoặc RabbitMQ, thêm một thứ để triển khai và theo dõi. | Để sau, khi có nhiều cửa hàng hoặc lượt xử lý kéo dài. |
 | Dịch vụ ML riêng (HTTP) | Mở rộng độc lập. | Phải thiết kế thêm một API nội bộ, phiên bản, xác thực giữa dịch vụ. | Không cần ở quy mô này. |
 
-Tài liệu FastAPI nêu rằng `BackgroundTasks` hợp với việc nhỏ chạy cùng tiến trình, còn tính toán nền nặng thì nên cân nhắc công cụ như Celery ([FastAPI, Background Tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/)). Lượt xử lý của Fresyn nằm giữa hai mức đó. Thời gian chạy thực tế **chưa được đo**. Nếu đo thấy lượt xử lý kéo dài hoặc làm API đứng, chuyển sang phương án worker. Vì backend chỉ gọi một hàm điều phối duy nhất của `fresyn_ml`, việc chuyển này không đụng tới logic A, B, C.
+Thời gian và bộ nhớ của các lượt xử lý đã được đo local trong [bàn giao BE-10](../../FRESYN-backend/BE-10-handoff.md). Cần đo trên máy và tải đích khi cân nhắc tách worker.
 
 Khi backend khởi động lại, đánh dấu các lượt `queued` hoặc `running` còn dang dở là `failed`. Chạy lại tạo ID mới. Kết quả đã công bố vẫn phục vụ người dùng cho đến khi một lượt khác thành công.
 
@@ -98,19 +95,19 @@ sequenceDiagram
 |---|---|---|---|
 | 1. Tải CSV | Người dùng chọn tệp, frontend gửi lên. | Frontend → Backend | Không |
 | 2. Kiểm tra dữ liệu | Kiểm tra cột bắt buộc, kiểu, định dạng ngày, khóa trùng. Sai thì trả lỗi ngay, không lưu gì. | Backend, theo quy tắc ở [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md) | Không |
-| 3. Lưu trữ | Lưu tệp gốc và các dòng bán hàng, tạo một lượt xử lý. | Backend → CSDL, kho tệp | Không |
+| 3. Lưu trữ | Lưu dòng bán hàng, tên tệp và mã băm; tạo lượt xử lý. | Backend → PostgreSQL | Không |
 | 4. A: phục hồi | Ước lượng nhu cầu cho những ngày có giờ hết hàng. | `fresyn_ml.recovery` | Có (chạy nền) |
-| 5. B: dự báo | Tạo đặc trưng, huấn luyện, dự báo các mức phân vị cho ngày mai, chạy backtest cho màn hình so sánh. | `fresyn_ml.features`, `forecast`, `evaluation` | Có (chạy nền) |
+| 5. B: dự báo | Tạo đặc trưng, huấn luyện, dự báo các mức phân vị cho ngày mai, chạy backtest theo cấu hình. | `fresyn_ml.features`, `forecast`, `evaluation` | Có (chạy nền) |
 | 6. C: quyết định | Từ chi phí và các phân vị đã lưu, tính lượng nhập. | `fresyn_ml.decision` | **Không.** Chỉ là phép tính số học. |
 | 7. Hiển thị | Lượng nhập, mức phân vị đã chọn, lời giải thích. | Frontend | Không |
 | 8. Đổi chi phí | Lặp lại bước 6 và 7 với chi phí mới. | Backend + Frontend | **Không** |
-| 9. Tải tệp mới | Lặp lại từ bước 1. Đây là lúc duy nhất A và B chạy lại. | | Có |
+| 9. Tải tệp mới hoặc chạy lại | Upload tạo dataset và run mới. Retry tạo run mới cho dataset hiện có. | Backend | Có |
 
 ### Vì sao đổi chi phí không cần chạy lại mô hình
 
 Mô-đun B trả một dãy phân vị. Backend lưu dãy cùng ngày gốc, ngày đích và phương pháp. Khi chi phí đổi, mô-đun C tra lại dãy đã lưu để tính mức hàng nên có. ML chọn các mức cụ thể qua backtest. [Mô-đun C](Mo-dun-C-Quyet-dinh-nhap-hang.md).
 
-Màn hình so sánh kịch bản hoạt động cùng cách: backtest lưu các phân vị dự báo cho từng ngày lịch sử, đổi chi phí thì chỉ cộng lại chi phí mô phỏng.
+Màn hình so sánh kịch bản được hoãn. Pipeline có backtest; API gợi ý đọc phân vị ngày đích đã công bố.
 
 ## 5. Việc nào chạy lúc nào
 
@@ -118,7 +115,7 @@ Màn hình so sánh kịch bản hoạt động cùng cách: backtest lưu các 
 |---|---|---|---|
 | **Nghiên cứu ngoại tuyến** | Thử các cách phục hồi, so sánh mô hình, chọn siêu tham số và danh sách đặc trưng trên FreshRetailNet-50K. Kết quả là một tệp cấu hình mô hình và các bảng số trong `04-Thuc-nghiem`. | Máy của thành viên phụ trách ML | Theo đợt thử nghiệm |
 | **Khi tải CSV** | Kiểm tra tệp (đồng bộ). Sau đó chạy nền: A → đặc trưng → huấn luyện B trên dữ liệu của cửa hàng → dự báo phân vị ngày mai → backtest. | Backend | Mỗi lần tải tệp |
-| **Khi người dùng xem hoặc đổi chi phí** | C: tra phân vị và tính lượng nhập. Cộng chi phí mô phỏng cho màn hình so sánh. | Backend | Mỗi yêu cầu, phải nhanh |
+| **Khi người dùng xem hoặc đổi chi phí** | C: tra phân vị và tính lượng nhập. | Backend | Mỗi yêu cầu, phải nhanh |
 | **Theo lịch** | Không có trong MVP. Dữ liệu mới chỉ vào hệ thống khi người dùng tải tệp, nên không có gì để chạy định kỳ. | | |
 
 **[Đã chốt cho MVP]** Mô hình B huấn luyện trên dữ liệu cửa hàng sau mỗi upload, người phụ trách Backend–ML xác nhận ngày 12/11/2026. Cấu hình/phương pháp lấy từ nghiên cứu; không dùng model FreshRetailNet huấn luyện sẵn để phục vụ trực tiếp. Lý do và phương án thay thế nằm ở [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận) và [QĐ-04](Quyet-dinh-ky-thuat.md).

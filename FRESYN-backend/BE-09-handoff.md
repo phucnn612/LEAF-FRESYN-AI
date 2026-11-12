@@ -112,10 +112,10 @@ FRESYN_TEST_DATABASE_URL='postgresql+psycopg://fresyn_test:fresyn_test_local@127
 
 ## Điều kiện còn lại để đóng BE-09
 
-- [ ] Frontend có ứng dụng chạy được, xác nhận origin/base URL với Backend.
-- [ ] Trên trình duyệt: upload mẫu, theo dõi đúng run, chọn mặt hàng, xem demand/
+- [x] Frontend có ứng dụng chạy được, xác nhận origin/base URL với Backend ([bằng chứng](../FRESYN-frontend/FE-handoff.md)).
+- [x] Trên trình duyệt: upload mẫu, theo dõi đúng run, chọn mặt hàng, xem demand/
   stockouts/recommendation, xem thử và lưu chi phí qua API thật.
-- [ ] Hiển thị đúng trạng thái loading/rỗng/lỗi, null/0, fallback/unavailable và
+- [x] Hiển thị đúng trạng thái loading/rỗng/lỗi, null/0, fallback/unavailable và
   cảnh báo; khi lượt mới lỗi vẫn xem được kết quả thành công trước đó.
 - [ ] Chặn hiển thị dữ liệu trộn giữa các dataset/run khi công bố hoặc retry.
 - [ ] Backend và Frontend review hợp đồng và bằng chứng; CI xanh, PR có review.

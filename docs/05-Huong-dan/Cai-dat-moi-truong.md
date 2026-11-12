@@ -2,7 +2,7 @@
 
 Hướng dẫn chuẩn bị máy để chạy được phần backend và phần học máy. Sau khi cài xong, xem [Chạy dự án](Chay-du-an.md).
 
-> **Đã kiểm chứng tới đâu (11/11/2026):** các bước cài backend và cài `fresyn_ml` đã chạy thành công trên Windows 11 với Git Bash và Python 3.14.7. Bước cơ sở dữ liệu bằng Docker **chưa được chạy thử** trong lần kiểm tra đó, vì máy kiểm tra không có Docker; các lệnh của bước này chép từ `FRESYN-backend/README.md`. Chưa kiểm chứng trên macOS và Linux, ngoài việc CI chạy trên Ubuntu. Frontend chưa có mã nên chưa có gì để cài.
+> **Bằng chứng hiện có:** cài Backend và ML từng được kiểm tra trên Windows 11 với Python 3.14.7. PostgreSQL, migration và image Backend đã có bằng chứng kiểm thử ở [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md). Frontend hiện chỉ có khung thư mục, chưa cần cài Node.js.
 
 **Cập nhật 12/11/2026:** đã kiểm chứng Backend–ML trên macOS ARM64/Python
 3.14.7 với PostgreSQL test Docker, và image Backend Linux ARM64 trong giới
@@ -83,7 +83,9 @@ cp .env.example .env
 
 Tệp `.env` chứa địa chỉ cơ sở dữ liệu ở máy bạn và **không được đưa lên git**. Giá trị mẫu chỉ dùng cho máy cá nhân.
 
-**Cài xong khi:** pytest không lỗi; để kiểm chứng đủ 278 tests Backend cần URL PostgreSQL test theo README Backend. Chạy thiếu DB và bị skip chưa chứng minh cả bộ đạt.
+**Cài xong khi:** smoke test API sau đây chạy qua.
+
+Để kiểm chứng đủ 278 tests Backend cần URL PostgreSQL test theo README Backend. Chạy thiếu DB và bị skip chưa chứng minh cả bộ đạt.
 
 ```bash
 python -m pytest tests/test_health.py
@@ -117,7 +119,7 @@ python -m pytest
 
 ## 5. Cơ sở dữ liệu (khi cần)
 
-Chỉ cần khi bạn làm phần backend có đọc ghi dữ liệu. Bài test hiện có và endpoint `/health` **không cần** cơ sở dữ liệu.
+Cần PostgreSQL cho API nghiệp vụ và kiểm thử tích hợp. Smoke test `/health` không cần kết nối DB.
 
 Từ thư mục gốc của kho, với Docker Desktop đang chạy:
 
@@ -133,7 +135,7 @@ Sau đó, trong `FRESYN-backend` với môi trường ảo đã kích hoạt:
 alembic upgrade head
 ```
 
-Migration `0001` tạo 11 bảng nghiệp vụ. Lệnh này thay đổi schema của DB trong DATABASE_URL; bộ nghiệm thu cô lập dùng DB test riêng.
+Migration `0001` tạo 11 bảng nghiệp vụ. Lệnh này thay đổi schema của DB trong DATABASE_URL; bộ nghiệm thu cô lập dùng DB test riêng. Tiếp theo tạo cửa hàng và cấu hình `STORE_ID` theo [Chạy dự án](Chay-du-an.md#2-chạy-backend). Dùng [Compose test riêng](../../FRESYN-backend/README.md#postgresql-riêng-cho-kiểm-thử-database-be-05) cho pytest tích hợp.
 
 ## 6. Lỗi thường gặp
 

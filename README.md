@@ -2,11 +2,11 @@
 
 Fresyn AI giúp chủ cửa hàng thực phẩm tươi trả lời câu hỏi lặp lại mỗi ngày: **"Ngày mai nên nhập bao nhiêu cho từng mặt hàng?"**
 
-Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu ngày mai và đề xuất lượng nhập theo chi phí nhập dư và nhập thiếu do cửa hàng đặt. Chủ cửa hàng xem lý do, điều chỉnh chi phí dư/thiếu để xem gợi ý và tự quyết định. API kịch bản hiện được hoãn trong MVP.
+Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu cho ngày liền sau ngày cuối trong dữ liệu và đề xuất mức hàng nên có theo chi phí dư và thiếu. API đã hỗ trợ xem gợi ý và thử cặp chi phí khác. Giao diện cho chủ cửa hàng đang ở bước thiết kế.
 
 Dự án dự thi **AI in Economics 2026**, Trường Đại học Công nghệ Kỹ thuật TP.HCM.
 
-> **Tình trạng (12/11/2026):** main có BE-05–07 và ML qua PR #9. Nhánh BE-08 tích hợp CSV → ML nền → PostgreSQL → recommendation, đã kiểm chứng local; phần Backend BE-09 có CORS và kiểm thử contract, còn chờ Frontend. Scenarios và POS thật hoãn. Xem [bàn giao BE-08](FRESYN-backend/BE-08-handoff.md), [bàn giao BE-09](FRESYN-backend/BE-09-handoff.md) và [bảng theo dõi](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
+> **Tình trạng (12/11/2026):** Backend và ML đã chạy được luồng CSV mẫu → xử lý nền → công bố kết quả trong PostgreSQL → gợi ý nhập qua API. `main` đã có mã Backend–ML và hạ tầng bàn giao đến BE-11 qua PR #11 (`ffe2a42`). Frontend mới có khung thư mục. So sánh kịch bản và tích hợp POS thật được hoãn. Xem [bàn giao BE-11](FRESYN-backend/BE-11-handoff.md) và [lộ trình tổng thể](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
 
 ## Hệ thống làm gì
 
@@ -35,9 +35,9 @@ Giải thích đầy đủ ở [Tổng quan dự án](docs/01-Tong-quan/Tong-qua
 
 | Thư mục | Nội dung | Tình trạng |
 |---|---|---|
-| `FRESYN-ml/` | Gói Python `fresyn_ml`: dữ liệu, A/B/C và đánh giá | PR #9 có pipeline, LightGBM phân vị, recommendation và 169 tests; bằng chứng thực nghiệm trong docs |
-| `FRESYN-backend/` | API bằng FastAPI | BE-07 đã merge; nhánh BE-08 có pipeline nền, retry, công bố, recommendation và CORS BE-09. [Bàn giao](FRESYN-backend/BE-09-handoff.md) |
-| `FRESYN-frontend/` | Giao diện web bằng React | Chưa có mã |
+| `FRESYN-ml/` | Gói Python `fresyn_ml`: dữ liệu, A/B/C và đánh giá | Có pipeline, LightGBM phân vị, phương pháp dự phòng và backtest. [Cách chạy](FRESYN-ml/README.md) |
+| `FRESYN-backend/` | API FastAPI | Có upload CSV, xử lý nền, retry, công bố kết quả, sản phẩm, chi phí và gợi ý nhập. [Hợp đồng API](docs/03-Ky-thuat/Backend-va-API.md) |
+| `FRESYN-frontend/` | Khung thư mục cho ứng dụng React | Chưa có ứng dụng hoặc lệnh chạy. [Thiết kế giao diện](docs/03-Ky-thuat/Giao-dien-nguoi-dung.md) |
 | `FRESYN-infra/` | Docker Compose | PostgreSQL + overlay Backend local, [cách chạy](FRESYN-infra/README.md) |
 | `docs/` | Tài liệu | Xem [mục lục](docs/README.md) |
 
