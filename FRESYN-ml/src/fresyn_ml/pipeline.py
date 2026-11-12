@@ -40,6 +40,7 @@ from fresyn_ml.evaluation.backtest import (
     rolling_backtest,
 )
 from fresyn_ml.features import demand_labels
+from fresyn_ml.forecast.quantile_model import LightGBMQuantile
 from fresyn_ml.recovery import RecoveryConfig, load_recovery_config, recover_demand
 
 METADATA_VERSION = "1"
@@ -99,13 +100,27 @@ def load_pipeline_config(path: Path = DATA_CONFIG.parent / "model.yaml") -> Pipe
 
 
 class Forecaster(Protocol):
-    """Primary method (module B, ML-09). Gets demand labels dated on or before ``origin``."""
+    """Primary method (module B). ``LightGBMQuantile`` is the implementation."""
 
     method: str
 
-    def forecast(self, labels: pd.DataFrame, origin: pd.Timestamp, levels: Sequence[float]) -> dict[str, list[float]]:
-        """Return quantile values (one per level) for each product it can forecast."""
+    def forecast(
+        self,
+        recovered: pd.DataFrame,
+        hourly: pd.DataFrame,
+        train_end: pd.Timestamp,
+        targets: Sequence[pd.Timestamp],
+        levels: Sequence[float],
+    ) -> dict[tuple[str, pd.Timestamp], list[float]]:
+        """Learn from target days up to ``train_end``; return quantiles per (product, target)."""
         ...
+
+    def describe(self) -> dict:
+        """Settings, plus ``last_fit`` statistics of the latest ``forecast`` call."""
+        ...
+
+
+DEFAULT_PRIMARY = "lightgbm"
 
 
 @dataclass
@@ -141,16 +156,22 @@ def run_pipeline(
     daily: pd.DataFrame,
     hourly: pd.DataFrame,
     config: PipelineConfig | None = None,
-    primary: Forecaster | None = None,
+    primary: Forecaster | str | None = DEFAULT_PRIMARY,
     progress: Callable[[str], None] | None = None,
 ) -> PipelineResult:
-    """Recover demand (A), forecast tomorrow and the backtest days, validate, return.
+    """Recover demand (A), forecast the backtest days and tomorrow, validate, return.
 
     ``daily``/``hourly`` come from ``to_working_tables``. Tomorrow is ``date_max + 1``
     with origin ``date_max`` for every product. Backtest day T uses origin ``T - 1``
-    and only data before T. Raises ``PipelineOutputError`` if the output breaks the contract.
+    and only data before T; the primary model for the backtest learns from target days
+    before the first backtest day. ``primary`` defaults to LightGBM (module B); ``None``
+    uses only ``fallback_baseline``. A product gets the primary method only if it also
+    has ``min_history_days`` labels in the fallback window. Raises ``PipelineOutputError``
+    if the output breaks the contract.
     """
     config = config or load_pipeline_config()
+    if primary == DEFAULT_PRIMARY:
+        primary = LightGBMQuantile(config.selling_hours)
     report = progress or (lambda step: None)
     if daily.empty:
         raise ValueError("daily has no rows")
@@ -161,11 +182,41 @@ def run_pipeline(
     recovered = recover_demand(daily, hourly, config.recovery, config.selling_hours)
     labels = demand_labels(recovered)
 
+    report("backtest")
+    rows, statuses, fits = [], [], {}
+    backtest_warnings: dict[str, set[str]] = {}
+    targets = [origin - k * DAY for k in range(config.backtest_days - 1, -1, -1)]
+    if primary and targets:
+        modelled = primary.forecast(recovered, hourly, targets[0] - DAY, targets, config.quantile_levels)
+        fits["backtest"] = primary.describe()["last_fit"]
+    for target in targets:
+        present = set(daily.loc[daily["date"] == target, "product_code"])
+        fallback_t = fallback_forecast(labels[labels["date"] < target], target - DAY, config)
+        methods = [(FALLBACK, fallback_t)]
+        if primary:
+            methods.append((primary.method, {p: v for (p, d), v in modelled.items() if d == target and p in fallback_t}))
+        for method, forecasts in methods:
+            for product in sorted(present.intersection(forecasts)):
+                rows += _rows(product, BACKTEST, method, target - DAY, target, config.quantile_levels, forecasts[product])
+    if targets:
+        average = rolling_backtest(daily, hourly, targets, config.baseline, config.selling_hours)
+        columns = [level_column(level) for level in config.quantile_levels]
+        for row in average.to_dict("records"):
+            if isinstance(row["reason"], str):
+                backtest_warnings.setdefault(row["product_code"], set()).add(REASON_TO_WARNING[row["reason"]])
+                continue
+            values = [row[column] for column in columns]
+            rows += _rows(row["product_code"], BACKTEST, MOVING_AVERAGE, row["target_date"] - DAY, row["target_date"], config.quantile_levels, values)
+
+    # Tomorrow last, so the primary keeps the model trained on all data (the one to save).
     report("forecast")
-    rows, statuses = [], []
     on_origin = set(daily.loc[daily["date"] == origin, "product_code"])
-    main = primary.forecast(labels[labels["date"] <= origin], origin, config.quantile_levels) if primary else {}
     fallback = fallback_forecast(labels, origin, config)
+    main = {}
+    if primary:
+        modelled = primary.forecast(recovered, hourly, origin, [origin + DAY], config.quantile_levels)
+        main = {p: v for (p, d), v in modelled.items() if p in fallback}
+        fits["tomorrow"] = primary.describe()["last_fit"]
     for product in products:
         warnings = []
         if product not in on_origin:
@@ -183,28 +234,6 @@ def run_pipeline(
         statuses.append((product, status, method, warnings))
         if values is not None:
             rows += _rows(product, TOMORROW, method, origin, origin + DAY, config.quantile_levels, values)
-
-    report("backtest")
-    backtest_warnings: dict[str, set[str]] = {}
-    targets = [origin - k * DAY for k in range(config.backtest_days - 1, -1, -1)]
-    for target in targets:
-        present = set(daily.loc[daily["date"] == target, "product_code"])
-        before = labels[labels["date"] < target]
-        methods = [(FALLBACK, fallback_forecast(before, target - DAY, config))]
-        if primary:
-            methods.append((primary.method, primary.forecast(before, target - DAY, config.quantile_levels)))
-        for method, forecasts in methods:
-            for product in sorted(present.intersection(forecasts)):
-                rows += _rows(product, BACKTEST, method, target - DAY, target, config.quantile_levels, forecasts[product])
-    if targets:
-        average = rolling_backtest(daily, hourly, targets, config.baseline, config.selling_hours)
-        columns = [level_column(level) for level in config.quantile_levels]
-        for row in average.to_dict("records"):
-            if isinstance(row["reason"], str):
-                backtest_warnings.setdefault(row["product_code"], set()).add(REASON_TO_WARNING[row["reason"]])
-                continue
-            values = [row[column] for column in columns]
-            rows += _rows(row["product_code"], BACKTEST, MOVING_AVERAGE, row["target_date"] - DAY, row["target_date"], config.quantile_levels, values)
 
     report("validate")
     # Module A warnings of the days whose labels feed tomorrow's forecast window.
@@ -226,7 +255,7 @@ def run_pipeline(
         products=product_table,
         quantiles=pd.DataFrame(rows, columns=QUANTILE_COLUMNS),
         recovered=recovered,
-        metadata=_metadata(config, origin, primary),
+        metadata=_metadata(config, origin, primary, fits),
     )
     validate_output(result, daily, config)
     return result
@@ -307,14 +336,15 @@ def _rows(product, kind, method, origin, target, levels, values) -> list[dict]:
     ]
 
 
-def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster | None) -> dict:
+def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster | None, fits: dict) -> dict:
     settings = asdict(config)
     settings["quantile_levels"] = list(config.quantile_levels)
     return {
         "metadata_version": METADATA_VERSION,
         "quantile_levels": list(config.quantile_levels),
         "config": settings,
-        "seed": None,  # no randomness in A, fallback_baseline or moving_average_7
+        "seed": primary.describe()["model"]["seed"] if primary else None,  # A and baselines use none
+        "model_b": {**primary.describe(), "last_fit": None, "fits": fits} if primary else None,
         "forecast_origin_date": origin.date().isoformat(),
         "target_date": (origin + DAY).date().isoformat(),
         "methods": {"primary": primary.method if primary else None, "fallback": FALLBACK, "backtest": [MOVING_AVERAGE]},
@@ -323,5 +353,6 @@ def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster 
             "fresyn_ml": version("fresyn-ml"),
             "numpy": np.__version__,
             "pandas": pd.__version__,
+            "lightgbm": version("lightgbm"),
         },
     }

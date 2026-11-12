@@ -30,11 +30,15 @@ class Stub:
 
     def __init__(self, products=("FULL",)):
         self.products = products
-        self.origins = []
+        self.calls = []
 
-    def forecast(self, labels, origin, levels):
-        self.origins.append((origin, labels["date"].max()))
-        return {p: [10.0 + i for i in range(len(levels))] for p in self.products if p in set(labels["product_code"])}
+    def forecast(self, recovered, hourly, train_end, targets, levels):
+        self.calls.append((train_end, list(targets)))
+        known = set(recovered["product_code"])
+        return {(p, t): [10.0 + i for i in range(len(levels))] for p in self.products if p in known for t in targets}
+
+    def describe(self):
+        return {"model": {"seed": 0}, "last_fit": {"trained": True}}
 
 
 def by_product(result):
@@ -50,7 +54,7 @@ def test_end_to_end_on_synthetic_data():
     daily, hourly = tables()
     steps = []
     result = run_pipeline(daily, hourly, progress=steps.append)
-    assert steps == ["recovery", "forecast", "backtest", "validate"]
+    assert steps == ["recovery", "backtest", "forecast", "validate"]
     assert set(result.products["product_code"]) == {"FULL", "OUT", "BLIND"}
     assert set(result.products["result_status"]) == {"fallback"}
     date_max = daily["date"].max()
@@ -74,8 +78,9 @@ def test_case_primary_method_available():
     assert products.loc["FULL", "method"] == "stub_quantile"
     assert set(tomorrow(result, "FULL")["method"]) == {"stub_quantile"}
     assert len(tomorrow(result, "FULL")) == len(GRID)
-    # The primary never receives labels from its target day or later.
-    assert all(last <= origin for origin, last in stub.origins)
+    # Backtest model learns before the first backtest day; tomorrow's after the last data day.
+    last = daily["date"].max()
+    assert stub.calls == [(last - 7 * DAY, list(pd.date_range(last - 6 * DAY, last))), (last, [last + DAY])]
 
 
 def test_case_fallback_has_method_grid_and_cause():

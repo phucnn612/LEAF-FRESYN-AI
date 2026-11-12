@@ -1,6 +1,6 @@
 # FRESYN ML — dữ liệu và hợp đồng đầu vào
 
-Phase 1 hiện có script khảo sát FreshRetailNet-50K, fixture CSV và hàm `fresyn_ml.data.validate_csv`. Phase 2a có bảng làm việc, chỉ số, backtest phương pháp cơ sở và giả lập hết hàng; có mô-đun C và mô-đun A (tỷ lệ tích lũy theo giờ). Có `run_pipeline` (ML-07) với dự báo dự phòng; chưa có mô-đun B (LightGBM).
+Phase 1 hiện có script khảo sát FreshRetailNet-50K, fixture CSV và hàm `fresyn_ml.data.validate_csv`. Phase 2a có bảng làm việc, chỉ số, backtest phương pháp cơ sở và giả lập hết hàng; có mô-đun C và mô-đun A (tỷ lệ tích lũy theo giờ). Có `run_pipeline` (ML-07) và mô-đun B, LightGBM hồi quy phân vị (ML-09).
 
 ```bash
 cd FRESYN-ml
@@ -42,7 +42,9 @@ choice = recommend(list(zip(group.quantile_level, group.value)), cost_over=c_d, 
 choice.recommended_qty, choice.alpha, choice.target_date, choice.warnings
 ```
 
-`update_run` và `mark_failed` là hàm phía Backend. `run_pipeline` không ghi gì vào cơ sở dữ liệu; Backend sở hữu giao dịch công bố lượt. Khi chưa có phương pháp chính (LightGBM, ML-09), mọi sản phẩm đủ dữ liệu có `result_status = fallback`, `method = fallback_baseline`. Bước tiến độ: `recovery`, `forecast`, `backtest`, `validate`.
+`update_run` và `mark_failed` là hàm phía Backend. `run_pipeline` không ghi gì vào cơ sở dữ liệu; Backend sở hữu giao dịch công bố lượt. Phương pháp chính là LightGBM hồi quy phân vị (`method = lightgbm_quantile`, ML-09), huấn luyện trên chính tệp tải lên mỗi lượt. Cửa hàng dưới 300 dòng huấn luyện hoặc mặt hàng dưới 14 ngày có nhãn dùng `fallback_baseline` với cảnh báo `short_history`. `primary=None` chỉ dùng dự phòng. Bước tiến độ: `recovery`, `backtest`, `forecast`, `validate`.
+
+`.venv/bin/python scripts/measure_pipeline.py` đo thời gian và bộ nhớ đỉnh của một lượt trên mẫu 50 chuỗi và trên bảng khoảng 73.000 dòng nhân bản từ mẫu.
 
 Lệnh `explore_freshretailnet.py` ở trên tải snapshot nguồn về `data/raw/` và tạo tập con cùng `audit.json` ở `data/processed/`; các tệp lớn bị Git bỏ qua. Snapshot được ghim revision và SHA-256 trong script. Cần mạng để tải lần đầu. Python 3.14 đã được dùng để kiểm tra trên máy phát triển ngày 11/11/2026. Xem [báo cáo chất lượng](../docs/02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md) và [CSV spec](../docs/02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 

@@ -56,3 +56,23 @@ Với hạt giống 0: 177 ngày dùng nhịp mua riêng, 31 ngày dùng nhịp 
 - Ngưỡng tỷ trọng đổi số ngày phục hồi được lấy độ chính xác. Số ngày tối thiểu cho nhịp mua riêng hầu như không ảnh hưởng trên mẫu này.
 - **Kết quả có thể lạc quan:** ngày giả lập là ngày bán bình thường, còn ngày hết hàng thật có thể đông khách hơn ([Mô-đun A, mục 6](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#6-độ-bất-định-và-cách-kiểm-chứng)). Mẫu chỉ có một cửa hàng và 50 chuỗi.
 - Người phụ trách ML chốt giữ hai ngưỡng 0,2 và 7 ngày cho MVP ngày 12/11/2026.
+
+## 12/11/2026 · ML-09 · Thời gian và bộ nhớ một lượt `run_pipeline`
+
+**Lệnh:** `cd FRESYN-ml && .venv/Scripts/python.exe scripts/measure_pipeline.py` (mặc định nhân bản 15 lần cho bảng lớn).
+
+**Cấu hình:** LightGBM 4.6.0, 18 mức phân vị, 200 cây, learning_rate 0,05, num_leaves 15, min_data_in_leaf 20, `deterministic`, seed 0. Một lượt huấn luyện hai lần (backtest 7 ngày và ngày mai), tức 36 mô hình. Máy phát triển Windows, không giới hạn số luồng.
+
+| Bảng | Dòng CSV | Mặt hàng | Thời gian một lượt | Bộ nhớ đỉnh | Trạng thái |
+|---|---|---|---|---|---|
+| Mẫu 50 chuỗi | 4.850 | 50 | khoảng 5,3 giây | khoảng 170 MB | 50 `available` |
+| Mẫu nhân bản 15 lần | 72.750 | 750 | khoảng 36 giây | khoảng 584 MB | 750 `available` |
+
+Bảng lớn chia theo bước: phục hồi 1,6 giây, backtest 19,6 giây, ngày mai 11,9 giây, kiểm hợp đồng 2,9 giây. Đọc CSV sang bảng làm việc thêm 1,4 giây.
+
+**Cách đọc.**
+
+- Một lượt cỡ cửa hàng 750 mặt hàng chạy dưới một phút và dưới 1 GB, nên huấn luyện trong ứng dụng mỗi lần tải tệp (QĐ-04, phương án 1) khả thi, nhưng phải chạy nền, không nằm trong một yêu cầu HTTP đồng bộ.
+- Bảng nhân bản lặp lại cùng chuỗi, nên chỉ dùng cho thời gian và bộ nhớ, không nói gì về chất lượng dự báo.
+- Phân vị bị chéo ở phần lớn dòng dự báo (mẫu 50 chuỗi: 338/350 dòng backtest, 46/50 dòng ngày mai). Đã sắp xếp lại như đặc tả, nhưng tỷ lệ cao cho thấy 18 mô hình độc lập với 200 cây chưa ổn định; xem lại ở ML-10.
+- Số đo trên một máy, chưa đo trên nền tảng triển khai (QĐ-09).

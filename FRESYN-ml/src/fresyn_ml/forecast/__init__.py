@@ -1,5 +1,6 @@
 """Module B and the point-forecast baselines it is compared with."""
 
 from .baseline import moving_average
+from .quantile_model import LightGBMQuantile, ModelConfig, ModelMismatch, load_model_config
 
-__all__ = ["moving_average"]
+__all__ = ["LightGBMQuantile", "ModelConfig", "ModelMismatch", "load_model_config", "moving_average"]

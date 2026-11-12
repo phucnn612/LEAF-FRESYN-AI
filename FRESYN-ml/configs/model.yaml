@@ -34,3 +34,20 @@ features:
             promo_planned, product, stockout_hours_lag_1, stockout_rate_7]
   # A rolling mean needs at least this many labelled days in its window, otherwise NaN.
   min_labels: {mean_7: 4, mean_14: 7}
+
+# Module B (ML-09): LightGBM quantile regression, one model per level of
+# baseline.quantile_levels, one model for all products, trained on each upload
+# (QĐ-04 option 1). Conservative fixed values chosen 12/11/2026; tuned in ML-10.
+model_b:
+  method: lightgbm_quantile
+  # Below this many labelled training rows for the whole store, every product uses fallback.
+  min_training_rows: 300
+  seed: 0
+  num_boost_round: 200
+  params:
+    learning_rate: 0.05
+    num_leaves: 15
+    min_data_in_leaf: 20
+    deterministic: true
+    force_row_wise: true
+    verbose: -1
