@@ -1,0 +1,33 @@
+// Biểu tượng nét 1.75px, vẽ theo lưới 24. Luôn trang trí (aria-hidden): chữ bên cạnh mang nghĩa.
+const PATHS = {
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  chevron: <path d="m9 5 7 7-7 7" />,
+  back: <path d="m15 5-7 7 7 7" />,
+  warning: <><path d="M12 3.5 2.5 20h19L12 3.5Z" /><path d="M12 10v4.5" /><path d="M12 17.2v.3" /></>,
+  error: <><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5" /><path d="M12 16.2v.3" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5" /><path d="M12 7.5v.3" /></>,
+  success: <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.2 9.5" /></>,
+  document: <><path d="M6.5 3h7.5l4.5 4.5V21h-12V3Z" /><path d="M14 3v4.5h4.5" /></>,
+  tray: <><path d="M3.5 13.5 6 5h12l2.5 8.5V19h-17v-5.5Z" /><path d="M3.5 13.5h5l1 2.5h5l1-2.5h5" /></>,
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export default function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className ?? ""}`}
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}

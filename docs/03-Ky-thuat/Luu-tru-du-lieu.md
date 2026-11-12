@@ -1,22 +1,22 @@
 # Lưu trữ dữ liệu
 
-> Nhóm đã chốt PostgreSQL cho MVP. SQLAlchemy, Alembic và dịch vụ PostgreSQL trong Compose đã có cấu hình. Sơ đồ dưới đây giải thích các quan hệ chính. Dùng [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) để duyệt bảng và ràng buộc trước migration.
+> PostgreSQL và migration `0001` đã triển khai cho MVP. Xem [ERD PostgreSQL](Thiet-ke-ERD-PostgreSQL.md) để đối chiếu bảng và ràng buộc.
 
 ## 1. Bốn loại dữ liệu, bốn nơi lưu
 
 Dự án có bốn loại dữ liệu với vòng đời khác nhau. Trộn chúng vào một nơi là nguồn gây rối phổ biến nhất.
 
-| Loại | Là gì | Ai tạo | Nơi lưu [Đề xuất] | Có đưa lên git không |
+| Loại | Là gì | Ai tạo | Nơi lưu | Có đưa lên git không |
 |---|---|---|---|---|
 | **Dữ liệu nghiên cứu** | Bộ FreshRetailNet-50K và các bảng trung gian sinh từ nó. | Tải từ Hugging Face, script xử lý. | Tệp Parquet trong `FRESYN-ml/data/raw/`, `interim/`, `processed/`. | **Không.** Tải lại được, dung lượng lớn. |
-| **Tệp CSV gốc** | Tệp chủ cửa hàng tải lên, giữ nguyên. | Người dùng. | Kho tệp của backend, kèm mã băm để nhận diện. | Không. |
+| **Tệp CSV gốc** | Tệp người dùng tải lên. | Người dùng. | Dùng trong lúc xử lý upload. PostgreSQL lưu tên, mã băm và dữ liệu đã nhập. Kho lưu tệp gốc là phương án để sau. | Không. |
 | **Dữ liệu vận hành** | Mặt hàng, lịch sử bán đã nhập, kết quả phục hồi, phân vị dự báo, chi phí, trạng thái lượt xử lý. | Backend. | Cơ sở dữ liệu quan hệ. | Không. Chỉ đưa migration. |
-| **Tệp mô hình** | Mô hình đã huấn luyện và thông tin kèm theo. | `fresyn_ml`. | Nghiên cứu: `FRESYN-ml/models/`. Ứng dụng: kho tệp của backend, mỗi lượt xử lý một thư mục. | Không. |
+| **Tệp mô hình** | Artifact huấn luyện và thông tin kèm theo. | `fresyn_ml`. | Nghiên cứu có thể ghi artifact ở `FRESYN-ml/models/`. Runtime Backend lưu phân vị và metadata trong PostgreSQL. | Không. |
 
 Ba điều cần nhớ:
 
 1. **Bộ dữ liệu nghiên cứu không vào cơ sở dữ liệu của ứng dụng.** Ứng dụng phục vụ một cửa hàng, còn bộ nghiên cứu có 50.000 chuỗi. Hai thứ không liên quan lúc chạy.
-2. **Ứng dụng không cần tệp mô hình để trả gợi ý.** Các phân vị dự báo đã nằm trong cơ sở dữ liệu. Tệp mô hình chỉ để kiểm tra lại và tái lập. Nhờ vậy mất kho tệp không làm mất gợi ý (điểm này quan trọng với nền tảng không giữ đĩa, xem [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không)).
+2. **API dùng kết quả đã công bố.** Gợi ý đọc phân vị ngày đích từ PostgreSQL và dùng chi phí đã lưu hoặc chi phí gửi kèm yêu cầu.
 3. **Dữ liệu và mô hình không đưa lên git.** `.gitignore` đã loại trừ nội dung của `FRESYN-ml/data/` và `FRESYN-ml/models/` (giữ lại `.gitkeep`) cùng tệp `.env`. Xem [Bảo mật, mục 4](Bao-mat.md#4-secret-và-cấu-hình).
 
 ## 2. Sơ đồ quan hệ dự kiến

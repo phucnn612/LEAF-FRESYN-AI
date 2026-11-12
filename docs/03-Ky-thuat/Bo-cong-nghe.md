@@ -1,6 +1,6 @@
 # Bộ công nghệ
 
-> **Trạng thái:** đánh giá và đề xuất. Backend đã khai báo và khóa phiên bản thư viện (`FRESYN-backend/pyproject.toml`, `constraints.txt`): FastAPI, Pydantic Settings, SQLAlchemy, Alembic, psycopg, pytest. `FRESYN-frontend/package.json` và `FRESYN-ml/pyproject.toml` còn rỗng. Tài liệu này không chốt phiên bản thư viện hay nhà cung cấp cho các phần chưa có.
+> **Trạng thái:** đánh giá và đề xuất công nghệ. Dependency đang dùng được khai báo trong `FRESYN-backend/pyproject.toml`, `FRESYN-backend/constraints.txt` và `FRESYN-ml/pyproject.toml`. `FRESYN-frontend/package.json` còn rỗng; các lựa chọn thư viện Frontend bên dưới là thiết kế.
 
 Tài liệu này đánh giá danh sách công nghệ nhóm đề xuất, trả lời câu hỏi "cái nào cần ngay, cái nào để sau, cái nào thừa".
 
@@ -10,21 +10,21 @@ Tài liệu này đánh giá danh sách công nghệ nhóm đề xuất, trả l
 
 - Bộ khung chính (React + FastAPI + Python/LightGBM) hợp với bài toán và với kế hoạch nhóm đã ghi.
 - Danh sách có **nhiều thứ hơn mức MVP cần**. Đăng nhập JWT, XGBoost, Axios và triển khai lên nền tảng thuê ngoài đều có thể lùi lại mà không ảnh hưởng luồng CSV → gợi ý nhập.
-- Thứ tự làm việc trong [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md) đặt mô hình trước, API và giao diện sau. Vì vậy trong hai tuần đầu chỉ cần nhóm thư viện học máy và pytest.
+- Backend và ML đã có mã chạy. Các thư viện giao diện sẽ được chọn khi dựng ứng dụng theo [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md#phase-8-frontend).
 
 ## 2. Bảng đánh giá
 
-Cột "Hiện trạng" ghi những gì có trong kho ở commit `ef54c6b`. Cột "Mức cần" dùng ba mức: **Cần ngay** (thiếu thì không làm được luồng chính), **Cần khi tới bước đó**, **Để sau** (ngoài phạm vi MVP hoặc có cách đơn giản hơn).
+Cột "Hiện trạng" mô tả kho ở commit `ffe2a42`. Cột "Mức cần" giữ mức ưu tiên của phương án thiết kế.
 
 ### Frontend
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| React | Thư mục `FRESYN-frontend/src/` có khung, chưa có mã. | Dùng. [Kế hoạch] | Dựng năm màn hình. | Nhóm đã chọn trong hồ sơ dự thi. | Không có. | Cần khi làm giao diện (tuần 3) |
+| React | Thư mục `FRESYN-frontend/src/` có khung, chưa có mã. | Dùng. [Kế hoạch] | Dựng các màn hình MVP. | Nhóm đã chọn trong hồ sơ dự thi. | Không có. | Cần khi làm giao diện (tuần 3) |
 | TypeScript | Chưa có. | Dùng. [Đề xuất] | Kiểm tra kiểu cho dữ liệu từ API. | Hợp đồng API có nhiều trường số và mảng phân vị, sai kiểu dễ gây lỗi hiển thị. | Tốn chút thời gian khai báo kiểu. | Cần khi làm giao diện |
 | Vite | Chưa có. | Dùng. [Đề xuất] | Chạy và đóng gói frontend. | Cấu hình ít, ra tệp tĩnh dễ triển khai. | Không có. | Cần khi làm giao diện |
 | Tailwind CSS | Chưa có. | Dùng. [Đề xuất] | Tạo kiểu giao diện. | Nhanh với nhóm nhỏ, không cần hệ thống CSS riêng. | HTML dài hơn. | Cần khi làm giao diện |
-| shadcn/ui | Chưa có. | Dùng có chọn lọc. [Đề xuất] | Thành phần dựng sẵn: bảng, biểu mẫu, hộp thoại. | Năm màn hình chủ yếu là bảng và biểu mẫu. | Mã thành phần được chép vào kho, nhóm tự bảo trì. Chỉ thêm thành phần nào thật sự dùng. | Cần khi làm giao diện |
+| shadcn/ui | Chưa có. | Dùng có chọn lọc. [Đề xuất] | Thành phần dựng sẵn: bảng, biểu mẫu, hộp thoại. | Các màn hình chủ yếu là bảng và biểu mẫu. | Mã thành phần được chép vào kho, nhóm tự bảo trì. Chỉ thêm thành phần nào thật sự dùng. | Cần khi làm giao diện |
 | TanStack Query | Chưa có. | Dùng. [Đề xuất] | Quản lý dữ liệu lấy từ máy chủ: tải, lưu đệm, tải lại, hỏi trạng thái định kỳ. | Màn hình gợi ý gọi lại API mỗi lần đổi chi phí, màn hình tải tệp cần hỏi trạng thái lượt xử lý. Thư viện lo sẵn hai việc này. | Thêm một khái niệm phải học (khóa truy vấn). | Cần khi làm giao diện |
 | Axios | Chưa có. | **Chưa cần.** Dùng `fetch` có sẵn của trình duyệt. [Đề xuất] | Gửi yêu cầu HTTP. | Xem mục 3.1. | | Để sau |
 | Recharts | Chưa có. | Dùng. [Đề xuất] | Vẽ biểu đồ lịch sử bán, nhu cầu phục hồi, phân vị, so sánh chi phí. | Biểu đồ đường và cột thông thường là đủ. | Tùy biến sâu khó hơn thư viện cấp thấp. | Cần khi làm màn hình 3, 4, 5 |
@@ -34,39 +34,39 @@ Cột "Hiện trạng" ghi những gì có trong kho ở commit `ef54c6b`. Cột
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
 | Python + FastAPI | `FRESYN-backend/app/main.py` có một endpoint `/health`. | Dùng. [Kế hoạch] | Cung cấp API. | Cùng ngôn ngữ với phần học máy nên gọi thẳng được `fresyn_ml`. | Không có. | Cần khi làm API (tuần 3) |
-| Pydantic | Pydantic Settings đã dùng cho cấu hình (`app/config.py`). Chưa có schema API. | Dùng. [Đề xuất] | Khai báo và kiểm tra dữ liệu vào ra của API. | Đi kèm FastAPI. | Không có. | Cần khi làm API |
+| Pydantic | Settings ở `app/config.py`, schema request/response ở `app/schemas/`. | Đang dùng | Cấu hình và hợp đồng API. | FastAPI sinh OpenAPI từ schema. | | Đã triển khai |
 | OpenAPI + Swagger UI | Đã có sẵn tại `/docs` và `/openapi.json`. | Dùng. [Đề xuất] | Tài liệu API tự sinh. | FastAPI sinh sẵn từ schema, không tốn công. Frontend dùng làm nguồn tham chiếu. | Không có. | Có sẵn khi có API |
 | PostgreSQL | Compose đã có dịch vụ PostgreSQL 17. | Dùng cho dữ liệu vận hành. [Đã chốt cho MVP] | Lưu mặt hàng, lịch sử bán đã nhập, kết quả và chi phí. | Xem mục 3.6. | Cần dịch vụ cơ sở dữ liệu. | Cần khi làm API |
-| SQLAlchemy | Đã cấu hình (`app/database.py`), chưa có bảng. | Dùng. [Đề xuất] | Truy cập cơ sở dữ liệu từ Python. | Không phụ thuộc chặt vào một hệ CSDL, dễ đổi nếu nhóm chọn khác. | Thêm một lớp phải học. | Cần khi làm API |
-| Alembic | Đã cấu hình, chưa có migration. | Dùng. [Đề xuất] | Quản lý thay đổi cấu trúc bảng (migration). | Lược đồ sẽ đổi nhiều lần trong MVP, cần cách đổi có ghi lại. | Phải viết migration cho mỗi thay đổi. | Cần khi có bảng đầu tiên |
+| SQLAlchemy | Kết nối tại `app/database.py`, models tại `app/models/`. | Đang dùng | Truy cập PostgreSQL từ Python. | Dùng chung model cho các service. | | Đã triển khai |
+| Alembic | Có migration nghiệp vụ `0001`. | Đang dùng | Quản lý schema PostgreSQL. | Có kiểm tra upgrade/downgrade trong CI. | Cần viết migration khi đổi schema. | Đã triển khai |
 | JWT + băm mật khẩu | Chưa có. | **Chưa làm trong MVP.** [Đề xuất, cần xác nhận] | Đăng nhập. | Xem mục 3.6. | | Để sau |
 
 ### Học máy
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| NumPy, Pandas | Chưa có. | Dùng. [Kế hoạch] | Đọc CSV, biến đổi bảng, tạo đặc trưng. | Dữ liệu dạng bảng, kích thước vừa. | Bộ 4,85 triệu dòng cần chú ý bộ nhớ, nên bắt đầu với tập con. | **Cần ngay** |
-| LightGBM | Chưa có. | Dùng làm mô hình chính. [Kế hoạch] | Mô hình theo giờ trong A, hồi quy phân vị trong B. | Có sẵn mục tiêu hồi quy phân vị (`objective=quantile`, tham số `alpha`), xem [tài liệu tham số LightGBM](https://lightgbm.readthedocs.io/en/latest/Parameters.html). | Mỗi mức phân vị là một mô hình riêng. | **Cần ngay** |
+| NumPy, Pandas | Khai báo trong gói ML. | Đang dùng | Đọc và biến đổi dữ liệu bảng, tạo đặc trưng. | Dữ liệu vận hành có dạng bảng. | Cần chú ý bộ nhớ với tập lớn. | Đã triển khai |
+| LightGBM | Gói ML ghim `4.6.0`. | Đang dùng | Phục hồi theo giờ và dự báo phân vị. | Có mục tiêu hồi quy phân vị. | Mỗi mức phân vị dùng một mô hình. | Đã triển khai |
 | XGBoost | Chưa có. | **Không dùng song song.** Chỉ là phương án so sánh nếu còn thời gian. [Đề xuất] | Mô hình thay thế. | Xem mục 3.2. | | Để sau |
-| scikit-learn | Chưa có. | Dùng phần tiện ích. [Kế hoạch] | Hàm đo sai số, chia dữ liệu, mô hình đơn giản làm mốc. | Tránh tự viết lại các hàm chuẩn. | Không có. | Cần ngay |
+| scikit-learn | Không khai báo trực tiếp trong gói ML. | Đề xuất ban đầu | Tiện ích đo sai số, chia dữ liệu và mô hình cơ sở. | | | Tùy nhu cầu |
 | Jupyter Notebook | `FRESYN-ml/notebooks/` trống. | Dùng cho khám phá. [Kế hoạch] | Xem dữ liệu, vẽ thử, trình bày kết quả. | Hợp với tuần 1 (khảo sát dữ liệu). | Dễ thành mã không tái lập được. Xem mục 3.3. | Cần ngay |
-| FreshRetailNet-50K | `FRESYN-ml/data/raw/` trống. | Dùng. [Kế hoạch] | Dữ liệu nghiên cứu. | Có nhãn hết hàng theo giờ, đúng bài toán. | Lượng bán đã chuẩn hóa, dữ liệu từ Trung Quốc. Xem [Bộ dữ liệu](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md). | **Cần ngay** |
+| FreshRetailNet-50K | Dữ liệu gốc tải riêng vào `FRESYN-ml/data/raw/`; kho có CSV mẫu. | Dùng. [Kế hoạch] | Dữ liệu nghiên cứu. | Có nhãn hết hàng theo giờ, đúng bài toán. | Lượng bán đã chuẩn hóa, dữ liệu từ Trung Quốc. Xem [Bộ dữ liệu](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md). | **Cần ngay** |
 
 ### Kiểm thử, đóng gói, triển khai
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| pytest | Backend có 1 bài (`test_health.py`). `FRESYN-ml/tests/` trống. | Dùng. [Đề xuất] | Kiểm thử logic A, B, C và API. | Công thức sai thì gợi ý sai mà không ai thấy lỗi. | Không có. | **Cần ngay** (cùng lúc viết mô-đun) |
+| pytest | Có bộ kiểm thử Backend và ML. | Đang dùng | Kiểm thử logic A/B/C, API, migration và luồng tích hợp. | Có ca chạy với PostgreSQL thật. | Cần DB riêng để chạy đủ ca tích hợp. | Đã triển khai |
 | Vitest | Chưa có. | Dùng cho phần có logic. [Đề xuất] | Kiểm thử frontend. | Đi cùng Vite. | Kiểm thử giao diện tốn công. Chỉ viết cho hàm định dạng số và kiểm tra biểu mẫu. | Cần khi làm giao diện |
 | Docker + Docker Compose | Backend Dockerfile, Compose DB và overlay Backend 2 CPU/2 GiB đã build/kiểm chứng local; xem [cách chạy](../../FRESYN-infra/README.md). Frontend chưa ghép. | Chạy DB và Backend cục bộ; bản trình diễn cả hệ thống chờ Frontend. | Môi trường chạy giống nhau giữa các thành viên. | Tránh "máy tôi chạy được". | Cần cài Docker. | Cần khi có CSDL |
-| GitHub Actions | Có `backend-tests.yml` chạy pytest của backend, lần chạy đầu tiên trên GitHub qua ngày 11/11/2026. | Dùng, bắt đầu với một việc: chạy pytest. [Đề xuất] | Tự kiểm tra mỗi lần đẩy mã. | Ít công, bắt lỗi sớm. | Không có. | Cần khi có bài kiểm thử đầu tiên |
+| GitHub Actions | Có workflow Backend, ML và kiểm tra bảo mật. | Đang dùng | Chạy pytest, migration, smoke image và quét dependency/secret. | Tự kiểm tra trên PR và push main. | | Đã triển khai |
 | Vercel + Render hoặc Railway | Chưa có. | **Chưa chốt.** Chạy bằng Docker Compose trước. [Chưa quyết định] | Đưa ứng dụng lên mạng. | Xem mục 3.7. | | Để sau |
 
 ## 3. Trả lời các câu hỏi đánh giá
 
 ### 3.1. Axios có cần không?
 
-Chưa cần. Hai thứ Axios hay được chọn vì là tự chuyển JSON và có bộ chặn (interceptor) để gắn token. Ở MVP, dự án chưa có đăng nhập nên không có token để gắn, còn việc chuyển JSON và ném lỗi theo mã trạng thái gói được trong một hàm bọc `fetch` vài chục dòng đặt ở `FRESYN-frontend/src/api/`. Trạng thái tải, lỗi và thử lại đã do TanStack Query lo.
+Chưa cần. Hai thứ Axios hay được chọn vì là tự chuyển JSON và có bộ chặn (interceptor) để gắn token. Ở MVP, dự án chưa có đăng nhập nên không có token để gắn, còn việc chuyển JSON và ném lỗi theo mã trạng thái gói được trong một hàm bọc `fetch` vài chục dòng đặt ở `FRESYN-frontend/src/api/`. TanStack Query là phương án quản lý trạng thái tải, lỗi và thử lại.
 
 Lý do có thể đổi ý: nếu cần thanh tiến độ khi tải tệp lớn, vì `fetch` không báo tiến độ tải lên. Tệp CSV của một cửa hàng dự kiến nhỏ nên chưa cần.
 

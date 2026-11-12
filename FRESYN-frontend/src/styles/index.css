@@ -1,0 +1,92 @@
+@import "tailwindcss";
+/* Đặt token và thành phần vào layer components để tiện ích Tailwind (layer utilities) ghi đè được. */
+@import "./apple-tokens.css" layer(components);
+
+/* Cầu nối token Apple -> tiện ích Tailwind (bg-surface, text-label, ...). Giá trị gốc nằm ở apple-tokens.css. */
+@theme inline {
+  --font-sans: var(--font-text);
+  --color-surface: var(--bg);
+  --color-surface-secondary: var(--bg-secondary);
+  --color-surface-grouped: var(--bg-grouped);
+  --color-surface-elevated: var(--bg-elevated);
+  --color-label: var(--label);
+  --color-label-secondary: var(--label-secondary);
+  --color-separator: var(--separator);
+  --color-tint: var(--tint);
+  --color-tint-fill: var(--tint-fill);
+  --color-on-tint: var(--on-tint);
+  --color-danger: var(--red-text);
+  --color-warning: var(--orange-text);
+  --color-success: var(--green-text);
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-capsule);
+}
+
+@layer components {
+/* ---------- Thành phần dùng lại (công thức theo apple-design/references/components.md) ---------- */
+/* Tailwind preflight đặt lại font của tiêu đề và nút; các lớp .t-* và .btn bên trên đặt lại rõ ràng. */
+code { font-family: var(--font-mono); font-size: max(0.92em, 12px); }
+
+.card { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--bg-elevated); }
+
+.group-title { margin: 0 var(--space-4) var(--space-2); font: var(--fw-regular) var(--fs-footnote)/var(--lh-footnote) var(--font-text); color: var(--label-secondary); }
+.list { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--bg-elevated); border-radius: var(--radius-lg); }
+.row { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); color: var(--label); }
+.row + .row::before, li + li > .row::before { content: ""; position: absolute; top: 0; left: var(--space-4); right: 0; height: 0.5px; background: var(--separator); }
+a.row:hover { text-decoration: none; background: var(--fill-quaternary); }
+a.row:focus-visible { outline-offset: -2px; }
+
+.field { display: block; width: 100%; min-height: var(--hit); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-md);
+  background: var(--fill-tertiary); color: var(--label); font: var(--fw-regular) var(--fs-body)/1.2 var(--font-text); }
+.field::placeholder { color: var(--label-tertiary); }
+.field:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.field[aria-invalid="true"] { outline: 2px solid var(--red); outline-offset: 0; }
+.field-error { margin: var(--space-1) var(--space-1) 0; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--red-text); }
+
+.search { display: flex; align-items: center; gap: var(--space-2); min-height: var(--hit); padding: 0 var(--space-4);
+  border-radius: var(--radius-capsule); background: var(--fill-tertiary); color: var(--label-secondary); }
+.search:focus-within { outline: 2px solid var(--focus); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--label); font: var(--fw-regular) var(--fs-body)/1 var(--font-text); }
+.search input::placeholder { color: var(--label-secondary); }
+
+.progress { height: 5px; border-radius: var(--radius-capsule); background: var(--fill-secondary); overflow: hidden; }
+.progress > i { display: block; height: 100%; width: var(--value, 40%); border-radius: inherit; background: var(--tint);
+  transition: width var(--dur-slow) var(--ease-spring); }
+
+.empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-12) var(--space-6); text-align: center; }
+.empty p { margin: 0; max-width: 40ch; color: var(--label-secondary); font-size: var(--fs-callout); line-height: var(--lh-callout); }
+
+/* Khung giữ chỗ khi đang tải: nhịp chậm, tắt khi người dùng giảm chuyển động. */
+.skeleton { border-radius: var(--radius-xs); background: var(--fill-tertiary); }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: skeleton-pulse 1.6s var(--ease-standard) infinite; }
+}
+@keyframes skeleton-pulse { 50% { opacity: 0.45; } }
+
+/* Kết quả cũ được giữ lại trong lúc chờ kết quả mới: mờ nhẹ, không nhấp nháy. */
+.stale { opacity: 0.55; transition: opacity var(--dur-base) var(--ease-standard); }
+.fresh { opacity: 1; transition: opacity var(--dur-base) var(--ease-standard); }
+}
+
+/* ---------- Màu biểu đồ (dataviz: slot 1 xanh, slot 2 cam; đã chạy validate_palette cho cả hai nền) ----------
+   Số đo (bán quan sát) và số ước lượng (phần nhu cầu thêm) luôn khác màu, kèm chú thích và bảng số. */
+:root {
+  --viz-observed: #2a78d6;
+  --viz-estimated: #eb6834;
+  --viz-unknown: #8e8e93;
+  --viz-grid: rgb(60 60 67 / 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --viz-observed: #3987e5;
+    --viz-estimated: #d95926;
+    --viz-unknown: #98989d;
+    --viz-grid: rgb(235 235 245 / 0.14);
+  }
+}
+:root[data-theme="dark"] {
+  --viz-observed: #3987e5;
+  --viz-estimated: #d95926;
+  --viz-unknown: #98989d;
+  --viz-grid: rgb(235 235 245 / 0.14);
+}

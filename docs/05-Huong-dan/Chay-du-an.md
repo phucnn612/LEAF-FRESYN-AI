@@ -7,10 +7,9 @@ nhật JSON array và restart. Frontend chưa có ứng dụng chạy, chưa có
 
 Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo sát dữ liệu. Cần làm xong [Cài đặt môi trường](Cai-dat-moi-truong.md) trước.
 
-> **Hiện chạy được gì (12/11/2026, nhánh BE-08):** CSV mẫu → pipeline ML thật chạy nền → công bố snapshot → đọc sản phẩm và recommendation. Có retry/trạng thái từng run/phục hồi sau restart; chưa có frontend hoặc scenarios. Giờ bán 06–21 chỉ áp dụng cho dữ liệu mẫu đã xác minh. Xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
+> **Hiện chạy được gì:** CSV mẫu → ML chạy nền → công bố snapshot → đọc sản phẩm và gợi ý nhập. API hỗ trợ theo dõi từng run, retry và phục hồi sau restart. Giờ bán 06–21 chỉ áp dụng cho dữ liệu mẫu đã xác minh. Xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md).
 
-**Bổ sung từ nhánh BE-10 ngày 12/11/2026:** Backend–ML có 474 tests đạt local;
-image Docker và Compose Backend một worker, 2 CPU/2 GiB đã kiểm chứng trên DB
+**Docker:** image và Compose Backend một worker, 2 CPU/2 GiB đã kiểm chứng trên DB
 test riêng, gồm HTTP/ML/retry/restart và `stop`/`up`. Để chạy Backend trong
 Docker, làm theo [hướng dẫn hạ tầng](../../FRESYN-infra/README.md). Phần bên
 dưới hướng dẫn chạy bằng venv; không chạy hai cách với cùng `STORE_ID`.
@@ -24,15 +23,15 @@ Mọi lệnh chạy trong thư mục của gói tương ứng, với môi trư�
 
 | Việc | Thư mục | Lệnh | Đã kiểm chứng |
 |---|---|---|---|
-| Kiểm thử backend | `FRESYN-backend` | `python -m pytest` | Windows ngày 11/11/2026: 1 bài qua. CI trên Ubuntu: qua |
+| Kiểm thử backend | `FRESYN-backend` | `python -m pytest` | Xem [bằng chứng sau BE-11](../03-Ky-thuat/Ra-soat-tong-the-sau-BE11.md); đặt URL DB test để chạy đủ ca tích hợp |
 | Chạy backend | `FRESYN-backend` | `uvicorn app.main:app --reload` | Windows ngày 11/11/2026: `/health` và `/docs` trả 200 |
-| Kiểm thử học máy | `FRESYN-ml` | `python -m pytest` | Windows ngày 11/11/2026: 6 bài qua |
+| Kiểm thử học máy | `FRESYN-ml` | `python -m pytest` | Có bộ test riêng và chạy kèm Backend trong CI |
 | Khảo sát dữ liệu | `FRESYN-ml` | `python scripts/explore_freshretailnet.py --series 50` | Chưa chạy trong lần kiểm tra này. Tác giả script ghi đã chạy trên máy phát triển |
 | Bật cơ sở dữ liệu | Gốc kho | `docker compose -f FRESYN-infra/docker-compose.yml up -d` | Chưa chạy trong lần kiểm tra này |
 | Tắt cơ sở dữ liệu | Gốc kho | `docker compose -f FRESYN-infra/docker-compose.yml down` | Chưa chạy trong lần kiểm tra này |
 | Áp migration | `FRESYN-backend` | `alembic upgrade head` | Chưa chạy trong lần kiểm tra này |
 
-Khi bạn chạy thành công một lệnh đang ghi "chưa chạy", hãy sửa ô đó kèm ngày và hệ điều hành.
+Bảng trên ghi các mốc kiểm chứng; cấu hình CI và cách chạy đủ ca DB ở mục 3.
 
 ## 2. Chạy backend
 
@@ -81,7 +80,7 @@ curl --max-time 150 -F "file=@sales.csv" http://127.0.0.1:8000/api/v1/datasets
 `202` trả ID dataset/run đã commit. Dùng `GET /api/v1/datasets/{id}` theo dõi;
 hoặc `GET /api/v1/datasets/{id}/runs/{run_id}` để theo dõi đúng lượt. Pipeline
 tự chạy sau response 202; ngân sách import không giới hạn thời gian ML.
-Timeout curl là giới hạn chờ
+Timeout curl là giới hạn chờ của
 client, khác ngân sách xử lý 120 giây ở backend. Không mở bản chưa đăng nhập ra
 công khai với dữ liệu cửa hàng thật; MVP chỉ chạy local với dữ liệu mẫu.
 
@@ -102,7 +101,7 @@ python -m pytest
 
 ```bash
 FRESYN_TEST_DATABASE_URL='postgresql+psycopg://fresyn_test:fresyn_test_local@127.0.0.1:55433/fresyn_test' \
-  .venv/bin/python -m pytest tests ../FRESYN-ml/tests -q -ra -W error
+  python -m pytest tests ../FRESYN-ml/tests -q -ra -W error
 ```
 
 Thiếu URL test thì local skip các ca DB; không coi đó là xác nhận import/API DB đạt.
