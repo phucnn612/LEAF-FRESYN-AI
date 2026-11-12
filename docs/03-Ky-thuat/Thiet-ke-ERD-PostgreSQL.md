@@ -260,6 +260,12 @@ Chỉ lưu cặp chi phí dương do người dùng đặt. Xem thử chi phí v
 
 Các bước dưới đây là đặc tả cần triển khai và kiểm thử trên PostgreSQL, chưa phải bằng chứng cơ chế đã hoạt động.
 
+**Cập nhật triển khai 12/11/2026:** BE-06 đã triển khai đường nhận upload
+(khóa store, đọc lại run dở dang, đối chiếu đơn vị, ghi snapshot/run queued cùng
+giao dịch). Kiểm thử PostgreSQL đã bao phủ upload/upload cạnh tranh và rollback
+khi ghi lỗi. Retry, nhận tác vụ, công bố và phục hồi vẫn thuộc BE-08, chưa được
+chứng minh bởi các test import. Xem [bàn giao BE-06](../../FRESYN-backend/BE-06-handoff.md).
+
 **Nhận upload hoặc retry:**
 
 1. Đọc tệp và kiểm tra nội dung trước giao dịch nhận lượt. Mở giao dịch ở mức `READ COMMITTED`, khóa hàng `store` tương ứng bằng `SELECT ... FOR UPDATE`.

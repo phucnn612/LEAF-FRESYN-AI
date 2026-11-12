@@ -60,12 +60,14 @@ Kích hoạt môi trường ảo:
 Cài thư viện theo đúng phiên bản đã khóa:
 
 ```bash
-python -m pip install -c constraints.txt -e ".[dev]"
+python -m pip install -c constraints.txt ../FRESYN-ml -e ".[dev]"
 ```
 
 - `-c constraints.txt` ép dùng đúng các phiên bản nhóm đã kiểm tra.
 - `-e` cài ở chế độ chỉnh sửa: sửa mã không cần cài lại.
 - `[dev]` cài thêm công cụ kiểm thử.
+- BE-06 cài thêm gói `fresyn_ml` cùng repo để dùng validator CSV chung; không cài một gói trùng tên từ nguồn khác.
+- Gói ML được cài từ source hiện tại; chạy lại lệnh cài sau khi cập nhật source ML để backend dùng bản mới.
 
 Tạo tệp cấu hình từ mẫu:
 
@@ -78,7 +80,7 @@ Tệp `.env` chứa địa chỉ cơ sở dữ liệu ở máy bạn và **khôn
 **Cài xong khi:** lệnh dưới đây báo `1 passed`.
 
 ```bash
-python -m pytest
+python -m pytest tests/test_health.py
 ```
 
 ## 4. Cài phần học máy

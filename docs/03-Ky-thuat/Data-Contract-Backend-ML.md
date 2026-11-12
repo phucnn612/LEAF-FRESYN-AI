@@ -51,6 +51,23 @@ Các ca nghiệm thu khi triển khai:
 - Đối soát tổng bán của 24 giờ với lượng bán ngày bằng số thập phân từ tệp, chênh lệch tuyệt đối tối đa `0.000001`. Lưu từng lượng vào `numeric(20,6)` bằng cách làm tròn gần nhất đến sáu chữ số thập phân, trường hợp đúng giữa hai mức làm tròn lên. Báo lỗi nếu kết quả vượt phạm vi kiểu lưu.
 - Khi đọc lại, mỗi lượng đã làm tròn có thể lệch tối đa `0.0000005`. Với đủ 24 giờ, biên chênh lệch sau lưu là `0.000001 + (24 + 1) × 0.0000005 = 0.0000135`. Ví dụ 24 giờ đều bán `0.1000005`, ngày bán `2.400012`: tệp đối soát đúng trước lưu. Sau lưu, tổng giờ là `2.400024`, chênh ngày `0.000012`, vẫn đạt. Dùng ví dụ này để nghiệm thu trước migration.
 
+**Adapter BE-06 task 2:** `app.services.csv_validation.validate_and_adapt` nhận
+kết quả reader, gọi đúng validator của `fresyn_ml.data` trên chuỗi nguồn, rồi mới
+chuyển đổi. Validator ML tự đặt ngữ cảnh Decimal cục bộ đủ chính xác để đối soát
+24 giá trị có nhiều chữ số thập phân; không đổi precision toàn cục. Adapter dùng
+ngữ cảnh riêng để làm tròn lượng lưu trữ. Lỗi từ validator giữ nguyên tổng
+lỗi và tối đa 100 chi tiết. Sau khi nội dung đạt, adapter kiểm tra từng lượng có
+vừa `numeric(20,6)` sau half-up; lỗi `quantity_out_of_range` do Backend sở hữu,
+gồm `row`, `column`, `code`, đếm đủ và giữ tối đa 100 chi tiết. Đây là kiểm tra
+khả năng lưu, không thêm quy tắc vào validator ML hoặc đổi ngưỡng tổng giờ gốc.
+
+Đầu ra gồm DataFrame `daily`/`hourly` với ngày Python, `Decimal` đã làm tròn,
+`bool`/`None` và SHA-256 của tệp gốc. Tên trống thành `None`; mã và đơn vị được
+trim theo quy tắc CSV nhưng không đổi chữ hoa/thường hay số 0 đầu mã. Không có
+nhóm giờ thì `hourly` rỗng; chỉ có cờ thì lượng giờ là `None`. Chưa tự tính tổng
+giờ hết hàng khi chưa có ngữ cảnh nguồn/khung giờ bán. Adapter chưa ghi DB,
+chưa tạo cảnh báo pipeline hay endpoint upload.
+
 ### Đơn vị sản phẩm qua nhiều lần tải — quy tắc cho BE-04
 
 Sau khi `validate_csv` chấp nhận nội dung tệp, Backend kiểm tra đơn vị theo từng mã trong cùng cửa hàng. Đây là kiểm tra nghiệp vụ dùng dữ liệu đã lưu, không bổ sung trách nhiệm truy vấn DB cho validator của ML.
@@ -60,7 +77,12 @@ Sau khi `validate_csv` chấp nhận nội dung tệp, Backend kiểm tra đơn 
 - Nếu chỉ là lỗi xuất tệp, sửa tại nguồn rồi tải lại. Nếu thực sự đổi đơn vị hoặc dùng mã cho mặt hàng khác, đối soát thủ công và cấp mã nguồn mới cho danh tính mới trong MVP; thiết lập chi phí riêng, không tự chuyển chi phí cũ. Không đổi nhãn đơn vị mà giữ nguyên số lượng để vượt kiểm tra.
 - Đổi tên không đủ để kết luận mã đã đổi ý nghĩa. Hệ thống chưa tự phát hiện được việc tái sử dụng mã nhưng giữ nguyên đơn vị; người phụ trách dữ liệu phải đối soát và dùng mã mới khi xác nhận là mặt hàng khác.
 
-Giữ mô hình `product` và `cost_setting` hiện tại, chưa thêm phiên bản sản phẩm hay API ghi đè xung đột. Phản hồi lỗi nằm trong [Backend và API](Backend-va-API.md#42-gửi-tệp-csv). Quy tắc này được ghi để rà soát BE-04, chưa được triển khai trong backend.
+Giữ mô hình `product` và `cost_setting` hiện tại, chưa thêm phiên bản sản phẩm hay API ghi đè xung đột. Phản hồi lỗi nằm trong [Backend và API](Backend-va-API.md#42-gửi-tệp-csv). BE-06 task 3 đã triển khai kiểm tra này trong `app.services.csv_import`, chưa có endpoint.
+
+**Tên trên snapshot — chốt ngày 12/11/2026:** với cùng mã có tên khác nhau
+theo ngày, lấy tên không trống ở ngày mới nhất; không phụ thuộc thứ tự dòng
+CSV. Nếu mọi tên đều trống, lưu `NULL`. Quy tắc chỉ chọn tên hiển thị trên
+`dataset_product`, không đổi danh tính `product` hay suy ra việc tái sử dụng mã.
 
 ## Bản chụp và kết quả đang dùng
 
