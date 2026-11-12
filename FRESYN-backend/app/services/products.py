@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Connection, Engine
 
-from app.models import CostSetting, DatasetProduct, Product, RecoveredDemand, RunProduct, SalesDaily, SalesHourly, Store
+from app.models import CostSetting, DatasetProduct, PipelineRun, Product, RecoveredDemand, RunProduct, SalesDaily, SalesHourly, Store
 from app.services.datasets import active_context
 from app.services.errors import ServiceError
 
@@ -46,16 +46,31 @@ def product_list(engine: Engine, store_id: int):
 def product_demand(engine: Engine, store_id: int, product_id: int):
     with engine.connect() as connection:
         active, unit = _product(connection, store_id, product_id)
+        metadata = connection.execute(select(PipelineRun.run_metadata).where(
+            PipelineRun.id == active["run_id"], PipelineRun.dataset_id == active["dataset_id"])).scalar_one()
+        hours = ((metadata or {}).get("config") or {}).get("selling_hours")
+        totals = {}
+        if (isinstance(hours, (list, tuple)) and len(hours) == 2
+                and all(type(hour) is int for hour in hours) and 0 <= hours[0] <= hours[1] <= 23):
+            # Derive from the frozen run's window; do not mutate shared snapshot rows.
+            known = func.count(SalesHourly.is_stockout)
+            stockout = func.count().filter(SalesHourly.is_stockout.is_(True))
+            counts = connection.execute(select(SalesHourly.sales_date, stockout).where(
+                SalesHourly.dataset_id == active["dataset_id"], SalesHourly.product_id == product_id,
+                SalesHourly.hour.between(*hours)).group_by(SalesHourly.sales_date)
+                .having(known == hours[1] - hours[0] + 1))
+            totals = dict(counts.all())
         rows = connection.execute(select(
             SalesDaily.sales_date.label("date"), SalesDaily.sale_qty.label("observed_qty"),
-            RecoveredDemand.recovered_qty, SalesDaily.stockout_hours, RecoveredDemand.is_censored, RecoveredDemand.method,
+            RecoveredDemand.recovered_qty, RecoveredDemand.is_censored, RecoveredDemand.method,
         ).outerjoin(RecoveredDemand, (RecoveredDemand.dataset_id == SalesDaily.dataset_id)
             & (RecoveredDemand.product_id == SalesDaily.product_id) & (RecoveredDemand.sales_date == SalesDaily.sales_date)
             & (RecoveredDemand.run_id == active["run_id"]))
           .where(SalesDaily.dataset_id == active["dataset_id"], SalesDaily.product_id == product_id)
           .order_by(SalesDaily.sales_date)).mappings().all()
         return {"dataset_id": active["dataset_id"], "run_id": active["run_id"],
-                "product_id": product_id, "unit": unit, "days": rows}
+                "product_id": product_id, "unit": unit,
+                "days": [{**row, "stockout_hours": totals.get(row["date"])} for row in rows]}
 
 
 def _counts(total, known, stockout):

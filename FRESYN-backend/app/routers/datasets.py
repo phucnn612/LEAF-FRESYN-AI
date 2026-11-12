@@ -1,7 +1,7 @@
 import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Path, Request
 from sqlalchemy.engine import Engine
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
@@ -9,18 +9,20 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 from python_multipart.exceptions import MultipartParseError
 
 from app.config import Settings, get_settings
-from app.dependencies import get_engine, get_store_id
-from app.schemas.datasets import DatasetAccepted, DatasetStatus
+from app.dependencies import get_engine, get_runtime, get_store_id
+from app.schemas.datasets import DatasetAccepted, DatasetStatus, RunAccepted, RunStatus
 from app.schemas.errors import ErrorResponse
 from app.services.csv_import import import_csv
 from app.services.csv_reader import MAX_FILE_BYTES, CsvFileRejected
 from app.services.datasets import active_dataset, dataset_status
 from app.services.import_budget import ImportBudget, ImportTimedOut
+from app.services.pipeline import retry, run_status
 
 router = APIRouter(prefix="/api/v1/datasets", tags=["datasets"])
 ApiEngine = Annotated[Engine, Depends(get_engine)]
 StoreId = Annotated[int, Depends(get_store_id)]
 DatasetId = Annotated[int, Path(gt=0, le=9223372036854775807)]
+Runtime = Annotated[object, Depends(get_runtime)]
 MAX_UPLOAD_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024
 
 
@@ -29,7 +31,8 @@ MAX_UPLOAD_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024
              openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
                  "schema": {"type": "object", "required": ["file"], "additionalProperties": False,
                             "properties": {"file": {"type": "string", "format": "binary"}}}}}}})
-async def upload(request: Request, engine: ApiEngine, store_id: StoreId,
+async def upload(request: Request, background_tasks: BackgroundTasks, engine: ApiEngine, store_id: StoreId,
+                 runtime: Runtime,
                  settings: Annotated[Settings, Depends(get_settings)]):
     budget = ImportBudget.start(settings.import_timeout_seconds)
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "multipart/form-data":
@@ -69,7 +72,8 @@ async def upload(request: Request, engine: ApiEngine, store_id: StoreId,
         if not file.filename or not file.filename.lower().endswith(".csv") or "\x00" in file.filename:
             raise CsvFileRejected("csv_extension_required")
         result = await run_in_threadpool(import_csv, engine, file.file, store_id=store_id,
-                                         file_name=file.filename, budget=budget)
+                                         file_name=file.filename, budget=budget, check_owner=runtime.ensure_owner)
+        background_tasks.add_task(runtime.submit, result.run_id)
         return {"dataset_id": result.dataset_id, "run_id": result.run_id, "status": result.status,
                 "summary": {"rows": result.rows, "products": result.products,
                             "date_min": result.date_min, "date_max": result.date_max}}
@@ -85,3 +89,16 @@ def active(engine: ApiEngine, store_id: StoreId):
 @router.get("/{dataset_id}", response_model=DatasetStatus)
 def status(dataset_id: DatasetId, engine: ApiEngine, store_id: StoreId):
     return dataset_status(engine, store_id, dataset_id)
+
+
+@router.post("/{dataset_id}/runs", status_code=202, response_model=RunAccepted)
+def retry_run(dataset_id: DatasetId, background_tasks: BackgroundTasks, engine: ApiEngine,
+              store_id: StoreId, runtime: Runtime):
+    result = retry(engine, store_id, dataset_id, check_owner=runtime.ensure_owner)
+    background_tasks.add_task(runtime.submit, result["run_id"])
+    return result
+
+
+@router.get("/{dataset_id}/runs/{run_id}", response_model=RunStatus)
+def get_run(dataset_id: DatasetId, run_id: DatasetId, engine: ApiEngine, store_id: StoreId):
+    return run_status(engine, store_id, dataset_id, run_id)

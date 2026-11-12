@@ -187,6 +187,12 @@ PK `(dataset_id, product_id)`. FK `(dataset_id, store_id) → dataset(id, store_
 
 Nếu chỉ có dữ liệu ngày, bảng giờ có thể rỗng. CSV có thể chứa riêng 24 lượng bán, riêng 24 cờ, hoặc cả hai. Khi đủ 24 lượng bán, đối soát tổng giờ với ngày trước làm tròn theo chênh lệch tuyệt đối tối đa `0.000001`; sau khi lưu `numeric(20,6)` theo half-up, dùng biên đối soát `0.0000135` theo [Data Contract](Data-Contract-Backend-ML.md). Biên sau lưu không thay thế kiểm tra trên số thập phân gốc của tệp. Với POS, xác minh cách ghi giờ bán và cờ hết hàng khi khảo sát.
 
+**Triển khai BE-08:** import vẫn để `sales_daily.stockout_hours=NULL` để giữ
+snapshot bất biến. API Demand suy ra trường cùng tên từ `sales_hourly` và
+khung bán trong metadata của đúng run đang phục vụ; đủ cờ mới có tổng, thiếu
+cờ/khung bán giữ null. Không ghi tổng phụ thuộc cấu hình run ngược vào snapshot
+chung. Không thay kiểu cột, khóa hoặc migration.
+
 ### `pipeline_run` và `run_product` — lượt xử lý và kết quả theo mặt hàng
 
 | Bảng.cột | Kiểu / null | Ý nghĩa |

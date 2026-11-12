@@ -70,6 +70,8 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
 - [Bàn giao BE-06](../FRESYN-backend/BE-06-handoff.md): CSV import, bằng chứng kiểm thử đồng thời/rollback, đo hiệu năng và điều kiện gộp PR.
 - [Bàn giao BE-07](../FRESYN-backend/BE-07-handoff.md): API không cần gọi ML, STORE_ID, lệnh khởi tạo cửa hàng, deadline import và bằng chứng kiểm thử.
+- [Bàn giao BE-08](../FRESYN-backend/BE-08-handoff.md): pipeline ML nền, công bố/retry/restart, recommendation, kiểm thử và PR description.
+- [Bàn giao BE-09](../FRESYN-backend/BE-09-handoff.md): CORS, cấu hình origin, flow/error contract cho Frontend và điều kiện nghiệm thu còn lại.
 - [Khảo sát cửa hàng](06-Lo-trinh/Khao-sat-cua-hang.md): các giả định về POS và vận hành cần xác minh ở Phase 10.
 - [Thí điểm](06-Lo-trinh/Thi-diem.md): Phase 11, kế hoạch dùng thử ở cửa hàng thật.
 - [Giai đoạn mở rộng](06-Lo-trinh/Giai-doan-mo-rong.md): Phase 10 đến 15, nền đã đặt sẵn và điều kiện bắt đầu.

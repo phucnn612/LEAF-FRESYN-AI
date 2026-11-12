@@ -3,6 +3,7 @@
 ## Yêu cầu
 
 - Python 3.14, Docker Desktop và Docker Compose.
+- macOS cần OpenMP cho LightGBM: `brew install libomp` nếu chưa có. Dockerfile cài `libgomp1` cho Linux.
 - Cổng `55432` (PostgreSQL) và `8000` (API) còn trống.
 
 ## Chạy local
@@ -15,11 +16,11 @@ cd FRESYN-backend
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -c constraints.txt ../FRESYN-ml -e '.[dev]'
-cp .env.example .env
+cp -n .env.example .env
 alembic upgrade head
 python -m app.init_store --name "Fresyn demo" --timezone "Asia/Ho_Chi_Minh"
 # Điền STORE_ID được lệnh trên trả về vào .env trước khi chạy API.
-uvicorn app.main:app --reload
+OMP_NUM_THREADS=2 uvicorn app.main:app --reload
 ```
 
 Trên Windows, kích hoạt môi trường bằng `.venv\Scripts\activate` thay cho `source`.
@@ -327,7 +328,8 @@ gộp nhánh ở [Bàn giao BE-06](BE-06-handoff.md).
 
 Ngày 12/11/2026, người phụ trách chọn triển khai các API chưa cần ML; hoãn
 gợi ý/kịch bản, giữ retry và chạy pipeline ở BE-08. BE-06 đã merge PR #7 vào
-main tại `0757c0f`. BE-07 đang trên nhánh `feat/be07-core-api` và chưa commit/push.
+main tại `0757c0f`. BE-07 đã merge PR #8 ở `41dc500`; phần dưới mô tả mốc BE-07,
+các thay đổi tiếp theo nằm ở mục BE-08 cuối tài liệu.
 
 Các API đã có: `POST /api/v1/datasets`, `GET /api/v1/datasets/active`,
 `GET /api/v1/datasets/{dataset_id}`, `GET /api/v1/products`,
@@ -362,4 +364,52 @@ hàng. Đây là thống kê cờ 24 giờ CSV, không tự suy ra khung giờ b
 thái còn hàng cả ngày. Chi phí lưu `numeric(20,4)`, làm tròn half-up; giá trị
 không dương/hữu hạn hoặc không vừa kiểu sau làm tròn bị từ chối.
 
-Hướng dẫn API, kiểm thử, kết quả và phần hoãn ở [Bàn giao BE-07](BE-07-handoff.md).
+## BE-08 — ML nền và recommendation
+
+Nhánh `feat/be08-ml-integration` tích hợp ML từ PR #9. Upload tự chạy pipeline
+sau 202; có `POST /api/v1/datasets/{dataset_id}/runs` để retry và
+`GET /api/v1/datasets/{dataset_id}/runs/{run_id}` để theo dõi đúng lượt.
+`GET /api/v1/products/{product_id}/recommendation` gọi C trên phân vị đang
+phục vụ, dùng chi phí đã lưu hoặc cặp query `c_d`/`c_t` để xem thử mà không lưu.
+Đổi chi phí không chạy lại A/B. Lỗi lượt mới giữ nguyên kết quả cũ.
+
+Chạy một API process/worker cho mỗi STORE_ID. Startup giữ advisory lock,
+đánh dấu run dở dang của store thành failed trước khi nhận HTTP; process thứ
+hai bị từ chối. Shutdown bình thường đợi ML xong. Ngân sách import 120 giây
+không giới hạn ML nền; chưa có hủy cứng phép tính đang treo.
+
+Nghiệm thu bằng dữ liệu mẫu `normalized` với giờ bán 06–21 đã xác minh.
+Scenarios và POS thật hoãn. Bộ test hiện tại: 232 Backend + 183 ML đạt với
+PostgreSQL test và `-W error`; có ML thật và kiểm thử leakage.
+Xem [bàn giao BE-08 và PR description](BE-08-handoff.md).
+
+CSV Contract bổ sung mã sản phẩm tối đa 1.024 byte UTF-8 sau trim; vượt giới
+hạn trả `422/csv_invalid` với `product_code_too_long` trước ghi database.
+HTTP middleware thay ngoại lệ ngoài dự kiến trước khi Starlette ném lại cho
+Uvicorn, tránh ghi thông báo/SQL/parameters gốc vào log server.
+
+Mất session/khóa owner làm runtime ngừng nhận upload/retry (503), rollback
+giao dịch nhận lượt chưa commit và dừng ML tại checkpoint; cần restart backend,
+không tự nối lại khóa. Không có ngắt CPU tức thì. Demand tính số giờ hết hàng
+theo khung bán trong metadata run đang phục vụ; thiếu cờ/khung giữ null. Công
+thức α trong ML tránh tràn số khi preview hai chi phí lớn cùng lúc.
+
+Bằng chứng lịch sử của mốc BE-07 ở [Bàn giao BE-07](BE-07-handoff.md).
+
+## BE-09 — chuẩn bị tích hợp Frontend
+
+Đã hoàn thành phần Backend: CORS cho origin được liệt kê, gồm phản hồi lỗi;
+không bật credentials/JWT theo QĐ-05. `app.main:app` vẫn là entrypoint Uvicorn;
+FastAPI bên trong là `app.main.api` để override dependency khi kiểm thử.
+
+```dotenv
+CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+```
+
+Giá trị là JSON array, không có `/` cuối origin hoặc wildcard. `[]` tắt quyền
+cross-origin; restart Backend khi đổi cấu hình. Nếu Vite chạy port khác, thêm
+đúng origin đó. CORS không phải cơ chế đăng nhập.
+
+**442 tests đạt: 259 Backend + 183 ML.** Frontend hiện chưa có ứng dụng, nên
+BE-09 còn chờ tích hợp và nghiệm thu trên trình duyệt; chưa có UI E2E.
+Xem [bàn giao BE-09](BE-09-handoff.md) và [PR description gộp](PR-BE08-BE09.md).

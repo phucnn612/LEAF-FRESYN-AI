@@ -89,3 +89,30 @@ class ProductCosts(BaseModel):
     unit: str
     costs: Costs | None
     updated_at: datetime | None
+
+
+class Quantile(BaseModel):
+    level: float
+    value: JsonDecimal
+
+
+class Assumptions(BaseModel):
+    carryover_stock: Literal["not_applied"]
+    pack_rounding: Literal["not_applied"]
+    delivery: Literal["before_opening"]
+
+
+class ProductRecommendation(BaseModel):
+    dataset_id: int
+    run_id: int
+    product_id: int
+    unit: str
+    target_date: date
+    costs: Costs | None
+    alpha: float | None
+    recommended_qty: JsonDecimal | None
+    quantiles: list[Quantile]
+    method: str | None
+    result_status: Literal["available", "fallback", "unavailable"]
+    warnings: list[str]
+    assumptions: Assumptions

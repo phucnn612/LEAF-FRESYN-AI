@@ -88,7 +88,7 @@ startup. Những cấu hình còn lại trong bảng vẫn là đề xuất cho 
 | `IMPORT_TIMEOUT_SECONDS` | Backend | Không | Ngân sách import, mặc định 120 giây; kiểm tra tại các mốc và giới hạn câu lệnh DB, không ngắt CPU tức thì. |
 | Thư mục kho tệp | Backend | Không | Nơi lưu CSV gốc và mô hình. |
 | Đường dẫn tệp cấu hình mô hình | Backend | Không | Trỏ tới bản `model.yaml` đã chọn từ nghiên cứu. |
-| Danh sách địa chỉ frontend được phép gọi | Backend | Không | Cho CORS. |
+| `CORS_ORIGINS` | Backend | Không | JSON array origin chính xác; mặc định localhost:5173 và 127.0.0.1:5173 qua HTTP. `[]` tắt cross-origin; không có wildcard hoặc `/` cuối. Restart khi đổi. |
 | Giới hạn kích thước tệp tải lên | Backend | Không | |
 | Mức ghi nhật ký | Backend | Không | |
 | Địa chỉ backend | Frontend, lúc đóng gói | Không | Mọi giá trị đưa vào frontend đều công khai với người dùng, nên **không bao giờ** đặt secret ở đây. |

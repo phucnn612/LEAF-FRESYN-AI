@@ -6,6 +6,10 @@ Nhóm FRESYN duyệt hợp đồng cho MVP ngày 11/11/2026. Hàm kiểm tra b�
 
 1. Backend giới hạn kích thước, số dòng và số cột, kiểm tra UTF-8 rồi đọc tệp theo CSV 0.1. Giữ các trường dưới dạng chuỗi, bảo toàn ô trống và số 0 đầu mã.
 2. Nhóm dữ liệu/ML sở hữu `validate_csv(frame)` và các mã lỗi nội dung. Backend trả `422/csv_invalid`, tổng số lỗi và tối đa 100 chi tiết `{row, column, code}`. Chỉ ghi bản chụp khi cả tệp hợp lệ. Lịch sử ngắn hoặc thiếu tín hiệu phục hồi là cảnh báo trong lượt chạy.
+   Bổ sung đã được người phụ trách Backend–ML đồng ý ngày 12/11/2026:
+   `product_code` tối đa 1.024 byte UTF-8 sau trim; vượt giới hạn báo
+   `product_code_too_long` tại validator dùng chung, trước khi ghi PostgreSQL.
+   Không cắt/băm mã. Đây là giới hạn đầu vào, không đổi kiểu cột/khóa trong ERD.
 3. Adapter chuyển ngày sang ngày lịch cửa hàng, lượng bán sang số thập phân và cờ hết hàng sang boolean có thể thiếu. Mô-đun A dùng cờ trong giờ bán. Đối với mẫu FreshRetailNet của cửa hàng 18, lấy giờ 06 đến hết 21. Với POS thật, xác minh khung giờ và cách ghi cờ trước khi dùng để phục hồi. Khi khung giờ hay tín hiệu chưa xác định, giữ trạng thái chưa biết.
 4. Một lần xử lý nhận đúng một cửa hàng, một bản chụp và một mã lượt. ML giữ tách biệt train/eval theo thời gian và dùng dữ liệu sẵn có ở mốc dự báo.
 

@@ -27,6 +27,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      OMP_NUM_THREADS: "2"
       DATABASE_URL: postgresql+psycopg://fresyn_test:fresyn_test_local@127.0.0.1:5432/fresyn_test
       FRESYN_TEST_DATABASE_URL: postgresql+psycopg://fresyn_test:fresyn_test_local@127.0.0.1:5432/fresyn_test
     defaults:
