@@ -83,7 +83,7 @@ cp .env.example .env
 
 Tệp `.env` chứa địa chỉ cơ sở dữ liệu ở máy bạn và **không được đưa lên git**. Giá trị mẫu chỉ dùng cho máy cá nhân.
 
-**Cài xong khi:** lệnh dưới đây báo `1 passed`.
+**Cài xong khi:** pytest không lỗi; để kiểm chứng đủ 278 tests Backend cần URL PostgreSQL test theo README Backend. Chạy thiếu DB và bị skip chưa chứng minh cả bộ đạt.
 
 ```bash
 python -m pytest tests/test_health.py
@@ -104,12 +104,12 @@ python -m venv .venv
 Kích hoạt môi trường ảo như bảng ở mục 3, rồi:
 
 ```bash
-python -m pip install ".[dev]"
+python -m pip install -c ../FRESYN-backend/constraints.txt ".[dev]"
 ```
 
-Gói này chưa có tệp khóa phiên bản, nên pip lấy bản mới nhất trong khoảng cho phép của `pyproject.toml`.
+Dùng chung constraints đã kiểm chứng với Backend để tránh hai môi trường lấy phiên bản khác nhau.
 
-**Cài xong khi:** lệnh dưới đây báo `6 passed`.
+**Cài xong khi:** bộ pytest ML chạy hết không lỗi; mốc hiện tại có 202 tests ML.
 
 ```bash
 python -m pytest
@@ -133,7 +133,7 @@ Sau đó, trong `FRESYN-backend` với môi trường ảo đã kích hoạt:
 alembic upgrade head
 ```
 
-Hiện chưa có bảng nghiệp vụ hay migration nào, nên lệnh này chỉ xác nhận backend nối được cơ sở dữ liệu.
+Migration `0001` tạo 11 bảng nghiệp vụ. Lệnh này thay đổi schema của DB trong DATABASE_URL; bộ nghiệm thu cô lập dùng DB test riêng.
 
 ## 6. Lỗi thường gặp
 
@@ -150,6 +150,6 @@ Gặp lỗi không có trong bảng thì thêm vào đây sau khi giải quyết
 ## 7. Còn thiếu
 
 - Hướng dẫn cài frontend (chờ có mã).
-- Kiểm chứng trên macOS và Linux.
+- Nghiệm thu máy thứ hai theo [bộ lệnh cô lập](Nghiem-thu-may-thu-hai.md); macOS và image Linux ARM64 đã có bằng chứng local.
 - Kiểm chứng bước Docker và `alembic upgrade head` trên một máy thứ hai.
-- Tệp khóa phiên bản cho `fresyn_ml`.
+- Khi nâng dependency, cập nhật constraints chung và kiểm thử cả Backend/ML.

@@ -104,3 +104,10 @@ Script kiểm tra image, quy tắc kết nối và checklist Frontend ở
 [bàn giao BE-11](../FRESYN-backend/BE-11-handoff.md).
 Frontend/UI E2E, CI/review PR và nghiệm thu bàn giao toàn hệ thống còn chờ;
 chưa đóng toàn bộ BE-11.
+
+## Bộ nghiệm thu chuyển sang máy khác
+
+Từ gốc repo: `sh FRESYN-infra/scripts/verify_delivery.sh`. Dùng Compose test
+riêng, không publish port, không cần .env/Python host; build/migration/ML smoke
+và tự dọn DB tmpfs. Xem [biên bản máy thứ hai](../docs/05-Huong-dan/Nghiem-thu-may-thu-hai.md).
+Đã kiểm chứng trên máy hiện tại; chưa có người chạy máy thứ hai xác nhận.

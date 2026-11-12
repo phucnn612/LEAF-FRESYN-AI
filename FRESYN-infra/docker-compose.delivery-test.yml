@@ -1,0 +1,41 @@
+# Isolated acceptance stack: no host ports, no developer .env or persistent volume.
+services:
+  db_test:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: fresyn_test
+      POSTGRES_PASSWORD: fresyn_test_local
+      POSTGRES_DB: fresyn_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fresyn_test -d fresyn_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  backend_check:
+    build:
+      context: ..
+      dockerfile: FRESYN-backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://fresyn_test:fresyn_test_local@db_test:5432/fresyn_test
+      OMP_NUM_THREADS: "2"
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    depends_on:
+      db_test:
+        condition: service_healthy
+    volumes:
+      - ../FRESYN-backend/scripts/docker_smoke.py:/smoke/smoke.py:ro
+      - ../FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv:/smoke/sample.csv:ro
+    command:
+      - sh
+      - -ec
+      - |
+        python -m pip check
+        python -m alembic upgrade head
+        python -m alembic check
+        python -m alembic downgrade base
+        python -m alembic upgrade head
+        python /smoke/smoke.py

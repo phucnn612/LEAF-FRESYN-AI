@@ -222,11 +222,28 @@ Mỗi phase giao một thứ dùng được ngay, và để sẵn một chỗ n�
 | 10 Testing and security | Rải qua Phase 2, 7, 9, và 11 | |
 | 11 Deployment and delivery | Phase 9 (chạy ở máy) và Phase 11 (triển khai thật) | |
 
-**Ba điểm cần nhóm backend xác nhận**, vì khi hạn gần chúng quyết định tốc độ:
+**Ba điểm Backend — đối chiếu/chốt phạm vi ngày 12/11/2026:**
 
-1. **Bao nhiêu phase backend phải xong trước khi frontend làm việc được?** Lộ trình backend đi tuần tự qua 8 phase trước khi nối giao diện. Đề xuất ở đây là frontend dựng bằng dữ liệu giả ngay khi hợp đồng API được duyệt, nên không phải chờ.
-2. **Duyệt schema trước migration.** Kiểm tra 11 bảng theo luồng trình diễn, gồm tình huống tải bộ mới lỗi mà vẫn xem được kết quả cũ, và các truy vấn backtest. Xem [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md).
-3. **Quy tắc "không tự chuyển phase, chờ yêu cầu riêng"** trong lộ trình backend: cần nhóm xác định ai là người ra yêu cầu, để không thành điểm nghẽn khi hạn gần.
+1. **Frontend không cần chờ đủ các phase Backend.** Có thể dựng theo hợp đồng
+   API trước và nối API thật ngay khi endpoint tương ứng sẵn sàng. Hiện Backend
+   đã có upload/status/products/demand/stockouts/costs/recommendation và CORS;
+   [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md) là đầu mối. Mock khi
+   dựng UI không được coi là nghiệm thu demo chính; scenarios tiếp tục hoãn.
+2. **Schema vẫn phải được đối chiếu trước migration.** BE-04/05 đã có 11 models,
+   migration, kiểm thử Decimal, rollback/giữ active và backtest; PR #6 đã có xác
+   nhận review/CI của người phụ trách ở lộ trình Backend. Không còn yêu cầu chờ
+   viết schema lần đầu; mọi thay đổi schema mới vẫn phải review contract/ERD.
+3. **Người được ra yêu cầu chuyển phase:** người phụ trách dự án, trưởng nhóm
+   backend hoặc người rà soát độc lập, theo xác nhận người phụ trách ngày
+   12/11/2026. Yêu cầu một batch cho phép thực hiện trọn batch trong phạm vi;
+   hỏi khi thay hợp đồng/phạm vi hoặc thiếu quyết định. Quyền yêu cầu chuyển
+   phase không thay điều kiện đóng phase, CI/review PR hoặc nghiệm thu liên nhóm.
+
+Người phụ trách xác nhận điểm 1 và 2 đã được vượt qua: Frontend đang dùng mock,
+schema BE-05 đã chạy. Nghiệm thu giao diện với API thật vẫn là bước riêng.
+Ngưỡng hiệu năng local đã chốt: import 120 giây, ML 60 giây, API đọc p95
+250 ms, không OOM ở 2 GiB; phải đo lại trên đúng máy demo trước khi ghi đạt.
+Xem [tiêu chí và biên bản](../03-Ky-thuat/Nghiem-thu-hieu-nang-MVP.md).
 
 **Danh sách đồng bộ tài liệu từ nhánh `docs/backend-roadmap`** (theo đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)):
 

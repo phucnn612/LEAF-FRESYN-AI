@@ -450,3 +450,9 @@ luồng HTTP 73.000 dòng/24 cờ giờ (đỉnh cgroup 1,92 GiB, sát giới h�
 người phụ trách chốt cho MVP; chưa thêm ngắt cứng riêng từng run ML.
 Số đo, cách chạy đầy đủ và điều kiện review ở [bàn giao BE-10](BE-10-handoff.md),
 description chuẩn bị sẵn ở [PR-BE10.md](PR-BE10.md). Chưa commit/push BE-10.
+
+## Nghiệm thu độc lập bằng Docker
+
+Từ gốc repo: `sh FRESYN-infra/scripts/verify_delivery.sh`. Bộ lệnh không dùng
+.env hoặc DB dev, có migration và HTTP/ML smoke; hướng dẫn ghi bằng chứng
+máy thứ hai ở [đây](../docs/05-Huong-dan/Nghiem-thu-may-thu-hai.md).
