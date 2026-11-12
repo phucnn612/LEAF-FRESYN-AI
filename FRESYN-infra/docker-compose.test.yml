@@ -1,0 +1,16 @@
+services:
+  db_test:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: fresyn_test
+      POSTGRES_PASSWORD: fresyn_test_local
+      POSTGRES_DB: fresyn_test
+    ports:
+      - "127.0.0.1:55433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fresyn_test -d fresyn_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

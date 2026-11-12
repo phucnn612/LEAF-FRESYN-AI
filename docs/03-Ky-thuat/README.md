@@ -60,11 +60,11 @@ Kiểm tra bằng cách liệt kê file và kích thước file trong kho. "Rỗ
 | Backend | `FRESYN-backend/app/main.py` có một endpoint `GET /health`. Có `app/config.py`, `app/database.py`, `pyproject.toml`, `constraints.txt`. `routers/`, `schemas/`, `services/` vẫn chỉ có `__init__.py` rỗng. | **Đã có nền.** Chưa có endpoint nghiệp vụ |
 | Học máy | Các gói mô hình A/B/C chưa có mã; `fresyn_ml.data` đã có mapper và validator trên nhánh làm việc. `configs/*.yaml` còn rỗng; `pyproject.toml`, script audit, validator và test đã có trên nhánh làm việc. `notebooks/`, `models/` chưa có mô hình. | Đã có nền dữ liệu; chưa có mô hình |
 | Dữ liệu nghiên cứu | `FRESYN-ml/data/raw/` chứa snapshot đã kiểm hash trên máy phát triển, bị Git bỏ qua; không có dữ liệu gốc trong commit. | Chưa tải về kho |
-| Cơ sở dữ liệu | Alembic đã cấu hình (`FRESYN-backend/alembic/`), `FRESYN-infra/docker-compose.yml` có dịch vụ PostgreSQL. Chưa có bảng hay migration nào. | Đã có nền. Chưa có lược đồ |
+| Cơ sở dữ liệu | Nhánh BE-05 có 11 models, migration `0001` và Compose test riêng. Vòng upgrade/downgrade/upgrade đã chạy trên PostgreSQL 17.11. [Bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md). | Đã triển khai và kiểm tra local; chờ CI/nhóm rà soát |
 | Đóng gói | `FRESYN-backend/Dockerfile` và `FRESYN-infra/docker-compose.yml` (chỉ có cơ sở dữ liệu) đã có nội dung. `FRESYN-frontend/Dockerfile` rỗng. | Một phần. Chưa chạy thử trong lần rà soát ngày 11/11/2026 |
-| CI | `.github/workflows/backend-tests.yml` chạy pytest của backend. | Đã chạy: lần đầu tiên trên GitHub qua ngày 11/11/2026 |
+| CI | Workflow `Backend pytest` trên nhánh BE-05 thêm PostgreSQL service, vòng migration và toàn bộ pytest. Workflow ML hiện có được giữ nguyên. | Cấu hình mới chờ GitHub Actions chạy; chưa xác nhận CI BE-05 đạt |
 | Cấu hình chung | `.gitignore` và `FRESYN-backend/.env.example` đã có nội dung. `.env.example`, `.gitleaks.toml` và `.dockerignore` ở gốc kho còn rỗng. | Một phần |
-| Kiểm thử | `FRESYN-backend/tests/test_health.py` (1 bài, chạy qua ngày 11/11/2026). `FRESYN-ml/tests/` có fixture và 6 test validator trên nhánh làm việc. | Backend 1, ML 6 test cục bộ |
+| Kiểm thử | Backend BE-05 có 49 test đạt local khi bật PostgreSQL test (47 ca DB); thiếu URL test thì chỉ 2 test chạy, 47 ca bị skip. ML có bộ test validator riêng trong `FRESYN-ml/tests/`. | Kiểm thử schema local đạt; chưa thay thế test service/API hoặc kết quả CI |
 
 Khi một phần được viết xong, người viết sửa dòng tương ứng trong bảng này và đổi nhãn ở tài liệu liên quan.
 
