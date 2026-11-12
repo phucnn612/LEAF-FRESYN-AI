@@ -2,7 +2,7 @@
 
 Tài liệu này nói cách đặt tên nhánh, viết commit, mở yêu cầu gộp (PR) và rà soát, để ba người cùng làm trên một kho mà không giẫm lên nhau.
 
-> **Trạng thái:** đề xuất, viết ngày 11/11/2026 dựa trên cách nhóm đang làm (tên nhánh và commit đã có trong lịch sử git). Có hiệu lực khi cả nhóm đồng ý. Điểm nào nhóm muốn đổi thì sửa thẳng vào tài liệu này.
+> **Trạng thái:** viết ngày 11/11/2026 dựa trên cách nhóm đang làm (tên nhánh và commit đã có trong lịch sử git). Ngày 12/11/2026 người phụ trách kho chốt bốn điểm kỹ thuật ở mục 9 và đã áp dụng vào cài đặt GitHub. **Hai thành viên còn lại chưa xác nhận.** Điểm nào nhóm muốn đổi thì sửa thẳng vào tài liệu này và đổi cài đặt GitHub cho khớp.
 
 ## 1. Luồng làm việc
 
@@ -95,8 +95,8 @@ Nhận xét nêu rõ mức độ: **phải sửa** (chặn gộp) hay **gợi ý
 
 ## 7. Gộp và sau khi gộp
 
-- Gộp khi CI xanh và có ít nhất một người duyệt.
-- Xóa nhánh sau khi gộp.
+- Gộp khi CI xanh và có ít nhất một người duyệt. Chọn **Squash and merge**; tiêu đề PR trở thành commit trên `main`, nên viết theo dạng ở mục 3.
+- GitHub tự xóa nhánh sau khi gộp.
 - Nếu PR hoàn thành một việc trong lộ trình: đánh dấu vào [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md) và sửa dòng tương ứng trong [bảng theo dõi](../06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái). Mỗi trạng thái chỉ ghi ở một nơi (đề xuất [QĐ-12](../03-Ky-thuat/Quyet-dinh-ky-thuat.md)).
 - Nếu PR chốt một lựa chọn kỹ thuật: sửa trạng thái trong [Quyết định kỹ thuật](../03-Ky-thuat/Quyet-dinh-ky-thuat.md).
 
@@ -108,9 +108,15 @@ Nhận xét nêu rõ mức độ: **phải sửa** (chặn gộp) hay **gợi ý
 - Số liệu ví dụ phải ghi rõ là giả định. Không ghi tỷ lệ giảm lãng phí, mức tăng lợi nhuận hay số tiền tiết kiệm khi chưa đo.
 - Dùng bộ dữ liệu FreshRetailNet-50K ở đâu thì ghi công Dingdong-Inc và giấy phép CC BY 4.0 ở đó.
 
-## 9. Còn phải thống nhất
+## 9. Đã chốt và còn phải thống nhất
 
-- Có bật bảo vệ nhánh `main` trên GitHub (chặn đẩy thẳng, bắt buộc CI xanh) không. Hiện chưa bật, và lịch sử có nhiều lần đẩy thẳng.
-- Kiểu gộp: giữ nguyên các commit, hay gộp thành một commit cho mỗi PR.
-- Công cụ định dạng và kiểm tra mã (ví dụ ruff cho Python). Chưa có công cụ nào được cấu hình.
-- Ai duyệt PR của mảng nào, phụ thuộc [Phân công vai trò](../01-Tong-quan/Phan-cong-vai-tro.md).
+**Đã chốt ngày 12/11/2026** bởi người phụ trách kho (chờ hai thành viên còn lại xác nhận):
+
+- **Bảo vệ `main`:** bắt buộc PR, hai check `ML pytest` và `Backend pytest` xanh, và một người duyệt. Quản trị viên kho vẫn gộp được khi cần (không áp dụng cho quản trị viên). Việc này được cài trên GitHub, không chỉ ghi ở đây.
+- **Kiểu gộp:** chỉ squash. Hai kiểu gộp còn lại đã tắt trên GitHub.
+- **Xóa nhánh sau khi gộp:** tự động.
+- **Công cụ định dạng và kiểm tra mã (ruff):** chưa dùng. Thêm sau khi có thêm mã Python, vì bật ngay sẽ kéo theo sửa mã hiện có.
+
+**Còn phải thống nhất:**
+
+- Ai duyệt PR của mảng nào, phụ thuộc [Phân công vai trò](../01-Tong-quan/Phan-cong-vai-tro.md), hiện chưa điền tên. Kho mới có hai người có quyền ghi, nên cần thêm người hoặc nới yêu cầu duyệt nếu có người không thể duyệt.
