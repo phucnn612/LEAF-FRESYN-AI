@@ -1,0 +1,229 @@
+{
+  "selection_period_end": "2024-06-25",
+  "validation_weeks": [
+    [
+      "2024-06-19",
+      "2024-06-25"
+    ],
+    [
+      "2024-06-12",
+      "2024-06-18"
+    ],
+    [
+      "2024-06-05",
+      "2024-06-11"
+    ]
+  ],
+  "lightgbm_candidates": [
+    {
+      "num_boost_round": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13676672475246168,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9342857142857143,
+      "seconds": 10.5
+    },
+    {
+      "num_boost_round": 100,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13751679339030762,
+      "in_stock_rows": 544,
+      "crossing_share": 0.8504761904761905,
+      "seconds": 10.6
+    },
+    {
+      "num_boost_round": 400,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13698062311103798,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9714285714285714,
+      "seconds": 28.9
+    },
+    {
+      "num_boost_round": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 7,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13652308170215163,
+      "in_stock_rows": 544,
+      "crossing_share": 0.8466666666666667,
+      "seconds": 5.0
+    },
+    {
+      "num_boost_round": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13751286183886333,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9866666666666667,
+      "seconds": 12.0
+    },
+    {
+      "num_boost_round": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_data_in_leaf": 50,
+      "pinball": 0.13607518655671633,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9295238095238095,
+      "seconds": 7.0
+    },
+    {
+      "num_boost_round": 200,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_data_in_leaf": 10,
+      "pinball": 0.13670088885506096,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9447619047619048,
+      "seconds": 6.9
+    },
+    {
+      "num_boost_round": 100,
+      "learning_rate": 0.1,
+      "num_leaves": 15,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13591739969852207,
+      "in_stock_rows": 544,
+      "crossing_share": 0.9952380952380953,
+      "seconds": 4.0
+    },
+    {
+      "num_boost_round": 300,
+      "learning_rate": 0.03,
+      "num_leaves": 15,
+      "min_data_in_leaf": 20,
+      "pinball": 0.13650835696742014,
+      "in_stock_rows": 544,
+      "crossing_share": 0.8828571428571429,
+      "seconds": 10.4
+    },
+    {
+      "num_boost_round": 100,
+      "learning_rate": 0.05,
+      "num_leaves": 7,
+      "min_data_in_leaf": 50,
+      "pinball": 0.1369946263853442,
+      "in_stock_rows": 544,
+      "crossing_share": 0.72,
+      "seconds": 3.2
+    },
+    {
+      "num_boost_round": 50,
+      "learning_rate": 0.05,
+      "num_leaves": 7,
+      "min_data_in_leaf": 50,
+      "pinball": 0.14352225630270787,
+      "in_stock_rows": 544,
+      "crossing_share": 0.5038095238095238,
+      "seconds": 2.4
+    },
+    {
+      "num_boost_round": 400,
+      "learning_rate": 0.03,
+      "num_leaves": 7,
+      "min_data_in_leaf": 50,
+      "pinball": 0.1356099625727604,
+      "in_stock_rows": 544,
+      "crossing_share": 0.8352380952380952,
+      "seconds": 11.0
+    }
+  ],
+  "chosen_lightgbm": {
+    "num_boost_round": 400,
+    "learning_rate": 0.03,
+    "num_leaves": 7,
+    "min_data_in_leaf": 50,
+    "pinball": 0.1356099625727604,
+    "in_stock_rows": 544,
+    "crossing_share": 0.8352380952380952,
+    "seconds": 11.0
+  },
+  "error_days_diagnostic": [
+    {
+      "method": "moving_average_7",
+      "error_days_from": 7,
+      "error_days_below": 14,
+      "coverage_if_threshold_is_from": 1.0,
+      "in_stock_rows": 8,
+      "products": 2,
+      "relative_pinball": 0.0791881846635368
+    },
+    {
+      "method": "moving_average_7",
+      "error_days_from": 14,
+      "error_days_below": 21,
+      "coverage_if_threshold_is_from": 0.96,
+      "in_stock_rows": 12,
+      "products": 5,
+      "relative_pinball": 0.15033863016572271
+    },
+    {
+      "method": "moving_average_7",
+      "error_days_from": 21,
+      "error_days_below": 28,
+      "coverage_if_threshold_is_from": 0.9352380952380952,
+      "in_stock_rows": 47,
+      "products": 13,
+      "relative_pinball": 0.11454634015409877
+    },
+    {
+      "method": "moving_average_7",
+      "error_days_from": 28,
+      "error_days_below": null,
+      "coverage_if_threshold_is_from": 0.8238095238095238,
+      "in_stock_rows": 477,
+      "products": 46,
+      "relative_pinball": 0.12250122613057181
+    },
+    {
+      "method": "same_weekday",
+      "error_days_from": 7,
+      "error_days_below": 14,
+      "coverage_if_threshold_is_from": 1.0,
+      "in_stock_rows": 8,
+      "products": 2,
+      "relative_pinball": 0.15670970266040693
+    },
+    {
+      "method": "same_weekday",
+      "error_days_from": 14,
+      "error_days_below": 21,
+      "coverage_if_threshold_is_from": 0.96,
+      "in_stock_rows": 12,
+      "products": 5,
+      "relative_pinball": 0.12016813509544788
+    },
+    {
+      "method": "same_weekday",
+      "error_days_from": 21,
+      "error_days_below": 28,
+      "coverage_if_threshold_is_from": 0.9352380952380952,
+      "in_stock_rows": 47,
+      "products": 13,
+      "relative_pinball": 0.14858208075449453
+    },
+    {
+      "method": "same_weekday",
+      "error_days_from": 28,
+      "error_days_below": null,
+      "coverage_if_threshold_is_from": 0.8238095238095238,
+      "in_stock_rows": 477,
+      "products": 46,
+      "relative_pinball": 0.16380502280415904
+    }
+  ],
+  "grid_cost": {
+    "fine_0.05": 1077.642085502642,
+    "coarse_0.10_plus_0.95": 1081.6604735890244
+  },
+  "coarse_extra_cost": 0.003728870782276683,
+  "chosen_grid": "coarse_0.10_plus_0.95"
+}

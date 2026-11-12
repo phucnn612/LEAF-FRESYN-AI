@@ -76,3 +76,63 @@ Bảng lớn chia theo bước: phục hồi 1,6 giây, backtest 19,6 giây, ng�
 - Bảng nhân bản lặp lại cùng chuỗi, nên chỉ dùng cho thời gian và bộ nhớ, không nói gì về chất lượng dự báo.
 - Phân vị bị chéo ở phần lớn dòng dự báo (mẫu 50 chuỗi: 338/350 dòng backtest, 46/50 dòng ngày mai). Đã sắp xếp lại như đặc tả, nhưng tỷ lệ cao cho thấy 18 mô hình độc lập với 200 cây chưa ổn định; xem lại ở ML-10.
 - Số đo trên một máy, chưa đo trên nền tảng triển khai (QĐ-09).
+
+## 12/11/2026 · ML-10 · Chọn cấu hình trước, rồi so mô hình B với phương pháp cơ sở
+
+**Lệnh:** `cd FRESYN-ml && .venv/Scripts/python.exe scripts/select_config.py`, sau đó `.venv/Scripts/python.exe scripts/run_comparison.py`. Bảng đầy đủ và bản ghi lần chạy (revision dữ liệu `08c1fab7…`, mã commit, nội dung cấu hình, hạt giống, phiên bản thư viện) ở `FRESYN-ml/reports/tables/comparison.md` và `comparison.json`; lần chạy cuối ở commit `cdc8b3e`, không có thay đổi mã chưa commit.
+
+### 1. Chọn cấu hình (chỉ dùng ngày trước 7 ngày đánh giá cuối)
+
+Ba tuần kiểm định cuối giai đoạn 28/03–25/06/2024 (05–11/06, 12–18/06, 19–25/06), mỗi tuần huấn luyện trên các ngày trước nó. Quy tắc viết trong `scripts/select_config.py` trước khi xem kết quả.
+
+- **Siêu tham số LightGBM:** 12 ứng viên, pinball trung bình trên ngày còn hàng từ 0,1356 đến 0,1435 (khoảng 1% giữa các ứng viên tốt nhất). Chọn 400 cây, learning_rate 0,03, num_leaves 7, min_data_in_leaf 50 (0,13561). Chênh lệch với cấu hình ML-09 (0,13677) là 0,8%, nhỏ so với nhiễu của mẫu.
+- **Lưới phân vị:** bước 0,10 kèm 0,95 (10 mô hình) tốn thêm 0,37% chi phí so với bước 0,05 (18 mô hình) trên α 0,30–0,90, trong ngưỡng 0,5% đặt trước, nên dùng lưới thô.
+- **Số ngày sai số tối thiểu của hai phương pháp điểm:** quy tắc ban đầu không dùng được, vì trên các cặp chung thì ngưỡng không đổi dự báo, chỉ đổi cặp nào có kết quả. Chỉ còn số liệu mô tả: tuần kiểm định có 100% cặp có kết quả nếu ngưỡng 7, 96% nếu 14, 93,5% nếu 21, 82,4% nếu 28; các nhóm 7–20 ngày sai số chỉ có 20 dòng đo được nên không so được. **Giữ 14 theo phán đoán của người phụ trách ML, không phải theo số đo.**
+- Phân vị chéo xảy ra ở 84% dòng kiểm định với cấu hình được chọn.
+
+**Hạn chế của bước chọn.** Ngưỡng của mô-đun A (0,2 và 7 ngày) được chốt ở ML-06 sau khi quét trên cả mẫu, kể cả 7 ngày đánh giá cuối: các ngày giả lập có 23–30 cặp thuộc 26/06–02/07 tùy hạt giống. Quét lại chỉ trên ngày trước 26/06 cho cùng xu hướng (tỷ trọng 0,1/0,2/0,3/0,5 phục hồi được 90%/80%/75%/60% số ngày, WAPE 0,268/0,218/0,203/0,181), nên không có dấu hiệu quyết định đổi vì 7 ngày cuối, nhưng không thể khẳng định cấu hình A hoàn toàn chưa nhìn tập đánh giá.
+
+### 2. So sánh trên 7 ngày đánh giá cuối (26/06–02/07/2024)
+
+Năm phương pháp cùng 7 ngày đích, cùng lưới 10 mức, cùng bốn kịch bản chi phí, chấm trên 348 cặp mã hàng–ngày chung của 350 (hai cặp không có phương pháp điểm). Trong 348 cặp: 207 ngày còn hàng suốt 06–21, 131 ngày hết hàng mà mô-đun A phục hồi được, 10 ngày không tính (chưa biết trạng thái hoặc không phục hồi được). Mô hình B học một lần trước tuần đánh giá; hai phương pháp điểm cập nhật tập sai số tới trước từng ngày.
+
+**Sai số trên 207 ngày còn hàng (đáp án là lượng bán thật):**
+
+| Phương pháp | MAE | WAPE | bias | pinball |
+|---|---|---|---|---|
+| Mô hình B (LightGBM, nhu cầu phục hồi) | 0,4424 | 0,3065 | +0,037 | 0,1695 |
+| LightGBM trên lượng bán | 0,4257 | 0,2949 | −0,107 | 0,1738 |
+| Trung bình 7 ngày | 0,4568 | 0,3165 | −0,008 | 0,1709 |
+| Cùng ngày tuần trước | 0,5063 | 0,3508 | +0,024 | 0,1889 |
+| Dự phòng (`fallback_baseline`) | 0,5242 | 0,3632 | −0,032 | 0,1949 |
+
+**Mô hình B so với từng phương pháp, ngày còn hàng** (thay đổi tương đối, khoảng tin cậy 95% bootstrap theo mặt hàng):
+
+| So với | Sai số tuyệt đối | Pinball | Chi phí α 0,7 | Kết luận |
+|---|---|---|---|---|
+| Trung bình 7 ngày | −3,2% (−10,4%…+5,4%) | −0,9% (−6,9%…+7,6%) | +1,1% (−5,6%…+11,3%) | **Chưa đủ bằng chứng** ở mọi chỉ số và mọi α |
+| LightGBM trên lượng bán | +3,9% (−3,8%…+13,7%) | −2,5% (−11,2%…+11,6%) | +2,1% (−7,7%…+17,7%) | **Chưa đủ bằng chứng** |
+| Dự phòng | −15,6% (−28,2%…−2,0%) | −13,1% (−22,6%…−2,2%) | −15,1% (−27,4%…−1,9%) | B thấp hơn, trừ α 0,9 |
+
+**Ngày hết hàng** (131 ngày, chi phí đo so với nhu cầu phục hồi). Bằng chứng này **không độc lập**, vì mô hình B học từ chính ước lượng đó; phương pháp trên lượng bán không thấy phần bị che khuất nên bị phạt nặng hơn theo cách đo này. B rẻ hơn trung bình 7 ngày 15% ở α 0,7 (−26%…−4%) và 32% ở α 0,9 (−43%…−20%), không phân biệt được ở α 0,3 và 0,5. So với LightGBM trên lượng bán, B rẻ hơn 11–41% ở mọi α.
+
+**Hiệu chỉnh phân vị** (ngày còn hàng, tỷ lệ lượng bán không vượt phân vị): ở mức 0,5, mô hình B cho 0,68, trung bình 7 ngày 0,55, LightGBM trên lượng bán 0,49. Ở mức 0,9: 0,94, 0,86, 0,86. Mô hình B dự báo cao hơn nhu cầu thật trên ngày còn hàng (bias +3,7%, tỷ lệ phủ cao hơn mức danh định), trong khi đối chứng trên lượng bán thấp hơn (bias −10,7%) đúng theo hướng mà lý thuyết nhu cầu bị che khuất dự đoán.
+
+**Theo nhóm** (B so với trung bình 7 ngày, pinball; tám nhóm kiểm cùng lúc nên một nhóm lệch có thể ngẫu nhiên): nhóm hàng 16 (12 mặt hàng, 51 ngày) B kém hơn, +14% (+0,3%…+28,7%), vì dự báo cao (bias +0,25); mọi nhóm còn lại, gồm ba mức hết hàng thấp/vừa/cao, không phân biệt được.
+
+**Cách đọc và giới hạn.**
+
+- Trên ngày còn hàng, **chưa có bằng chứng** mô hình B tốt hơn trung bình 7 ngày hay LightGBM trên lượng bán. B chỉ rõ ràng tốt hơn phương pháp dự phòng hiện đang dùng khi chưa có mô hình.
+- Chưa thể kết luận "phục hồi giúp dự báo tốt hơn": đối chứng trên lượng bán khác B ở cả nhãn lẫn số dòng huấn luyện (4.500 so với 4.237, vì ngày hết hàng không phục hồi được bị bỏ khỏi B), và dùng cùng siêu tham số chọn theo nhãn phục hồi. Chênh lệch trên ngày hết hàng đo bằng chính ước lượng của A nên không phải bằng chứng.
+- Mẫu chỉ có một cửa hàng, 50 chuỗi và 7 ngày. Khoảng tin cậy phản ánh biến thiên giữa mặt hàng trong mẫu này, không phản ánh biến thiên giữa cửa hàng hay giữa tuần.
+- Chi phí là trọng số kịch bản trên lượng bán đã chuẩn hóa, không phải tiền.
+- Kết quả cho chính sách "B học một lần trước tuần đánh giá, đặc trưng cập nhật hằng ngày"; ứng dụng huấn luyện lại mỗi lần tải tệp, chưa mô phỏng huấn luyện lại hằng ngày.
+
+### 3. Đo lại thời gian và bộ nhớ với cấu hình đã chọn (10 mức phân vị, 400 cây)
+
+| Bảng | Thời gian một lượt (hai lần chạy) | Bộ nhớ đỉnh |
+|---|---|---|
+| 50 chuỗi, 4.850 dòng | 4,3 và 4,6 giây | khoảng 174 MB |
+| 750 mặt hàng, 72.750 dòng | 49,7 và 55,2 giây | khoảng 575 MB |
+
+Thời gian dao động giữa các lần chạy (lần đo trước với 18 mức cho 36 giây, một lần khác cho 73 giây), vì máy phát triển không cô lập; dùng như thứ tự độ lớn, không phải số chính xác. Số mô hình giảm từ 36 xuống 20 nhưng mỗi mô hình nhiều cây hơn.
