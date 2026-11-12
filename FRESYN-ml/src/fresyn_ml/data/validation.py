@@ -1,14 +1,13 @@
-"""Proposed version 0.1 semantic CSV checks on an already decoded table.
+"""Version 0.1 semantic CSV checks on an already decoded table.
 
 File size, encoding and CSV parsing belong to the backend. No database or HTTP here.
 """
 
 from __future__ import annotations
 
-from datetime import date
-from decimal import Decimal, InvalidOperation
-import re
+from decimal import Decimal
 
+import numpy as np
 import pandas as pd
 
 REQUIRED = ("product_code", "date", "sale_qty", "quantity_unit")
@@ -16,88 +15,129 @@ OPTIONAL = ("product_name",)
 HOUR_SALE = tuple(f"hour_sale_{hour:02d}" for hour in range(24))
 HOUR_STOCKOUT = tuple(f"hour_stockout_{hour:02d}" for hour in range(24))
 ALLOWED = set(REQUIRED + OPTIONAL + HOUR_SALE + HOUR_STOCKOUT)
-DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+DATE_PATTERN = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+QUANTITY_PATTERN = r"[0-9]+(?:\.[0-9]+)?"
+SUM_TOLERANCE = Decimal("0.000001")
+MAX_ERROR_DETAILS = 100
 
 
-def validate_csv(frame: pd.DataFrame) -> list[dict[str, object]]:
-    """Return stable ``{row, column, code}`` errors; row 1 is the CSV header.
+def validate_csv(frame: pd.DataFrame) -> dict[str, object]:
+    """Return ``{"total_errors": n, "details": [...]}`` for CSV 0.1.
 
-    The caller must parse with strings and preserve empty cells, for example
+    ``details`` holds at most ``MAX_ERROR_DETAILS`` ``{row, column, code}`` errors,
+    ordered by row then by check; row 1 is the CSV header. The caller must parse
+    with strings and preserve empty cells, for example
     ``pd.read_csv(path, dtype=str, keep_default_na=False)``.
     """
-    errors: list[dict[str, object]] = []
+    header: list[dict[str, object]] = []
 
-    def add(row: int, column: str, code: str) -> None:
-        errors.append({"row": row, "column": column, "code": code})
+    def add(column: str, code: str) -> None:
+        header.append({"row": 1, "column": column, "code": code})
 
     columns = set(frame.columns)
     for column in REQUIRED:
         if column not in columns:
-            add(1, column, "missing_column")
+            add(column, "missing_column")
     for column in frame.columns:
         if column not in ALLOWED:
-            add(1, str(column), "unsupported_column")
+            add(str(column), "unsupported_column")
     for group in (HOUR_SALE, HOUR_STOCKOUT):
         present = columns.intersection(group)
         if present and len(present) != 24:
             for column in group:
                 if column not in present:
-                    add(1, column, "missing_hour_column")
+                    add(column, "missing_hour_column")
     if frame.empty:
-        add(1, "", "empty_table")
-    if any(column not in columns for column in REQUIRED):
-        return errors
+        add("", "empty_table")
+    if frame.empty or any(column not in columns for column in REQUIRED):
+        return {"total_errors": len(header), "details": header[:MAX_ERROR_DETAILS]}
 
-    seen: set[tuple[str, str]] = set()
-    units: dict[str, str] = {}
-    has_sales = set(HOUR_SALE).issubset(columns)
-    has_stockout = set(HOUR_STOCKOUT).issubset(columns)
-    for row_number, (_, row) in enumerate(frame.iterrows(), start=2):
-        code = str(row["product_code"]).strip()
-        date_text = str(row["date"]).strip()
-        unit = str(row["quantity_unit"]).strip()
-        if not code:
-            add(row_number, "product_code", "required")
-        if not unit:
-            add(row_number, "quantity_unit", "required")
-        elif code and code in units and units[code] != unit:
-            add(row_number, "quantity_unit", "inconsistent_unit")
-        elif code:
-            units[code] = unit
-        if not DATE_RE.fullmatch(date_text):
-            add(row_number, "date", "invalid_date")
-        else:
-            try:
-                date.fromisoformat(date_text)
-            except ValueError:
-                add(row_number, "date", "invalid_date")
-        if code and DATE_RE.fullmatch(date_text):
-            key = (code, date_text)
-            if key in seen:
-                add(row_number, "date", "duplicate_product_date")
-            seen.add(key)
+    # Each check is (column, code, boolean mask over rows); list order is the
+    # tie-break between errors on the same row.
+    checks = _row_checks(frame.reset_index(drop=True), columns)
+    total = len(header) + sum(int(mask.sum()) for _, _, mask in checks)
+    remaining = MAX_ERROR_DETAILS - len(header)
+    details = list(header[:MAX_ERROR_DETAILS])
+    if remaining > 0:
+        # Only the first `remaining` hits of each check can reach the output.
+        rows, order = [], []
+        for index, (_, _, mask) in enumerate(checks):
+            hits = np.flatnonzero(mask)[:remaining]
+            rows.append(hits)
+            order.append(np.full(len(hits), index))
+        rows_all, order_all = np.concatenate(rows), np.concatenate(order)
+        for position in np.lexsort((order_all, rows_all))[:remaining]:
+            column, code, _ = checks[order_all[position]]
+            details.append({"row": int(rows_all[position]) + 2, "column": column, "code": code})
+    return {"total_errors": total, "details": details}
 
-        def quantity(column: str) -> Decimal | None:
-            value = str(row[column]).strip()
-            try:
-                number = Decimal(value)
-            except InvalidOperation:
-                add(row_number, column, "invalid_quantity")
-                return None
-            if not number.is_finite() or number < 0:
-                add(row_number, column, "invalid_quantity")
-                return None
-            return number
 
-        daily = quantity("sale_qty")
-        if has_sales:
-            hourly = [quantity(column) for column in HOUR_SALE]
-            if daily is not None and all(value is not None for value in hourly):
-                if abs(sum(hourly) - daily) > Decimal("0.000001"):
-                    add(row_number, "sale_qty", "hourly_sum_mismatch")
-        if has_stockout:
-            for column in HOUR_STOCKOUT:
-                value = str(row[column]).strip()
-                if value not in ("", "0", "1"):
-                    add(row_number, column, "invalid_stockout")
-    return errors
+def _text(frame: pd.DataFrame, column: str) -> pd.Series:
+    return frame[column].astype(str).str.strip()
+
+
+def _row_checks(frame: pd.DataFrame, columns: set[str]) -> list[tuple[str, str, np.ndarray]]:
+    code = _text(frame, "product_code")
+    unit = _text(frame, "quantity_unit")
+    date_text = _text(frame, "date")
+
+    has_code = code.ne("")
+    has_unit = unit.ne("")
+    known = has_code & has_unit
+    first_unit = unit.where(known).groupby(code.where(known)).transform("first")
+    inconsistent = known & unit.ne(first_unit)
+
+    date_shape = date_text.str.fullmatch(DATE_PATTERN)
+    parsed = pd.to_datetime(date_text.where(date_shape), format="%Y-%m-%d", errors="coerce")
+    invalid_date = ~date_shape | parsed.isna()
+    keyed = has_code & date_shape
+    duplicate = keyed & pd.DataFrame({"c": code, "d": date_text}).where(keyed).duplicated()
+
+    def is_quantity(column: str) -> pd.Series:
+        return _text(frame, column).str.fullmatch(QUANTITY_PATTERN)
+
+    daily_ok = is_quantity("sale_qty")
+    checks: list[tuple[str, str, pd.Series]] = [
+        ("product_code", "required", ~has_code),
+        ("quantity_unit", "required", ~has_unit),
+        ("quantity_unit", "inconsistent_unit", inconsistent),
+        ("date", "invalid_date", invalid_date),
+        ("date", "duplicate_product_date", duplicate),
+        ("sale_qty", "invalid_quantity", ~daily_ok),
+    ]
+    if set(HOUR_SALE).issubset(columns):
+        hourly_ok = {column: is_quantity(column) for column in HOUR_SALE}
+        checks += [(column, "invalid_quantity", ~ok) for column, ok in hourly_ok.items()]
+        comparable = daily_ok & pd.concat(hourly_ok, axis=1).all(axis=1)
+        checks.append(("sale_qty", "hourly_sum_mismatch", _sum_mismatch(frame, comparable)))
+    if set(HOUR_STOCKOUT).issubset(columns):
+        for column in HOUR_STOCKOUT:
+            checks.append((column, "invalid_stockout", ~_text(frame, column).isin(("", "0", "1"))))
+    return [(column, error, mask.to_numpy(dtype=bool)) for column, error, mask in checks]
+
+
+def _sum_mismatch(frame: pd.DataFrame, comparable: pd.Series) -> pd.Series:
+    """Compare 24 hourly values with the daily value using exact decimals.
+
+    Floats decide every row far from the tolerance; rows near it, or beyond float
+    range, are recomputed with ``Decimal`` so the contract stays exact.
+    """
+    result = pd.Series(False, index=frame.index)
+    rows = frame.loc[comparable.to_numpy(dtype=bool)]
+    if rows.empty:
+        return result
+    daily = rows["sale_qty"].astype(float).to_numpy()
+    hourly = rows[list(HOUR_SALE)].astype(float).to_numpy()
+    with np.errstate(invalid="ignore", over="ignore"):
+        gap = np.abs(hourly.sum(axis=1) - daily)
+        scale = np.abs(hourly).sum(axis=1) + np.abs(daily)
+        band = 1e-12 * scale + 1e-12
+        tolerance = float(SUM_TOLERANCE)
+        unsure = ~np.isfinite(gap) | ~np.isfinite(band) | (np.abs(gap - tolerance) <= band)
+    mismatch = gap > tolerance
+    for position in np.flatnonzero(unsure):
+        row = rows.iloc[position]
+        total = sum(Decimal(str(row[column]).strip()) for column in HOUR_SALE)
+        mismatch[position] = abs(total - Decimal(str(row["sale_qty"]).strip())) > SUM_TOLERANCE
+    result.loc[rows.index] = mismatch
+    return result

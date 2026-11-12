@@ -26,7 +26,7 @@ Vị trí mã dự kiến: `FRESYN-ml/src/fresyn_ml/recovery/`. Kết quả củ
 
 > **Đã xác minh ngày 11/11/2026 trên mẫu 50 chuỗi của một cửa hàng:** `1` là hết hàng. Tổng cờ `1` ở chỉ số giờ 6 đến 21 khớp `stock_hour6_22_cnt` ở 4.850/4.850 dòng; hiểu ngược lại (`0` là hết hàng) chỉ khớp 158 dòng. Kết quả chỉ chắc cho snapshot và mẫu này, chưa chắc cho POS khác. Xem [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md).
 >
-> **Chỉ dùng cờ trong khung giờ bán.** Khoảng 45% dòng có cờ `1` ở giờ 22, và trên tệp mẫu hai chuỗi, cờ `1` cũng nhiều ở 0 đến 5 giờ trong khi lượng bán ở các giờ đó gần như bằng không. Nhiều khả năng đó là giờ đóng cửa hoặc không theo dõi, không phải hết hàng thật. Nếu A đọc cả 24 cờ, nó sẽ phục hồi nhu cầu cho các giờ không bán. Cần kiểm lại trên cả mẫu 50 chuỗi; xem [Rà soát hợp đồng dữ liệu](../02-Du-lieu/Ra-soat-hop-dong-du-lieu.md#5-phản-biện-và-đề-xuất-sửa).
+> **Chỉ dùng cờ trong khung giờ bán 06–21.** Đây là khung duy nhất được `stock_hour6_22_cnt` đối chiếu, khớp ở mọi dòng của 11 cửa hàng đã đo, và chứa 92–96% lượng bán. Ngoài khung, cờ `1` chiếm 32–38% ô giờ và vẫn có bán, nên chưa đủ căn cứ để coi đó là giờ đóng cửa; ý nghĩa cờ ngoài khung chưa được nguồn xác nhận. Hệ quả: A không phục hồi nhu cầu ở phần 4–8% lượng bán ngoài khung. Số đo ở [Kiểm tra chất lượng dữ liệu](../02-Du-lieu/Kiem-tra-chat-luong-du-lieu.md#cờ-hết-hàng-và-lượng-bán-theo-giờ).
 
 Với POS thật, xác nhận giờ bán và cách ghi cờ với cửa hàng trước khi phục hồi. CSV 0.1 cho phép tệp chỉ có dữ liệu ngày. [Đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 

@@ -244,7 +244,7 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 | Phase | Trạng thái | Bằng chứng / ghi chú | Người phụ trách |
 |---|---|---|---|
 | 0 | Đang làm | Nền backend đã vào `main` (commit `ef54c6b`): một endpoint `/health`, cấu hình cơ sở dữ liệu, 1 bài test chạy qua, Compose có PostgreSQL. Đã có `.gitignore` và CI chạy pytest của backend (lần chạy đầu tiên trên GitHub qua ngày 11/11/2026). **Còn thiếu:** CI ML và quy ước nhánh/commit cần nhóm rà soát; gói `fresyn_ml` đã cài thử trên nhánh làm việc. | Chưa ghi |
-| 1 | Chờ rà soát | Có từ điển, CSV 0.1, audit mẫu 50 chuỗi, fixture và 6 test validator ban đầu. Còn cập nhật validator theo đặc tả đã duyệt, đo hiệu năng và kiểm tra cờ theo giờ trên mẫu mở rộng. | Backend và ML |
+| 1 | Chờ rà soát | Đủ mọi mục của Kế hoạch MVP (12/11/2026): từ điển, CSV 0.1, audit mẫu 50 chuỗi, fixture; `validate_csv` theo đặc tả đã duyệt, 26 test qua, 73.000 dòng dưới 0,5 giây; đo cờ theo giờ trên mẫu 50 chuỗi và 10 cửa hàng. Chờ nhóm xác nhận để chuyển sang Xong. | Backend và ML |
 | 2 đến 6 | Chưa bắt đầu | Các gói trong `FRESYN-ml/src/fresyn_ml/` chỉ có `__init__.py` rỗng. | Chưa ghi |
 | 7 | Chưa bắt đầu | Chỉ có nền backend ở Phase 0; [lộ trình backend](Lo-trinh-backend.md). Schema chưa duyệt. | Backend |
 | 8 | Chưa bắt đầu | `FRESYN-frontend/package.json` rỗng. | Chưa ghi |

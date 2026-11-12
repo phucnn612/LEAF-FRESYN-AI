@@ -77,7 +77,7 @@ python scripts/explore_freshretailnet.py --series 50
 
 Script này:
 
-1. Tải hai tệp của bộ FreshRetailNet-50K từ Hugging Face về `FRESYN-ml/data/raw/`, ở một phiên bản đã ghim, và kiểm tra mã băm. **Cần mạng ở lần đầu.** Dung lượng tải về chưa được ghi lại.
+1. Tải hai tệp của bộ FreshRetailNet-50K từ Hugging Face về `FRESYN-ml/data/raw/`, ở một phiên bản đã ghim, và kiểm tra mã băm. **Cần mạng ở lần đầu.** Khoảng 110 MB (`train.parquet` 101,5 MB, `eval.parquet` 8 MB, theo Hugging Face ngày 12/11/2026).
 2. Chọn 50 chuỗi sản phẩm của một cửa hàng theo quy tắc cố định, nên chạy lại ra cùng tập con.
 3. Ghi tập con và báo cáo `audit.json` vào `FRESYN-ml/data/processed/`, và tạo lại tệp mẫu trong `tests/fixtures/`.
 
@@ -92,10 +92,10 @@ import pandas as pd
 from fresyn_ml.data import validate_csv
 
 frame = pd.read_csv("tests/fixtures/freshretailnet_train_sample.csv", dtype=str, keep_default_na=False)
-print(validate_csv(frame))   # [] nghĩa là tệp hợp lệ
+print(validate_csv(frame))   # {'total_errors': 0, 'details': []} nghĩa là tệp hợp lệ
 ```
 
-Tệp phải được đọc với `dtype=str, keep_default_na=False` như trên, để hàm thấy đúng nội dung từng ô. Định dạng tệp ở [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
+`total_errors` đếm mọi lỗi, `details` giữ tối đa 100 lỗi đầu theo thứ tự dòng. Tệp phải được đọc với `dtype=str, keep_default_na=False` như trên, để hàm thấy đúng nội dung từng ô. Định dạng tệp ở [Đặc tả CSV đầu vào](../02-Du-lieu/Dac-ta-CSV-dau-vao.md).
 
 ## 6. Khi có sự cố
 

@@ -113,9 +113,9 @@ def export_fixture(frame: pd.DataFrame) -> None:
     chosen = frame.product_id.drop_duplicates().iloc[:2]
     subset = frame[frame.product_id.isin(chosen)].copy()
     fixture = freshretailnet_to_csv(subset)
-    errors = validate_csv(fixture.astype(str))
-    if errors:
-        raise ValueError(f"Generated fixture failed CSV contract: {errors[:3]}")
+    result = validate_csv(fixture.astype(str))
+    if result["total_errors"]:
+        raise ValueError(f"Generated fixture failed CSV contract: {result['details'][:3]}")
     path = ROOT / "tests" / "fixtures" / "freshretailnet_train_sample.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     fixture.to_csv(path, index=False)
