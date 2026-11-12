@@ -2,6 +2,7 @@
 # `normalized`, so these are scenario weights, not money. alpha = cost_under /
 # (cost_under + cost_over); the evaluation plan tries alpha from 0.3 to 0.9.
 # Each pair sums to 10 so totals stay on one scale; compare methods within a scenario.
+# Kept as the fixed scenario set for the ML-10 comparison (12/11/2026).
 scenarios:
   - {name: alpha_0.3, cost_over: 7, cost_under: 3}
   - {name: alpha_0.5, cost_over: 5, cost_under: 5}

@@ -1,11 +1,14 @@
 # Baseline forecasts and their error-based quantiles (docs/04-Thuc-nghiem/Phuong-phap-co-so.md).
-# TEMPORARY values chosen in ML-04; to be re-selected by backtest in ML-10 and
-# confirmed by the ML owner before results are reported.
+# Fixed in ML-10 (12/11/2026) from scripts/select_config.py, which only uses days before
+# the final 7 evaluation days; see reports/tables/selection.json.
 baseline:
   window_days: 7
+  # Kept at 14 by judgement: the validation weeks had too few product-days with 7-20
+  # error days to compare thresholds, and the top levels need more than a handful of errors.
   min_error_days: 14
-  quantile_levels: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
-                    0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+  # Step 0.10 (+0.95), trained on its own levels, cost 0.37% more than step 0.05 on
+  # validation (alpha 0.30-0.90) with 10 models instead of 18; the rule allowed 0.5%.
+  quantile_levels: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95]
 
 # Module A, hourly cumulative-share recovery (docs/03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md).
 # Chosen in ML-06 and confirmed by the ML owner on 12/11/2026 for the MVP.
@@ -37,17 +40,18 @@ features:
 
 # Module B (ML-09): LightGBM quantile regression, one model per level of
 # baseline.quantile_levels, one model for all products, trained on each upload
-# (QĐ-04 option 1). Conservative fixed values chosen 12/11/2026; tuned in ML-10.
+# (QĐ-04 option 1). Settings fixed in ML-10: lowest validation pinball loss of 12
+# candidates in scripts/select_config.py. Candidates differed by about 1%.
 model_b:
   method: lightgbm_quantile
   # Below this many labelled training rows for the whole store, every product uses fallback.
   min_training_rows: 300
   seed: 0
-  num_boost_round: 200
+  num_boost_round: 400
   params:
-    learning_rate: 0.05
-    num_leaves: 15
-    min_data_in_leaf: 20
+    learning_rate: 0.03
+    num_leaves: 7
+    min_data_in_leaf: 50
     deterministic: true
     force_row_wise: true
     verbose: -1

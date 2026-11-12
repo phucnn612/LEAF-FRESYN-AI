@@ -28,3 +28,18 @@ def moving_average(daily: pd.DataFrame, window: int = 7) -> pd.DataFrame:
             }
         )
     return pd.concat(parts, ignore_index=True)
+
+
+def seasonal_naive(daily: pd.DataFrame, lag: int = 7) -> pd.DataFrame:
+    """Observed sales of day ``T-lag`` for every product and day ``T`` (same weekday last week).
+
+    Same output and calendar as ``moving_average``; ``point`` is NaN when day ``T-lag`` has no row.
+    """
+    parts = []
+    for product, rows in daily.groupby("product_code", sort=True):
+        sales = rows.set_index("date")["sale_qty"].sort_index()
+        days = pd.date_range(sales.index.min(), sales.index.max() + pd.Timedelta(days=1), freq="D")
+        parts.append(pd.DataFrame({"product_code": product, "date": days, "point": sales.reindex(days).shift(lag).to_numpy()}))
+    if not parts:
+        return moving_average(daily)
+    return pd.concat(parts, ignore_index=True)

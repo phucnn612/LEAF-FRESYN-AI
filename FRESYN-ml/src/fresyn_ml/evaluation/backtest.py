@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -23,6 +24,7 @@ from .cost import simulated_cost
 from .metrics import IN_STOCK, bias, mae, stock_status, wape
 
 CONFIGS = DATA_CONFIG.parent
+PointForecast = Callable[[pd.DataFrame], pd.DataFrame]
 MISSING_POINT = "missing_point_forecast"
 TOO_FEW_ERRORS = "insufficient_error_days"
 NO_HISTORY = "no_history"
@@ -60,8 +62,12 @@ def forecast_for_day(
     target: pd.Timestamp,
     config: BaselineConfig,
     selling_hours: tuple[int, int] | None = None,
+    point: PointForecast | None = None,
 ) -> pd.DataFrame:
     """Quantile forecast for ``target`` per product, from data strictly before it.
+
+    ``point`` maps the past ``daily`` rows to ``product_code, date, point``; the default
+    is the ``window_days`` moving average. It only ever receives days before ``target``.
 
     Columns: ``product_code, target_date, point, error_days, reason`` and one
     ``q0.10``-style column per level. Quantiles are NaN and ``reason`` is set when the
@@ -71,7 +77,7 @@ def forecast_for_day(
     past = daily[daily["date"] < target].reset_index(drop=True)
     past_hourly = hourly[hourly["date"] < target]
 
-    all_points = moving_average(past, config.window_days)
+    all_points = point(past) if point else moving_average(past, config.window_days)
     history = past.merge(all_points, on=["product_code", "date"], how="left")
     history["status"] = stock_status(past, past_hourly, selling_hours).to_numpy()
     usable = history[(history["status"] == IN_STOCK) & history["point"].notna()]
@@ -104,6 +110,7 @@ def rolling_backtest(
     eval_dates,
     config: BaselineConfig,
     selling_hours: tuple[int, int] | None = None,
+    point: PointForecast | None = None,
 ) -> pd.DataFrame:
     """One row per product-day of ``daily`` on ``eval_dates``, with forecast and outcome.
 
@@ -116,7 +123,7 @@ def rolling_backtest(
     if daily.duplicated(["product_code", "date"]).any():
         raise ValueError("daily must have one row per product_code and date")
     forecasts = pd.concat(
-        [forecast_for_day(daily, hourly, day, config, selling_hours) for day in sorted(set(eval_dates))],
+        [forecast_for_day(daily, hourly, day, config, selling_hours, point) for day in sorted(set(eval_dates))],
         ignore_index=True,
     )
     outcome = daily[daily["date"].isin(pd.DatetimeIndex(eval_dates))].copy()
