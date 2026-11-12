@@ -1,0 +1,20 @@
+# Overlay cho docker-compose.yml và docker-compose.backend.yml: Frontend tĩnh qua nginx.
+# Trình duyệt gọi Backend ở 127.0.0.1:8000 (địa chỉ nướng vào bản build), nên Frontend phải phục vụ
+# ở origin http://localhost:5173 để khớp CORS_ORIGINS mặc định của Backend.
+services:
+  frontend:
+    build:
+      context: ../FRESYN-frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:8000/api/v1}
+    image: fresyn-frontend:local
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

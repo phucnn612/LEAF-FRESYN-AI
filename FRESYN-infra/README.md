@@ -102,5 +102,8 @@ tải nhiều client hoặc OOM chủ động. Đây không phải SLA.
 Phép đo, test và PR description ở [bàn giao BE-10](../FRESYN-backend/BE-10-handoff.md).
 Script kiểm tra image, quy tắc kết nối và checklist Frontend ở
 [bàn giao BE-11](../FRESYN-backend/BE-11-handoff.md).
-Frontend/UI E2E, CI/review PR và nghiệm thu bàn giao toàn hệ thống còn chờ;
-chưa đóng toàn bộ BE-11.
+Overlay và smoke image có trên `main` từ PR #11 (`ffe2a42`).
+
+## Frontend
+
+[docker-compose.frontend.yml](docker-compose.frontend.yml) thêm Frontend tĩnh qua nginx ở `http://localhost:5173`, đúng origin mà `CORS_ORIGINS` mặc định của Backend cho phép. Thêm `-f FRESYN-infra/docker-compose.frontend.yml` vào lệnh `fresyn_compose` ở trên rồi chạy `fresyn_compose up -d --wait frontend`. Địa chỉ API nướng vào bản build qua biến `VITE_API_BASE_URL` (mặc định `http://127.0.0.1:8000/api/v1`); đổi cổng host bằng `FRONTEND_PORT` thì phải thêm origin mới vào `CORS_ORIGINS`. Image đã build và chạy thử luồng tải tệp → lưu chi phí ngày 12/11/2026, xem [bàn giao Frontend](../FRESYN-frontend/FE-handoff.md). Nghiệm thu toàn hệ thống (Phase 9) vẫn chờ nhóm.

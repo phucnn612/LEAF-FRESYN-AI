@@ -1,6 +1,6 @@
 # Backend và API
 
-> **Trạng thái ngày 12/11/2026:** BE-07 đã merge PR #8, ML đã merge PR #9. Nhánh BE-08 có pipeline nền/công bố/retry, trạng thái từng run và recommendation. Scenarios tiếp tục hoãn theo lựa chọn người phụ trách; ví dụ scenarios bên dưới là thiết kế. Nghiệm thu bằng dữ liệu mẫu, chưa áp dụng POS thật. OpenAPI là nguồn request/response thực tế; xem [bàn giao BE-08](../../FRESYN-backend/BE-08-handoff.md).
+> **Trạng thái ngày 12/11/2026:** API đang có trên `main` tại `ffe2a42`, gồm xử lý nền, công bố snapshot, retry, trạng thái từng run và recommendation. Phạm vi kiểm chứng dùng dữ liệu mẫu. OpenAPI tại `/openapi.json` là nguồn tham chiếu request/response; scenarios bên dưới là thiết kế hoãn triển khai. Xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md).
 
 **BE-09 (phần Backend):** đã có CORS với `CORS_ORIGINS` JSON array, mặc định
 `http://localhost:5173` và `http://127.0.0.1:5173`, không bật credentials.
@@ -27,14 +27,13 @@ UI E2E; xem [bàn giao BE-09](../../FRESYN-backend/BE-09-handoff.md).
 
 BE-05 đã triển khai `app/models/`, kết nối tại `app/database.py` và migration trong `alembic/versions/`. Giữ cấu trúc hiện có khi triển khai các service tiếp theo. Xem [bàn giao BE-05](../../FRESYN-backend/BE-05-handoff.md).
 
-Phân chia router **[Đề xuất]**:
+Phân chia router trong `app/routers/`:
 
 | Tệp router | Nhóm endpoint |
 |---|---|
-| `datasets.py` | Tải tệp, trạng thái lượt xử lý |
-| `products.py` | Danh sách mặt hàng, nhu cầu, hết hàng |
-| `recommendations.py` | Gợi ý nhập, chi phí, so sánh kịch bản |
-| `health.py` | Kiểm tra hệ thống sống |
+| `datasets.py` | Tải CSV, đọc dataset và active snapshot, tạo lại lượt, đọc trạng thái từng lượt |
+| `products.py` | Danh sách mặt hàng, nhu cầu, hết hàng, chi phí và gợi ý nhập |
+| `health.py` | Health kiểm tra PostgreSQL; `GET /health` khai báo trong `app/main.py` |
 
 ## 3. Gọi phần học máy
 
@@ -44,7 +43,7 @@ Backend cài `fresyn_ml` như một gói Python và gọi hàm trực tiếp (l�
 |---|---|---|---|
 | **Kiểm tra dữ liệu** | Khi nhận tệp, sau khi đạt phép đo thời gian ở mục 4.2 | Bảng CSV 0.1 đọc dưới dạng chuỗi | Tổng số lỗi và tối đa 100 lỗi chi tiết |
 | **Lượt xử lý** | Sau khi tải tệp hợp lệ, chạy nền | Bảng bán hàng theo giờ và theo ngày của bộ dữ liệu, cấu hình mô hình | Bảng nhu cầu phục hồi, bảng phân vị dự báo cho ngày mai, bảng phân vị backtest, thông tin phiên bản, danh sách cảnh báo theo mặt hàng |
-| **Quyết định** | Mỗi yêu cầu gợi ý hoặc so sánh kịch bản | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Mức hàng nên có, α, cảnh báo |
+| **Quyết định** | Mỗi yêu cầu gợi ý nhập | Dãy phân vị của một mặt hàng, `c_d`, `c_t` | Mức hàng nên có, α, cảnh báo |
 
 `fresyn_ml.data.validate_csv` đã có hàm kiểm tra nội dung. Giao diện cho lượt xử lý và quyết định được mô tả ở [Pipeline học máy](Pipeline-hoc-may.md). Backend chuyển dữ liệu giữa CSDL và DataFrame ở lớp service.
 
@@ -72,7 +71,7 @@ Theo [hợp đồng đầu ra BE-04](Data-Contract-Backend-ML.md#đầu-ra-ml-đ
 
 ## 4. Hợp đồng API
 
-Quy ước chung **[Đề xuất]**:
+Quy ước chung:
 
 - Tiền tố `/api/v1`. Dữ liệu trao đổi là JSON, trừ lúc gửi tệp.
 - Ngày theo dạng `YYYY-MM-DD`. Thời điểm theo ISO 8601 có múi giờ.
@@ -89,13 +88,14 @@ Quy ước chung **[Đề xuất]**:
 | `GET /api/v1/datasets/active` | Bộ dữ liệu đang dùng và lượt thành công đã xuất bản của bộ đó. | 1 |
 | `GET /api/v1/datasets/{id}` | Trạng thái một bộ dữ liệu và lượt xử lý. | 1 |
 | `POST /api/v1/datasets/{id}/runs` | Tạo một lượt mới cho bộ dữ liệu, trả ID mới. | 1 |
+| `GET /api/v1/datasets/{id}/runs/{run_id}` | Đọc trạng thái và bước hiện tại của đúng lượt xử lý. | 1 |
 | `GET /api/v1/products` | Danh sách mặt hàng kèm tóm tắt. | 2 |
 | `GET /api/v1/products/{id}/demand` | Lượng bán quan sát và nhu cầu phục hồi theo ngày. | 3 |
 | `GET /api/v1/products/{id}/stockouts` | Thống kê hết hàng theo giờ và theo thứ. | 3 |
 | `GET /api/v1/products/{id}/costs` | Chi phí đã lưu. | 4, 5 |
 | `PUT /api/v1/products/{id}/costs` | Lưu chi phí. | 4, 5 |
 | `GET /api/v1/products/{id}/recommendation` | Mức hàng nên có cho ngày đích. | 4 |
-| `GET /api/v1/products/{id}/scenarios` | So sánh các phương pháp trên lịch sử. | 5 |
+| `GET /api/v1/products/{id}/scenarios` | **Hoãn.** Thiết kế so sánh các phương pháp trên lịch sử. | 5 |
 
 **Phạm vi BE-07 đã triển khai:** health DB, upload/status/active, products,
 demand, stockouts và GET/PUT costs. Giữ `/health` chỉ kiểm tra ứng dụng sống.

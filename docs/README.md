@@ -30,9 +30,9 @@ Hệ thống được thiết kế và xây dựng thế nào.
 - [Mục lục kỹ thuật](03-Ky-thuat/README.md): phạm vi, lộ trình đọc theo vai trò và bảng tình trạng triển khai. Bắt đầu từ đây.
 - [Kiến trúc hệ thống](03-Ky-thuat/Kien-truc-he-thong.md): các thành phần, ranh giới và luồng xuyên suốt từ CSV tới gợi ý nhập.
 - [Bộ công nghệ](03-Ky-thuat/Bo-cong-nghe.md): đánh giá từng công nghệ, cái nào cần ngay và cái nào để sau.
-- [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): năm màn hình của MVP và dữ liệu mỗi màn hình cần.
-- [Backend và API](03-Ky-thuat/Backend-va-API.md): các lớp của backend, hợp đồng API đề xuất và định dạng lỗi.
-- [Lưu trữ dữ liệu](03-Ky-thuat/Luu-tru-du-lieu.md): loại dữ liệu nào lưu ở đâu và các bảng dự kiến.
+- [Giao diện người dùng](03-Ky-thuat/Giao-dien-nguoi-dung.md): thiết kế bốn màn hình ưu tiên, hợp đồng tích hợp và màn hình kịch bản hoãn.
+- [Backend và API](03-Ky-thuat/Backend-va-API.md): cấu trúc Backend, API đang có, vòng đời run và định dạng lỗi.
+- [Lưu trữ dữ liệu](03-Ky-thuat/Luu-tru-du-lieu.md): dữ liệu được lưu trong MVP và các đề xuất lưu trữ về sau.
 - [ERD PostgreSQL](03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md): 11 bảng đã triển khai ở BE-05; theo dõi thay đổi schema cùng migration.
 - [Data Contract Backend–ML](03-Ky-thuat/Data-Contract-Backend-ML.md): bảng làm việc, trạng thái thiếu và tác động đến ERD.
 - [Pipeline học máy](03-Ky-thuat/Pipeline-hoc-may.md): quy tắc thời gian, huấn luyện, lưu mô hình và tính tái lập.
@@ -68,6 +68,7 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
 - [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
 - [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
+- [Lộ trình frontend](06-Lo-trinh/Lo-trinh-frontend.md): sáu bước triển khai Phase 8, kèm ngày công, model, mức nỗ lực và skill thiết kế.
 - [Bàn giao BE-06](../FRESYN-backend/BE-06-handoff.md): CSV import, bằng chứng kiểm thử đồng thời/rollback, đo hiệu năng và điều kiện gộp PR.
 - [Bàn giao BE-07](../FRESYN-backend/BE-07-handoff.md): API không cần gọi ML, STORE_ID, lệnh khởi tạo cửa hàng, deadline import và bằng chứng kiểm thử.
 - [Bàn giao BE-08](../FRESYN-backend/BE-08-handoff.md): pipeline ML nền, công bố/retry/restart, recommendation, kiểm thử và PR description.

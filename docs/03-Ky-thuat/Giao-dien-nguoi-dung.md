@@ -1,8 +1,8 @@
 # Giao diện người dùng
 
-> **Trạng thái:** thiết kế. `FRESYN-frontend/package.json` rỗng, `src/pages/`, `src/components/`, `src/api/` chỉ có `.gitkeep`. Năm màn hình là **[Kế hoạch]** của nhóm. Đường dẫn trang, cách chia trạng thái và quy tắc hiển thị là **[Đề xuất]**. Các endpoint nhắc tới là thiết kế ở [Backend và API](Backend-va-API.md), chưa tồn tại.
+> **Trạng thái:** thiết kế Frontend. Frontend đã có mã trong `FRESYN-frontend/` (React, TypeScript, Vite) và đã chạy với Backend thật; xem [bàn giao Frontend](../../FRESYN-frontend/FE-handoff.md) và [Lộ trình Frontend](../06-Lo-trinh/Lo-trinh-frontend.md). Bốn màn hình đầu đã dựng, kèm màn phân tích hết hàng. Màn hình so sánh kịch bản được giữ làm thiết kế cho giai đoạn sau. Đường dẫn trang và cách tổ chức giao diện vẫn là đề xuất.
 
-## 1. Năm màn hình của MVP
+## 1. Phạm vi màn hình
 
 | Màn hình | Người dùng làm gì | Nhận được gì |
 |---|---|---|
@@ -10,9 +10,9 @@
 | 2. Quản lý sản phẩm | Chọn một mặt hàng | Lịch sử và kết quả của mặt hàng đó |
 | 3. Phân tích hết hàng | Xem mặt hàng hết khi nào, thường xuyên ra sao | Phần bán quan sát và phần nhu cầu ước lượng thêm |
 | 4. Gợi ý nhập | Xem dự báo cho ngày đích, chỉnh chi phí dư/thiếu | Mức hàng nên có cho ngày được hiển thị, kèm đơn vị |
-| 5. So sánh kịch bản | So gợi ý với các cách tính đơn giản, đổi giả định chi phí | Sai số, mức dư/thiếu và tổng chi phí mô phỏng |
+| 5. So sánh kịch bản (hoãn) | So gợi ý với các cách tính đơn giản, đổi giả định chi phí | Sai số, mức dư/thiếu và tổng chi phí mô phỏng |
 
-Thứ tự dùng tự nhiên là 1 → 2 → (3, 4, 5 cho mặt hàng đã chọn). Màn hình 3, 4, 5 chỉ có dữ liệu sau khi lượt xử lý của tệp vừa tải chạy xong.
+Luồng triển khai ưu tiên là 1 → 2 → (3, 4). Màn hình 2–4 đọc snapshot đã công bố. Khi người dùng tải tệp mới, snapshot thành công trước đó tiếp tục phục vụ cho tới khi lượt mới thành công.
 
 ## 2. Vị trí mã và cách tổ chức
 
@@ -30,7 +30,7 @@ Thứ tự dùng tự nhiên là 1 → 2 → (3, 4, 5 cho mặt hàng đã chọ
 | `/san-pham` | 2. Quản lý sản phẩm |
 | `/san-pham/:id/het-hang` | 3. Phân tích hết hàng |
 | `/san-pham/:id/goi-y` | 4. Gợi ý nhập |
-| `/san-pham/:id/kich-ban` | 5. So sánh kịch bản |
+| `/san-pham/:id/kich-ban` | 5. So sánh kịch bản (hoãn) |
 
 ## 3. Nguyên tắc chung
 
@@ -70,15 +70,15 @@ Mỗi khối lấy dữ liệu từ API phải có đủ:
 
 | Mục | Nội dung |
 |---|---|
-| Dữ liệu từ API | `POST /api/v1/datasets` (gửi tệp), `GET /api/v1/datasets/{id}` (trạng thái lượt xử lý), `GET /api/v1/datasets/active` (bộ dữ liệu đang dùng). |
-| Kiểm tra tại frontend | Có chọn tệp, đuôi `.csv`, kích thước dưới giới hạn. Chỉ để phản hồi nhanh. Backend kiểm tra lại toàn bộ. |
+| Dữ liệu từ API | `POST /api/v1/datasets` nhận multipart field `file`, trả `202` cùng `dataset_id`, `run_id` và `summary`. Poll `GET /api/v1/datasets/{id}/runs/{run_id}` cho đúng lượt; dùng `GET /api/v1/datasets/active` để đọc snapshot đã công bố. |
+| Kiểm tra tại frontend | Có chọn tệp, đuôi `.csv`, kích thước tối đa 20 MiB. Chỉ để phản hồi nhanh. Backend kiểm tra lại toàn bộ. |
 | Đang tải | Hai giai đoạn khác nhau: "đang gửi tệp" rồi "đang xử lý", kèm tên bước hiện tại do API trả về (phục hồi, dự báo, backtest). Hỏi lại trạng thái vài giây một lần cho tới khi xong. |
 | Rỗng | Cho tải tệp mẫu và xem [đặc tả CSV](../02-Du-lieu/Dac-ta-CSV-dau-vao.md), gồm cách ghi ngày, số và đơn vị. |
 | Lỗi tệp | Hiển thị tổng số lỗi và tối đa 100 lỗi chi tiết với dòng, cột và hướng dẫn sửa. Ví dụ, yêu cầu đổi ngày sang `YYYY-MM-DD` nếu tệp dùng định dạng địa phương. |
-| Lỗi xử lý | Lượt xử lý thất bại: hiện lý do và nút chạy lại. |
-| Sau khi xong | Tóm tắt: số mặt hàng, khoảng ngày, số ngày có hết hàng. Nút sang danh sách sản phẩm. |
+| Lỗi xử lý | Khi run `failed`, hiện lỗi và cho chạy lại qua `POST /api/v1/datasets/{id}/runs`. Lấy `run_id` mới để theo dõi. `409/run_in_progress` nghĩa là cửa hàng đang có lượt xử lý. |
+| Sau khi xong | Khi run `succeeded`, tải lại active snapshot và danh sách sản phẩm. Hiển thị số mặt hàng và khoảng ngày từ `summary`. |
 
-Mỗi lần tải là một bản chụp đầy đủ. Báo cho người dùng trước khi gửi. Mỗi cửa hàng chỉ xử lý một lượt tại một thời điểm. Lượt mới thành công thì thay kết quả đang hiển thị. Nếu lỗi, người dùng vẫn xem được kết quả thành công trước đó và có thể tạo lượt mới bằng nút chạy lại. [QĐ-07](Quyet-dinh-ky-thuat.md).
+Mỗi lần tải là một bản chụp đầy đủ. Khi chưa có snapshot được công bố, API đọc kết quả trả `409/run_not_ready` hoặc `409/run_failed` nếu lượt gần nhất đã lỗi. Báo cho người dùng trước khi gửi. Mỗi cửa hàng chỉ xử lý một lượt tại một thời điểm. Lượt mới thành công thì thay kết quả đang hiển thị. Nếu lỗi, người dùng vẫn xem được kết quả thành công trước đó và có thể tạo lượt mới bằng nút chạy lại. [QĐ-07](Quyet-dinh-ky-thuat.md).
 
 ### 4.2. Quản lý sản phẩm
 
@@ -86,10 +86,10 @@ Mỗi lần tải là một bản chụp đầy đủ. Báo cho người dùng t
 
 | Mục | Nội dung |
 |---|---|
-| Dữ liệu từ API | `GET /api/v1/products` cung cấp mã, tên tùy chọn, đơn vị và lịch sử theo sản phẩm. Nếu thiếu tên thì hiển thị mã. Nếu cùng mã đổi đơn vị, yêu cầu đối soát trước khi dùng chi phí cũ. |
+| Dữ liệu từ API | `GET /api/v1/products` trả ID, mã, tên tùy chọn, đơn vị, số ngày và khoảng ngày quan sát, trạng thái kết quả và cảnh báo. Dùng `product_id` để gọi endpoint chi tiết; khi thiếu tên, hiển thị mã. |
 | Trạng thái giao diện | Ô tìm kiếm, cột sắp xếp. Lọc và sắp xếp làm ở frontend vì danh sách một cửa hàng ngắn. |
 | Rỗng | Chưa tải dữ liệu: dẫn về màn hình 1. |
-| Hành động | Bấm một dòng để sang màn hình 3, 4 hoặc 5 của mặt hàng đó. |
+| Hành động | Bấm một dòng để sang màn hình 3 hoặc 4 của mặt hàng đó. |
 
 Tên màn hình là "quản lý" nhưng hồ sơ chỉ mô tả việc **chọn** mặt hàng. Thêm, sửa, xóa mặt hàng bằng tay không nằm trong phạm vi đã ghi, nên không thiết kế ở đây.
 
@@ -134,7 +134,7 @@ Yêu cầu này nhẹ vì backend chỉ tra trong dãy phân vị đã lưu, kh�
 
 Ghi ngày đích là ngày liền sau ngày cuối dữ liệu. Bên cạnh kết quả hiển thị “Giả định hàng về trước giờ mở cửa. Mức này chưa trừ hàng tồn và chưa làm tròn theo thùng hoặc bó.”
 
-### 4.5. So sánh kịch bản
+### 4.5. So sánh kịch bản (hoãn)
 
 **Mục đích:** cho thấy trên lịch sử, gợi ý của mô hình so với các cách tính đơn giản thế nào dưới cùng một giả định chi phí.
 
@@ -151,9 +151,9 @@ Giải thích các chỉ số ở [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md).
 
 ## 5. Điểm tích hợp với backend
 
-- Nguồn tham chiếu kiểu dữ liệu là tài liệu OpenAPI do backend sinh ra. Khi backend chưa có, dùng các ví dụ JSON trong [Backend và API](Backend-va-API.md) để dựng giao diện với dữ liệu giả.
+- Dùng `/openapi.json` hoặc Swagger UI tại `/docs` của Backend đang chạy để lấy hợp đồng hiện tại. [Bàn giao BE-09](../../FRESYN-backend/BE-09-handoff.md) ghi luồng, CORS và cách xử lý lỗi.
 - Mọi thay đổi tên trường hoặc kiểu ở API phải báo cho người làm frontend trước khi gộp mã.
-- Frontend biết địa chỉ backend qua một biến môi trường lúc đóng gói (xem [Kiểm thử và triển khai](Kiem-thu-va-trien-khai.md#4-cấu-hình)).
+- Backend mặc định chạy tại `http://127.0.0.1:8000` và cho phép hai origin dev ở cổng `5173`. Nếu dùng origin khác, cập nhật `CORS_ORIGINS` ở Backend và khởi động lại. Cách đặt biến URL API phía Frontend sẽ được chốt khi tạo ứng dụng.
 
 ## 6. Vấn đề còn bỏ ngỏ
 

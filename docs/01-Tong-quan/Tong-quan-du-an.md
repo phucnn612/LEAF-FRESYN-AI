@@ -1,6 +1,6 @@
 # Tổng quan dự án Fresyn AI
 
-> **Tình trạng (ngày 11 tháng 11/2026):** dự án đang ở vòng ý tưởng của cuộc thi *AI in Economics 2026*. Chưa có ứng dụng chạy được, chưa có kết quả huấn luyện, kiểm thử hay thí điểm. Mọi chức năng, mô hình và mốc thời gian trong tài liệu này là **thiết kế và kế hoạch**.
+> **Tình trạng (12/11/2026):** Backend–ML đã chạy luồng CSV mẫu đến gợi ý nhập qua API. Kho có kết quả backtest và kiểm thử trên dữ liệu mẫu. Frontend, triển khai công khai và thí điểm cửa hàng thật chưa có. Các màn hình và mốc bên dưới mô tả thiết kế, xem [hiện trạng kỹ thuật](../03-Ky-thuat/README.md#bảng-tình-trạng-triển-khai).
 
 ## 1. Fresyn AI là gì
 
@@ -84,7 +84,7 @@ Cách các phần ghép với nhau nằm ở [Kiến trúc hệ thống](../03-K
 
 ## 5. Chủ cửa hàng sẽ dùng thế nào
 
-MVP dự kiến có năm màn hình: nhập CSV, quản lý sản phẩm, phân tích hết hàng, gợi ý nhập và so sánh kịch bản. Xem [Giao diện người dùng](../03-Ky-thuat/Giao-dien-nguoi-dung.md).
+Thiết kế MVP gồm nhập CSV, danh sách sản phẩm, phân tích hết hàng và gợi ý nhập. Màn hình so sánh kịch bản được hoãn. Xem [Giao diện người dùng](../03-Ky-thuat/Giao-dien-nguoi-dung.md).
 
 ## 6. Dữ liệu
 
