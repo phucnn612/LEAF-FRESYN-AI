@@ -6,3 +6,11 @@ baseline:
   min_error_days: 14
   quantile_levels: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
                     0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+
+# Module A, hourly cumulative-share recovery (docs/03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md).
+# Chosen in ML-06 and confirmed by the ML owner on 12/11/2026 for the MVP.
+recovery:
+  # Minimum profile share of the in-stock selling hours; below it the day is not recovered.
+  min_available_share: 0.2
+  # Minimum earlier in-stock days for a product's own profile; fewer uses the store profile.
+  min_profile_days: 7

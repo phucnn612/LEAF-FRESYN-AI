@@ -39,6 +39,9 @@ def check_cut_future(
 
 
 def _rows_before(frame: pd.DataFrame, cut: pd.Timestamp, date_column: str) -> pd.DataFrame:
-    rows = frame[frame[date_column] < cut]
+    rows = frame[frame[date_column] < cut].copy()
+    # List cells (such as ``warnings``) cannot be sorted; compare them as tuples.
+    for column in rows.columns[rows.dtypes == object]:
+        rows[column] = rows[column].map(lambda value: tuple(value) if isinstance(value, list) else value)
     columns = sorted(rows.columns)
     return rows[columns].sort_values(columns, ignore_index=True)
