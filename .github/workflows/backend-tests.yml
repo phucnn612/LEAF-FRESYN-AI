@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   pytest:
+    name: Backend pytest
     runs-on: ubuntu-latest
     defaults:
       run:
