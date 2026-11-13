@@ -5,9 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import "./styles/index.css";
 
-// Kiểm tra giao diện: ?theme=light|dark ép nền sáng/tối, ngoài ra theo cài đặt hệ thống.
+// Giao diện mặc định là Notion Light (nền trắng); chỉ chuyển sang dark khi có ?theme=dark.
 const theme = new URLSearchParams(window.location.search).get("theme");
-if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
 
 // Lỗi API đã có khuôn thông điệp riêng; thử lại do người dùng bấm, không tự lặp.
 const queryClient = new QueryClient({
