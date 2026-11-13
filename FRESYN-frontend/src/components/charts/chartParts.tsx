@@ -55,7 +55,7 @@ export function Legend({ items }: { items: { key: string; label: string; swatch:
 /** Khung chú thích nổi khi rê chuột hoặc dùng phím mũi tên: giá trị đậm, nhãn phụ. */
 export function TooltipCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="glass t-footnote rounded-[var(--radius-sm)] px-3 py-2 text-label" style={{ borderRadius: "var(--radius-sm)" }}>
+    <div className="bg-surface border border-separator shadow-md t-footnote rounded-md px-3 py-2 text-label">
       <p className="t-strong tabular mb-1">{title}</p>
       <div className="space-y-0.5">{children}</div>
     </div>

@@ -9,6 +9,10 @@ const PATHS = {
   success: <><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.2 9.5" /></>,
   document: <><path d="M6.5 3h7.5l4.5 4.5V21h-12V3Z" /><path d="M14 3v4.5h4.5" /></>,
   tray: <><path d="M3.5 13.5 6 5h12l2.5 8.5V19h-17v-5.5Z" /><path d="M3.5 13.5h5l1 2.5h5l1-2.5h5" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></>,
+  arrowRight: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
+  check: <path d="M5 13l4 4L19 7" />,
+  chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-4 4" /></>,
 } as const;
 
 export type IconName = keyof typeof PATHS;

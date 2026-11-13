@@ -10,163 +10,109 @@
    ===================================================================== */
 
 :root {
-  /* ---------- Font ---------- */
-  /* Thiết bị Apple: -apple-system trả về SF thật (tự chọn optical size + tracking).
-     Windows/Android rơi về Segoe UI / Roboto. Đừng nhúng file SF vào web. */
-  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --font-rounded: ui-rounded, "SF Pro Rounded", var(--font-text);
-  --font-serif: ui-serif, "New York", Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* ---------- Font (Phong cách Notion / Modern Clean) ---------- */
+  --font-text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --font-rounded: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-serif: Lyon-Text, Georgia, ui-serif, serif;
+  --font-mono: "SF Mono", Menlo, Consolas, "Cascadia Mono", ui-monospace, monospace;
 
-  /* ---------- Thang chữ cho app UI (HIG iOS, cỡ Large mặc định; rem, 1rem = 16px) ---------- */
-  --fs-large-title: 2.125rem;  --lh-large-title: 1.21;   /* 34/41 Regular · nhấn Bold */
-  --fs-title-1: 1.75rem;       --lh-title-1: 1.21;       /* 28/34 */
-  --fs-title-2: 1.375rem;      --lh-title-2: 1.27;       /* 22/28 */
-  --fs-title-3: 1.25rem;       --lh-title-3: 1.25;       /* 20/25 · nhấn Semibold */
-  --fs-headline: 1.0625rem;    --lh-headline: 1.29;      /* 17/22 Semibold */
-  --fs-body: 1.0625rem;        --lh-body: 1.29;          /* 17/22 */
-  --fs-callout: 1rem;          --lh-callout: 1.31;       /* 16/21 */
-  --fs-subhead: 0.9375rem;     --lh-subhead: 1.33;       /* 15/20 */
-  --fs-footnote: 0.8125rem;    --lh-footnote: 1.38;      /* 13/18 */
-  --fs-caption-1: 0.75rem;     --lh-caption-1: 1.33;     /* 12/16 */
-  --fs-caption-2: 0.6875rem;   --lh-caption-2: 1.18;     /* 11/13 */
-  --lh-prose: 1.47;            /* đoạn văn nhiều dòng (apple.com) */
+  /* ---------- Thang chữ cho app UI (rem, 1rem = 16px) ---------- */
+  --fs-large-title: 2.25rem;   --lh-large-title: 1.25;   /* 36px Bold */
+  --fs-title-1: 1.75rem;       --lh-title-1: 1.25;       /* 28px */
+  --fs-title-2: 1.4375rem;     --lh-title-2: 1.3;        /* 23px */
+  --fs-title-3: 1.25rem;       --lh-title-3: 1.3;        /* 20px */
+  --fs-headline: 1.0625rem;    --lh-headline: 1.35;      /* 17px Semibold */
+  --fs-body: 1rem;             --lh-body: 1.5;           /* 16px */
+  --fs-callout: 1rem;          --lh-callout: 1.45;       /* 16px */
+  --fs-subhead: 0.9375rem;     --lh-subhead: 1.4;        /* 15px */
+  --fs-footnote: 0.875rem;     --lh-footnote: 1.4;       /* 14px */
+  --fs-caption-1: 0.8125rem;   --lh-caption-1: 1.35;     /* 13px */
+  --fs-caption-2: 0.75rem;     --lh-caption-2: 1.25;     /* 12px */
+  --lh-prose: 1.6;
 
-  /* ---------- Thang chữ marketing (quan sát apple.com) ---------- */
-  /* Tiêu đề tiếng Việt: giữ line-height >= 1.12 để dấu chồng (ệ, ầ, ổ) không bị cắt. */
-  --fs-hero: clamp(2rem, 1rem + 3.4vw, 3.5rem);          --lh-hero: 1.12;     /* apple.com: 56px trên desktop */
-  --fs-hero-xl: clamp(2.5rem, 1.2rem + 5vw, 5rem);       /* tùy chọn: tiêu đề cực lớn cho trang sản phẩm */
-  --fs-display: clamp(2rem, 1.4rem + 2vw, 3.5rem);       --lh-display: 1.12;
-  --fs-lead: clamp(1.25rem, 1rem + 1vw, 1.75rem);        --lh-lead: 1.25;
-  --fs-tagline: 1.3125rem;                               --lh-tagline: 1.2;   /* 21px 600 */
+  /* ---------- Thang chữ marketing ---------- */
+  --fs-hero: clamp(2rem, 1rem + 3.4vw, 3.25rem);         --lh-hero: 1.15;
+  --fs-hero-xl: clamp(2.5rem, 1.2rem + 5vw, 4.5rem);
+  --fs-display: clamp(2rem, 1.4rem + 2vw, 3.25rem);      --lh-display: 1.15;
+  --fs-lead: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);      --lh-lead: 1.3;
+  --fs-tagline: 1.25rem;                                 --lh-tagline: 1.25;
 
   --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
 
-  /* Tracking: để 0 khi dùng font hệ thống (SF tự xử lý). Xem [data-font="inter"] bên dưới. */
-  --ls-caption: 0; --ls-body: 0; --ls-title: 0; --ls-display: 0;
+  --ls-caption: 0; --ls-body: 0; --ls-title: -0.015em; --ls-display: -0.025em;
 
-  /* ---------- Hình khối ---------- */
-  --radius-xs: 6px;  --radius-sm: 10px; --radius-md: 14px;
-  --radius-lg: 20px; --radius-xl: 28px; --radius-capsule: 999px;
-  /* Đồng tâm: bán kính trong = bán kính ngoài − padding
-     .outer { --r: 28px; --p: 12px; padding: var(--p); border-radius: var(--r); }
-     .inner { border-radius: calc(var(--r) - var(--p)); } */
+  /* ---------- Hình khối (Notion: góc bo tinh tế 4px - 10px) ---------- */
+  --radius-xs: 4px;  --radius-sm: 6px; --radius-md: 8px;
+  --radius-lg: 10px; --radius-xl: 12px; --radius-capsule: 6px;
 
-  /* ---------- Khoảng cách (lưới 4/8) ---------- */
+  /* ---------- Khoảng cách ---------- */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
   --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
-  --hit: 44px;                       /* vùng chạm tối thiểu 44×44 */
+  --hit: 38px;
   --safe-t: env(safe-area-inset-top, 0px);    --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
 
   /* ---------- Chuyển động ---------- */
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);     /* sheet, popover, morph */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 120ms; --dur-base: 250ms; --dur-slow: 400ms; --dur-sheet: 450ms; --dur-reveal: 800ms;
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 350ms; --dur-sheet: 400ms; --dur-reveal: 600ms;
 
-  /* ---------- Glass ---------- */
-  --glass-alpha: 0.6;                /* "thanh trượt" độ trong suốt: 0.28 rất trong ↔ 0.88 phủ màu */
-  --glass-blur: 20px;
-  --glass-saturate: 180%;
-
-  /* ---------- Marketing (không đổi theo dark mode — nhịp sáng/tối của trang) ---------- */
-  --tile-white: #ffffff; --tile-parchment: #f5f5f7; --tile-dark: #272729; --tile-black: #000000;
-  --shadow-product: 3px 5px 30px rgb(0 0 0 / 0.22);   /* bóng DUY NHẤT của apple.com, chỉ cho ảnh sản phẩm */
-
-  /* ---------- Màu: SÁNG ---------- */
+  /* ---------- Màu: SÁNG (Academic Tech Minimalism) ---------- */
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-secondary: #f5f5f7;          /* "parchment" */
-  --bg-grouped: #f2f2f7;            /* nền list nhóm kiểu iOS */
-  --bg-elevated: #ffffff;
-  --label: #1d1d1f;                 /* 16.8:1 trên trắng */
-  --label-secondary: #636366;       /* FRESYN: đậm hơn #6e6e73 để đạt 4.5:1 cả trên nền nhóm #f2f2f7 và dưới lớp fill */
-  --label-tertiary: rgb(60 60 67 / 0.3);   /* CHỈ cho disabled/placeholder — không đạt AA */
-  --separator: rgb(60 60 67 / 0.29);
-  --separator-opaque: #c6c6c8;
-  --fill: rgb(120 120 128 / 0.2);
-  --fill-secondary: rgb(120 120 128 / 0.16);
-  --fill-tertiary: rgb(120 120 128 / 0.12);
-  --fill-quaternary: rgb(120 120 128 / 0.08);
-  --tint: #0066cc;                  /* link/icon/chữ tương tác: 5.6:1 trên trắng (#007aff chỉ 4.0:1) */
-  --tint-fill: #0071e3;             /* nền nút đầy + chữ trắng: 4.7:1 */
+  --bg: #F8F9F6;                    /* Background: Giấy nghiên cứu / Soft Academic Paper */
+  --bg-secondary: #F8F9F6;          /* Nền trang */
+  --bg-grouped: #F8F9F6;            /* Nền canvas */
+  --bg-elevated: #ffffff;           /* Nền thẻ trắng tinh */
+  --label: #252C29;                 /* Text: Deep Graphite */
+  --label-secondary: #4D5A54;       /* Muted Text: Rõ ràng, dễ đọc */
+  --label-tertiary: #7F8E87;        /* Placeholder / Subtle Text */
+  --separator: #E0E6E1;             /* Viền thẻ và phân cách thanh lịch */
+  --separator-opaque: #E0E6E1;
+  --fill: #E9F3EC;                  /* Accent: Soft Sage */
+  --fill-secondary: #F0F5F1;
+  --fill-tertiary: #E9F3EC;
+  --fill-quaternary: #F8F9F6;
+  --tint: #237A60;                  /* Secondary: Emerald Green */
+  --tint-fill: #142D27;             /* Primary: Forest Green */
   --on-tint: #ffffff;
-  --focus: #0071e3;
-  --red: #ff3b30;  --orange: #ff9500; --yellow: #ffcc00; --green: #34c759;
-  --teal: #30b0c7; --blue: #007aff;   --indigo: #5856d6; --purple: #af52de; --pink: #ff2d55;
-  /* Biến thể dùng cho CHỮ trên nền sáng (đạt 4.5:1). Các màu trên chỉ dùng cho icon/nền. */
-  --red-text: #d70015; --orange-text: #c93400; --green-text: #1e7b34;
-  /* Glass */
-  --glass-tint: 255 255 255;                /* kênh RGB của nền glass */
-  --glass-edge: rgb(0 0 0 / 0.06);          /* viền tối mảnh quanh glass (iOS 27) */
-  --glass-rim: rgb(255 255 255 / 0.55);     /* viền sáng bên trong */
-  --glass-specular: rgb(255 255 255 / 0.75);/* highlight phản xạ cạnh trên */
-  --shadow-float: 0 8px 32px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.06);
-  --shadow-sheet: 0 -6px 40px rgb(0 0 0 / 0.16);
+  --focus: #237A60;
+  --red: #C53B3B;  --orange: #D9730D; --yellow: #CA9010; --green: #237A60;
+  --teal: #1F8275; --blue: #237A60;   --indigo: #39544D; --purple: #625072; --pink: #A3485E;
+  --red-text: #C53B3B; --orange-text: #C06103; --green-text: #1E6C54;
+
+  --shadow-float: 0 4px 20px rgba(20, 45, 39, 0.06), 0 1px 3px rgba(20, 45, 39, 0.03);
+  --shadow-sheet: 0 -4px 24px rgba(20, 45, 39, 0.08);
 }
 :root[data-theme="light"] { color-scheme: light; }
 
-/* ---------- Màu: TỐI ---------- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #000000;
-    --bg-secondary: #1c1c1e;
-    --bg-grouped: #000000;
-    --bg-elevated: #1c1c1e;
-    --label: #f5f5f7;
-    --label-secondary: #a1a1a6;        /* 8.2:1 trên đen */
-    --label-tertiary: rgb(235 235 245 / 0.3);
-    --separator: rgb(84 84 88 / 0.6);
-    --separator-opaque: #38383a;
-    --fill: rgb(120 120 128 / 0.36);
-    --fill-secondary: rgb(120 120 128 / 0.32);
-    --fill-tertiary: rgb(120 120 128 / 0.24);
-    --fill-quaternary: rgb(120 120 128 / 0.18);
-    --tint: #4da9ff;                   /* FRESYN: sáng hơn #2997ff để đạt 4.5:1 trên nút xám (fill) ở nền tối */
-    --focus: #4da9ff;
-    --red: #ff453a;  --orange: #ff9f0a; --yellow: #ffd60a; --green: #30d158;
-    --teal: #40c8e0; --blue: #0a84ff;   --indigo: #5e5ce6; --purple: #bf5af2; --pink: #ff375f;
-    --red-text: #ff6961; --orange-text: #ff9f0a; --green-text: #30d158;
-    /* Glass */
-    --glass-tint: 40 40 44;
-    --glass-edge: rgb(0 0 0 / 0.35);
-    --glass-rim: rgb(255 255 255 / 0.16);
-    --glass-specular: rgb(255 255 255 / 0.28);
-    --shadow-float: 0 8px 32px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
-    --shadow-sheet: 0 -6px 40px rgb(0 0 0 / 0.5);
-  }
-}
+/* ---------- Màu: TỐI (Tùy chọn) ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000;
-  --bg-secondary: #1c1c1e;
-  --bg-grouped: #000000;
-  --bg-elevated: #1c1c1e;
-  --label: #f5f5f7;
-  --label-secondary: #a1a1a6;        /* 8.2:1 trên đen */
-  --label-tertiary: rgb(235 235 245 / 0.3);
-  --separator: rgb(84 84 88 / 0.6);
-  --separator-opaque: #38383a;
-  --fill: rgb(120 120 128 / 0.36);
-  --fill-secondary: rgb(120 120 128 / 0.32);
-  --fill-tertiary: rgb(120 120 128 / 0.24);
-  --fill-quaternary: rgb(120 120 128 / 0.18);
-  --tint: #4da9ff;                   /* FRESYN: sáng hơn #2997ff để đạt 4.5:1 trên nút xám (fill) ở nền tối */
-  --focus: #4da9ff;
-  --red: #ff453a;  --orange: #ff9f0a; --yellow: #ffd60a; --green: #30d158;
-  --teal: #40c8e0; --blue: #0a84ff;   --indigo: #5e5ce6; --purple: #bf5af2; --pink: #ff375f;
-  --red-text: #ff6961; --orange-text: #ff9f0a; --green-text: #30d158;
-  /* Glass */
-  --glass-tint: 40 40 44;
-  --glass-edge: rgb(0 0 0 / 0.35);
-  --glass-rim: rgb(255 255 255 / 0.16);
-  --glass-specular: rgb(255 255 255 / 0.28);
-  --shadow-float: 0 8px 32px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
-  --shadow-sheet: 0 -6px 40px rgb(0 0 0 / 0.5);
+  --bg: #101614;
+  --bg-secondary: #161D1A;
+  --bg-grouped: #101614;
+  --bg-elevated: #18221E;
+  --label: #EFF3F0;
+  --label-secondary: #97A69E;
+  --label-tertiary: #607068;
+  --separator: #23312B;
+  --separator-opaque: #23312B;
+  --fill: #1F2D27;
+  --fill-secondary: #19241F;
+  --fill-tertiary: #1F2D27;
+  --fill-quaternary: #141C18;
+  --tint: #3E9B7E;
+  --tint-fill: #237A60;
+  --on-tint: #ffffff;
+  --focus: #3E9B7E;
+  --red: #E25C5C;  --orange: #E68832; --yellow: #E3B032; --green: #3E9B7E;
+  --teal: #36B09F; --blue: #3E9B7E;   --indigo: #5F8077; --purple: #9F82B5; --pink: #D16B84;
+  --red-text: #F06A6A; --orange-text: #F29441; --green-text: #4EB495;
+  --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-sheet: 0 -6px 40px rgba(0, 0, 0, 0.5);
 }
 
 /* Thanh trượt Glass (iOS 27 / macOS 27: từ "rất trong" đến "phủ màu") */
@@ -237,26 +183,31 @@ a:hover { text-decoration: underline; }
 .glass[data-interactive] { cursor: pointer; transition: transform var(--dur-fast) var(--ease-spring); }
 .glass[data-interactive]:active { transform: scale(0.97); }
 
-/* ---------- Nút ---------- */
+/* ---------- Nút (Academic Tech Minimalism: dứt khoát, thanh lịch) ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: var(--hit); padding: 0 var(--space-5);
-  border: 0; border-radius: var(--radius-capsule);
-  font: var(--fw-semibold) var(--fs-body)/1 var(--font-text); letter-spacing: var(--ls-body);
+  min-height: 38px; padding: 0 var(--space-4);
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  font: var(--fw-medium) var(--fs-subhead)/1 var(--font-text); letter-spacing: var(--ls-body);
   white-space: nowrap; cursor: pointer; text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-base) var(--ease-standard), opacity var(--dur-base);
+  transition: all var(--dur-fast) var(--ease-standard);
 }
 .btn:hover { text-decoration: none; }
-.btn:active { transform: scale(0.97); }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
-.btn-filled { background: var(--tint-fill); color: var(--on-tint); }
-.btn-tinted { background: color-mix(in srgb, var(--tint) 14%, transparent); color: var(--tint); }
-.btn-gray { background: var(--fill-tertiary); color: var(--tint); }
-.btn-plain { background: transparent; color: var(--tint); padding: 0 var(--space-3); }
-.btn-destructive { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-text); }
-.btn-pill { font-weight: var(--fw-regular); padding: 0 22px; }   /* nút pill của apple.com: 17px/400 */
-.btn-sm { min-height: 32px; padding: 0 var(--space-4); font-size: var(--fs-subhead); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+.btn-filled { background: var(--tint-fill); border-color: var(--tint-fill); color: var(--on-tint); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.08); }
+.btn-filled:hover { background: #1C3E36; border-color: #1C3E36; }
+.btn-tinted { background: var(--fill); border-color: #D2E4D7; color: var(--tint-fill); font-weight: var(--fw-semibold); }
+.btn-tinted:hover { background: #DFECE3; border-color: var(--tint); }
+.btn-gray { background: #ffffff; border-color: var(--separator); color: var(--label); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.03); }
+.btn-gray:hover { background: var(--fill); border-color: #CBD8CE; color: var(--tint-fill); }
+.btn-plain { background: transparent; color: var(--tint); padding: 0 var(--space-2); }
+.btn-plain:hover { background: var(--fill); }
+.btn-destructive { background: #FCEFEF; border-color: #F8D3D3; color: var(--red-text); }
+.btn-destructive:hover { background: #F9E2E2; }
+.btn-pill { font-weight: var(--fw-regular); padding: 0 18px; }
+.btn-sm { min-height: 32px; padding: 0 var(--space-3); font-size: var(--fs-footnote); border-radius: var(--radius-xs); }
 
 /* ---------- Trợ năng: người dùng yêu cầu giảm hiệu ứng ---------- */
 @media (prefers-reduced-motion: reduce) {
