@@ -33,7 +33,7 @@ export default function HomePage() {
           ========================================================================= */}
       <section
         ref={heroReveal.ref}
-        className="relative w-full h-[calc(100svh-3.5rem)] sm:h-[calc(100svh-4rem)] min-h-[560px] max-h-[960px] flex flex-col justify-between items-center text-center overflow-hidden bg-[#F7F8F4] bg-cover bg-center bg-no-repeat select-none"
+        className="relative w-full h-[calc(100svh-6.25rem)] sm:h-[calc(100svh-4rem)] min-h-[560px] max-h-[960px] flex flex-col justify-between items-center text-center overflow-hidden bg-[#F7F8F4] bg-cover bg-center bg-no-repeat select-none"
         style={{
           backgroundImage: "url('/hero-bg.jpg')",
           ...heroReveal.style,
@@ -164,7 +164,7 @@ export default function HomePage() {
           id="mo-phong-quyet-dinh"
           ref={simulationReveal.ref}
           style={simulationReveal.style}
-          className={`${simulationReveal.className} space-y-3 sm:space-y-4 scroll-mt-14 sm:scroll-mt-16 max-w-[1180px] mx-auto w-full`}
+          className={`${simulationReveal.className} space-y-3 sm:space-y-4 scroll-mt-24 sm:scroll-mt-16 max-w-[1180px] mx-auto w-full`}
         >
           {/* Tiêu đề section mô phỏng gọn gàng, căn giữa với chiều rộng vừa phải để đảm bảo khả năng đọc */}
           <div className="space-y-1 sm:space-y-1.5 text-center max-w-xl mx-auto">
@@ -173,10 +173,10 @@ export default function HomePage() {
               Minh họa trực quan
             </span>
             <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-[#122F27] text-balance leading-tight">
-              Mô phỏng quyết định nhập hàng theo thời gian thực
+              Minh họa cách chọn mức hàng nên có
             </h2>
             <p className="text-xs sm:text-sm text-label-secondary text-balance leading-relaxed">
-              Cách FRESYN cân bằng chi phí dư và thiếu dựa trên phân phối nhu cầu thực tế của từng mặt hàng sau khi phục hồi nhu cầu bị che khuất.
+              Ví dụ giả định cho thấy cách chi phí dư và thiếu quyết định mức phân vị nhu cầu được chọn.
             </p>
           </div>
 
@@ -184,7 +184,7 @@ export default function HomePage() {
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-5 w-full text-center">
             <div className="rounded-xl border border-separator/80 bg-surface py-2.5 px-3 sm:py-3 sm:px-4 lg:py-3.5 lg:px-6 shadow-2xs">
               <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-[#122F27]">50.000+</p>
-              <p className="text-[11px] sm:text-xs text-label-secondary font-medium mt-0.5 truncate">Mẫu dữ liệu thực nghiệm</p>
+              <p className="text-[11px] sm:text-xs text-label-secondary font-medium mt-0.5">Chuỗi cửa hàng–sản phẩm trong bộ dữ liệu nghiên cứu</p>
             </div>
             <div className="rounded-xl border border-separator/80 bg-surface py-2.5 px-3 sm:py-3 sm:px-4 lg:py-3.5 lg:px-6 shadow-2xs">
               <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-[#257B61]">9 phân vị</p>
@@ -208,40 +208,40 @@ export default function HomePage() {
                   </span>
                 </div>
                 <span className="rounded-md bg-[#E4EDE6] px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-[#257B61]">
-                  Mã: FRESH-01
+                  Ví dụ giả định
                 </span>
               </div>
 
-              {/* Thông tin mặt hàng thực nghiệm */}
+              {/* Mặt hàng và đơn vị giả định của ví dụ */}
               <div className="mt-2.5 sm:mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-separator/60 pb-2 sm:pb-2.5 text-xs sm:text-[13px]">
                 <span className="font-semibold text-[#122F27]">
-                  Mặt hàng: Xà lách Lollo Bionda Đà Lạt (Túi 500g)
+                  Mặt hàng: Xà lách Lollo Bionda Đà Lạt
                 </span>
                 <span className="text-label-secondary">
-                  Giá bán: <strong className="text-[#122F27]">32.000 đ</strong> · Giá vốn: <strong className="text-[#122F27]">18.000 đ</strong>
+                  Đơn vị bán: <strong className="text-[#122F27]">kg</strong>
                 </span>
               </div>
 
               {/* Dải 2 số đo kết quả nhập hàng */}
               <div className="mt-2.5 sm:mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
                 <div className="rounded-xl border border-separator/60 bg-[#F7F8F4] p-2.5 sm:p-3.5 transition-colors hover:border-[#257B61]/40">
-                  <p className="text-xs text-label-secondary font-medium">Mức hàng khuyến nghị tối ưu</p>
+                  <p className="text-xs text-label-secondary font-medium">Mức hàng nên có (minh họa)</p>
                   <p className="mt-0.5 flex items-baseline gap-1 text-xl sm:text-2xl font-bold tabular text-[#122F27]">
                     42.0 <span className="text-xs font-medium text-label-secondary">kg</span>
                   </p>
                   <p className="text-[11px] sm:text-xs text-[#257B61] mt-0.5 font-semibold flex items-center gap-1">
                     <span className="size-1 rounded-full bg-[#257B61]" />
-                    Khả năng đáp ứng nhu cầu: 75%
+                    Mức phân vị mục tiêu: 75%
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-separator/60 bg-[#F7F8F4] p-2.5 sm:p-3.5 transition-colors hover:border-[#257B61]/40">
                   <p className="text-xs text-label-secondary font-medium">Thông số chi phí đơn vị</p>
                   <p className="mt-0.5 text-xs sm:text-[13px] tabular font-medium text-label">
-                    Chi phí dư: <span className="font-semibold text-[#C53B3B]">14.000 đ</span> · Chi phí thiếu: <span className="font-semibold text-[#D9730D]">14.000 đ</span>
+                    Chi phí dư: <span className="font-semibold text-[#C53B3B]">7.000 đ/kg</span> · Chi phí thiếu: <span className="font-semibold text-[#D9730D]">21.000 đ/kg</span>
                   </p>
                   <p className="text-[11px] sm:text-xs text-label-secondary mt-0.5 font-medium">
-                    Tỷ số tới hạn: <span className="font-semibold text-[#122F27]">α = 0.50 → Điểm phân vị 75%</span>
+                    Tỷ số tới hạn: <span className="font-semibold text-[#122F27]">α = 0,75 → Phân vị 75%</span>
                   </p>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export default function HomePage() {
               <div className="mt-2.5 sm:mt-3 rounded-xl border border-separator/60 bg-[#F7F8F4] p-2.5 sm:p-3.5 lg:p-4">
                 <div className="flex items-center justify-between text-xs text-label-secondary mb-1.5 sm:mb-2 font-medium">
                   <span>Dải phân vị dự báo (P10 → P90)</span>
-                  <span className="font-semibold text-[#122F27]">LightGBM Quantile Regression</span>
+                  <span className="font-semibold text-[#122F27]">Dữ liệu dự báo giả định</span>
                 </div>
 
                 {/* Phiên bản Mobile (<640px): Tối ưu độ cao và khoảng cách chạm */}
@@ -402,7 +402,7 @@ export default function HomePage() {
                     }}
                   />
 
-                  {/* Mức hàng tối ưu Newsvendor khuyến nghị (42 kg, alpha = 0.50 -> điểm phân vị 75%) */}
+                  {/* Mức hàng minh họa: 42 kg ở phân vị 75% */}
                   <line
                     x1="675"
                     y1="35"
@@ -449,7 +449,7 @@ export default function HomePage() {
               {/* Footer row: Mô tả bên trái và nút CTA bên phải cân đối trên 1 hàng */}
               <div className="mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-separator/60 flex flex-col sm:flex-row items-center justify-between gap-2">
                 <p className="text-xs text-label-secondary text-center sm:text-left">
-                  Mô hình cân bằng chi phí dư và thiếu theo dữ liệu phục hồi không bị che khuất.
+                  Số liệu giả định để minh họa công thức; không phải kết quả dự báo của cửa hàng.
                 </p>
                 <Link
                   to="/tai-du-lieu"
@@ -821,7 +821,7 @@ export default function HomePage() {
           </div>
 
           <div className="relative mt-8 border-t border-[#257B61]/30 pt-4 text-xs sm:text-sm text-[#8A9891]">
-            <p>© 2026 Dự án FRESYN. Nghiên cứu và thực nghiệm dựa trên bộ dữ liệu FreshRetailNet-50K.</p>
+            <p>© 2026 Dự án FRESYN. Dữ liệu nghiên cứu: Dingdong-Inc, FreshRetailNet-50K (CC BY 4.0).</p>
           </div>
         </footer>
 

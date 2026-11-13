@@ -100,7 +100,7 @@ export default function UploadPage() {
             Kiểm tra & Xử lý
           </div>
           <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Hệ thống tự động kiểm định 13 quy tắc và chạy pipeline phục hồi, dự báo phân vị.
+            Hệ thống kiểm tra dữ liệu đầu vào rồi chạy phục hồi nhu cầu và dự báo phân vị.
           </p>
         </div>
 

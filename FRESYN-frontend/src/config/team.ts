@@ -1,7 +1,7 @@
 /**
  * Cấu hình thông tin Đội ngũ phát triển FRESYN.
  * Nguồn dữ liệu từ docs/01-Tong-quan/Phan-cong-vai-tro.md và hồ sơ dự án FRESYN.
- * 
+ *
  * Hướng dẫn thay thế ảnh thành viên:
  * 1. Thêm tệp ảnh định dạng .webp (khuyến nghị tỉ lệ 4:5) vào thư mục: FRESYN-frontend/public/team/
  * 2. Đặt tên tệp khớp với trường `image` bên dưới (ví dụ: member-03.webp)
@@ -44,4 +44,3 @@ export const TEAM_MEMBERS: TeamMember[] = [
     objectPosition: "object-top",
   },
 ];
-

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Hook kích hoạt hiệu ứng cuộn mượt (scroll reveal) dùng IntersectionObserver chuẩn.
  * Tôn trọng cài đặt prefers-reduced-motion của người dùng.
- * 
+ *
  * @param delay Độ trễ kích hoạt hiệu ứng (ms), dùng cho hiệu ứng so le (stagger).
  */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delay: number = 0) {
@@ -60,4 +60,3 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delay: n
     }`,
   };
 }
-

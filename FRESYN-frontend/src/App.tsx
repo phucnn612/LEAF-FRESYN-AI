@@ -13,7 +13,7 @@ import ScenariosPage from "./pages/ScenariosPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+  `inline-flex min-h-9 items-center justify-center px-2 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 ${
     isActive
       ? "bg-[#E4EDE6] text-[#122F27] font-semibold shadow-2xs"
       : "text-[#4D5A54] hover:text-[#122F27] hover:bg-[#E4EDE6]/60"
@@ -55,6 +55,11 @@ function Layout() {
             </Link>
           </div>
         </div>
+        <nav aria-label="Điều hướng di động" className="page-container flex items-center gap-1 pb-2 sm:hidden">
+          <NavLink to="/" end className={(state) => `${navClass(state)} flex-1`}>Trang chủ</NavLink>
+          <NavLink to="/tai-du-lieu" className={(state) => `${navClass(state)} flex-1`}>Nhập dữ liệu</NavLink>
+          <NavLink to="/san-pham" className={(state) => `${navClass(state)} flex-1`}>Sản phẩm</NavLink>
+        </nav>
       </header>
 
       {isHome ? (

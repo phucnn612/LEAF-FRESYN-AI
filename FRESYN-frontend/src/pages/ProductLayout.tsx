@@ -9,7 +9,7 @@ import { formatUnit } from "../lib/format";
 import { displayName } from "./ProductsPage";
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center rounded-md px-4 py-2 text-sm font-medium transition-colors hover:no-underline ${
+  `inline-flex min-h-[var(--hit)] items-center rounded-md px-4 py-2 text-sm font-medium transition-colors hover:no-underline ${
     isActive
       ? "bg-surface font-semibold text-[#142D27] shadow-xs border border-separator"
       : "text-label-secondary hover:text-[#142D27] hover:bg-[#E9F3EC]/50"

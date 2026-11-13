@@ -82,7 +82,7 @@
   --red: #C53B3B;  --orange: #D9730D; --yellow: #CA9010; --green: #237A60;
   --teal: #1F8275; --blue: #237A60;   --indigo: #39544D; --purple: #625072; --pink: #A3485E;
   --red-text: #C53B3B; --orange-text: #C06103; --green-text: #1E6C54;
-  
+
   --shadow-float: 0 4px 20px rgba(20, 45, 39, 0.06), 0 1px 3px rgba(20, 45, 39, 0.03);
   --shadow-sheet: 0 -4px 24px rgba(20, 45, 39, 0.08);
 }

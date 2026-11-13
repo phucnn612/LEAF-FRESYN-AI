@@ -73,4 +73,3 @@ export default function FresynHeroLogo({
     </svg>
   );
 }
-
