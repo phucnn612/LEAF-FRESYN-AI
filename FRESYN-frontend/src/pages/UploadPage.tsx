@@ -72,7 +72,7 @@ export default function UploadPage() {
   return (
     <div className="max-w-[1240px] mx-auto space-y-8">
       <header>
-        <h1 className="t-large-title t-strong text-tint-fill">Nhập dữ liệu</h1>
+        <h1 className="t-large-title t-strong text-label-accent">Nhập dữ liệu</h1>
         <p className="t-prose mt-2 max-w-prose text-label-secondary">
           Tải tệp CSV lịch sử bán hàng để hệ thống ước lượng nhu cầu và gợi ý lượng nhập.
         </p>
@@ -81,7 +81,7 @@ export default function UploadPage() {
       {/* 3 Bước hướng dẫn ngắn gọn, hỗ trợ người dùng mới */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-tint-fill">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
             <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               1
             </span>
@@ -93,7 +93,7 @@ export default function UploadPage() {
         </div>
 
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-tint-fill">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
             <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               2
             </span>
@@ -105,7 +105,7 @@ export default function UploadPage() {
         </div>
 
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-tint-fill">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
             <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               3
             </span>
@@ -202,13 +202,13 @@ function ActiveDataset() {
           <div className="min-w-[12rem] flex-1">
             <div className="flex items-center gap-2">
               <span className="flex size-2 rounded-full bg-tint" />
-              <p className="t-headline font-semibold break-words text-tint-fill">{active.data.file_name}</p>
+              <p className="t-headline font-semibold break-words text-label-accent">{active.data.file_name}</p>
             </div>
             <p className="t-subhead tabular mt-1 text-label-secondary text-xs sm:text-sm">
               {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng ·{" "}
               {formatDate(active.data.summary.date_min)} đến {formatDate(active.data.summary.date_max)}
             </p>
-            <p className="t-footnote tabular mt-0.5 text-label-tertiary text-xs">
+            <p className="t-footnote tabular mt-0.5 text-label-secondary text-xs">
               Tải lên ngày {formatDate(active.data.uploaded_at)}
             </p>
           </div>
@@ -262,7 +262,7 @@ function FilePicker({
         </label>
         <p className="t-callout tabular min-w-0 break-words text-label-secondary text-sm">
           {file ? (
-            <span className="font-medium text-tint-fill">{file.name} · {formatFileSize(file.size)}</span>
+            <span className="font-medium text-label-accent">{file.name} · {formatFileSize(file.size)}</span>
           ) : (
             "Chưa chọn tệp. Định dạng .csv, kích thước tối đa 20 MB."
           )}

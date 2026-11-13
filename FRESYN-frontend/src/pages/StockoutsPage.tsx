@@ -147,7 +147,7 @@ function DemandSection({ rows, unit }: { rows: DemandRow[]; unit: string }) {
                 aria-pressed={rangeDays === range.days}
                 onClick={() => setRangeDays(range.days)}
                 className={`t-subhead inline-flex min-h-[var(--hit)] items-center rounded px-3 transition-colors ${
-                  rangeDays === range.days ? "bg-surface font-semibold text-tint-fill shadow-xs border border-separator" : "text-label-secondary hover:text-tint-fill"
+                  rangeDays === range.days ? "bg-surface font-semibold text-label-accent shadow-xs border border-separator" : "text-label-secondary hover:text-label-accent"
                 }`}
               >
                 {range.label}

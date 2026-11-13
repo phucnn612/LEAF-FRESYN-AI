@@ -46,10 +46,10 @@ export default function TeamCard({
       {/* Thông tin thành viên vừa vặn, chuẩn mực học thuật */}
       <div className="mt-3.5 flex flex-1 flex-col justify-between space-y-2.5">
         <div>
-          <h3 className="text-base sm:text-[1.0625rem] font-bold tracking-tight text-tint-fill group-hover:text-tint transition-colors leading-snug">
+          <h3 className="text-base sm:text-[1.0625rem] font-bold tracking-tight text-label-accent group-hover:text-tint transition-colors leading-snug">
             {member.name}
           </h3>
-          <p className="mt-0.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-tint">
+          <p className="mt-0.5 text-[11px] sm:text-xs font-semibold text-tint">
             {member.role}
           </p>
         </div>

@@ -136,7 +136,7 @@ export default function RecommendationPage() {
         ) : (
           <div className={dimmed ? "stale" : "fresh"} aria-busy={updating}>
             <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[2.75rem] leading-[1.12] font-bold text-tint-fill tabular">
+              <span className="text-[2.75rem] leading-[1.12] font-bold text-label-accent tabular">
                 {formatNumber(data.recommended_qty)}
               </span>
               <span className="t-title-3 font-medium text-label-secondary">{formatUnit(unit)}</span>

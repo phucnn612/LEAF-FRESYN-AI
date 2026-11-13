@@ -28,7 +28,7 @@ export default function HomePage() {
           - Background: Nền ivory, các lớp sóng sage, rau củ quả tươi ở hai góc dưới
           - Logo: FRESYN chữ xanh lá đậm nổi bật với gradient, highlight và shadow
           - Mô tả: "Nền tảng AI dự báo nhu cầu và tối ưu nhập hàng cho bán lẻ thực phẩm tươi sống."
-          - 3 Lợi ích: Dự báo nhu cầu chính xác | Tối ưu tồn kho | Giảm chi phí, tăng lợi nhuận
+          - 3 Lợi ích: Phục hồi nhu cầu bị che khuất | Dự báo theo dải phân vị | Chọn mức hàng theo chi phí dư/thiếu
           - Cuộn xuống: Chuột máy tính, dòng chữ, mũi tên chuyển động nhẹ nhàng
           ========================================================================= */}
       <section
@@ -58,7 +58,7 @@ export default function HomePage() {
 
           {/* Product Description */}
           <p
-            className="text-base sm:text-xl lg:text-[1.325rem] font-medium text-tint-fill leading-relaxed max-w-xl mx-auto text-balance transition-all duration-700"
+            className="text-base sm:text-xl lg:text-[1.325rem] font-medium text-forest leading-relaxed max-w-xl mx-auto text-balance transition-all duration-700"
             style={{
               opacity: heroReveal.isVisible ? 1 : 0,
               transform: heroReveal.isVisible ? "translateY(0)" : "translateY(12px)",
@@ -81,15 +81,15 @@ export default function HomePage() {
             {/* Vạch nhấn xanh ngọc nhỏ phía trên cụm lợi ích giống ảnh tham chiếu */}
             <div className="w-8 h-1 rounded-full bg-tint mx-auto mb-3 sm:mb-4 opacity-90" />
 
-            <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-tint-fill">
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-forest">
               {/* Lợi ích 1 */}
               <div className="inline-flex items-center gap-2">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-tint">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-forest">
                   <circle cx="12" cy="12" r="10" />
                   <circle cx="12" cy="12" r="6" />
                   <circle cx="12" cy="12" r="2" />
                 </svg>
-                <span>Dự báo nhu cầu chính xác</span>
+                <span>Phục hồi nhu cầu bị che khuất</span>
               </div>
 
               {/* Phân cách mảnh */}
@@ -97,12 +97,12 @@ export default function HomePage() {
 
               {/* Lợi ích 2 */}
               <div className="inline-flex items-center gap-2">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-tint">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-forest">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                   <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                   <line x1="12" y1="22.08" x2="12" y2="12" />
                 </svg>
-                <span>Tối ưu tồn kho</span>
+                <span>Dự báo theo dải phân vị</span>
               </div>
 
               {/* Phân cách mảnh */}
@@ -110,11 +110,11 @@ export default function HomePage() {
 
               {/* Lợi ích 3 */}
               <div className="inline-flex items-center gap-2">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-tint">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 stroke-forest">
                   <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
                   <polyline points="17 6 23 6 23 12" />
                 </svg>
-                <span>Giảm chi phí, tăng lợi nhuận</span>
+                <span>Chọn mức hàng theo chi phí của bạn</span>
               </div>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={scrollToSimulation}
-          className="pb-4 sm:pb-6 flex flex-col items-center cursor-pointer group bg-transparent border-0 outline-none transition-all duration-700"
+          className="pb-4 sm:pb-6 flex flex-col items-center cursor-pointer group bg-transparent border-0 transition-all duration-700"
           style={{
             opacity: heroReveal.isVisible ? 1 : 0,
             transform: heroReveal.isVisible ? "translateY(0)" : "translateY(10px)",
@@ -134,14 +134,14 @@ export default function HomePage() {
         >
           {/* Biểu tượng chuột máy tính với con lăn chuyển động */}
           <div className="relative w-5 h-8 rounded-full border-2 border-tint/80 flex justify-center pt-1.5 transition-colors group-hover:border-tint-fill">
-            <span className="w-1 h-2 rounded-full bg-tint animate-bounce" />
+            <span className="w-1 h-2 rounded-full bg-tint motion-safe:animate-bounce" />
           </div>
 
-          <span className="mt-2 text-[11px] sm:text-xs font-medium text-tint tracking-wide transition-colors group-hover:text-tint-fill">
+          <span className="mt-2 text-[11px] sm:text-xs font-medium text-forest tracking-wide transition-colors group-hover:text-forest">
             Cuộn xuống để khám phá
           </span>
 
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-1 animate-bounce text-tint stroke-tint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-1 motion-safe:animate-bounce text-forest stroke-forest">
             <polyline points="7 10 12 15 17 10" />
           </svg>
         </button>
@@ -168,11 +168,11 @@ export default function HomePage() {
         >
           {/* Tiêu đề section mô phỏng gọn gàng, căn giữa với chiều rộng vừa phải để đảm bảo khả năng đọc */}
           <div className="space-y-1 sm:space-y-1.5 text-center max-w-xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-fill-active px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-tint">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-fill-active px-3 py-0.5 text-[11px] font-semibold text-tint">
               <span className="size-1.5 rounded-full bg-tint" />
               Minh họa trực quan
             </span>
-            <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-tint-fill text-balance leading-tight">
+            <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-label-accent text-balance leading-tight">
               Minh họa cách chọn mức hàng nên có
             </h2>
             <p className="text-xs sm:text-sm text-label-secondary text-balance leading-relaxed">
@@ -183,15 +183,15 @@ export default function HomePage() {
           {/* Dải 3 chỉ số nền tảng khoa học — Sử dụng chung hệ thống chiều rộng, căn lề thống nhất với bảng mô phỏng */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-5 w-full text-center">
             <div className="rounded-xl border border-separator/80 bg-surface py-2.5 px-3 sm:py-3 sm:px-4 lg:py-3.5 lg:px-6 shadow-2xs">
-              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-tint-fill">50.000+</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-label-accent">50.000+</p>
               <p className="text-[11px] sm:text-xs text-label-secondary font-medium mt-0.5">Chuỗi cửa hàng–sản phẩm trong bộ dữ liệu nghiên cứu</p>
             </div>
             <div className="rounded-xl border border-separator/80 bg-surface py-2.5 px-3 sm:py-3 sm:px-4 lg:py-3.5 lg:px-6 shadow-2xs">
-              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-tint">9 phân vị</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-tint">10 mức phân vị</p>
               <p className="text-[11px] sm:text-xs text-label-secondary font-medium mt-0.5 truncate">Dải ước lượng nhu cầu</p>
             </div>
             <div className="rounded-xl border border-separator/80 bg-surface py-2.5 px-3 sm:py-3 sm:px-4 lg:py-3.5 lg:px-6 shadow-2xs">
-              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-tint-fill">Newsvendor</p>
+              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular text-label-accent">Newsvendor</p>
               <p className="text-[11px] sm:text-xs text-label-secondary font-medium mt-0.5 truncate">Cân bằng tổn thất rủi ro</p>
             </div>
           </div>
@@ -202,8 +202,8 @@ export default function HomePage() {
               {/* Header card gọn gàng */}
               <div className="flex items-center justify-between border-b border-separator/70 pb-2 sm:pb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-2 rounded-full bg-tint animate-pulse" />
-                  <span className="text-xs sm:text-[13px] font-bold text-tint-fill uppercase tracking-wider">
+                  <span className="flex size-2 rounded-full bg-tint motion-safe:animate-pulse" />
+                  <span className="text-xs sm:text-[13px] font-bold text-label-accent">
                     Mô phỏng quyết định nhập hàng
                   </span>
                 </div>
@@ -214,11 +214,11 @@ export default function HomePage() {
 
               {/* Mặt hàng và đơn vị giả định của ví dụ */}
               <div className="mt-2.5 sm:mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-separator/60 pb-2 sm:pb-2.5 text-xs sm:text-[13px]">
-                <span className="font-semibold text-tint-fill">
+                <span className="font-semibold text-label-accent">
                   Mặt hàng: Xà lách Lollo Bionda Đà Lạt
                 </span>
                 <span className="text-label-secondary">
-                  Đơn vị bán: <strong className="text-tint-fill">kg</strong>
+                  Đơn vị bán: <strong className="text-label-accent">kg</strong>
                 </span>
               </div>
 
@@ -226,7 +226,7 @@ export default function HomePage() {
               <div className="mt-2.5 sm:mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
                 <div className="rounded-xl border border-separator/60 bg-surface p-2.5 sm:p-3.5 transition-colors hover:border-tint/40">
                   <p className="text-xs text-label-secondary font-medium">Mức hàng nên có (minh họa)</p>
-                  <p className="mt-0.5 flex items-baseline gap-1 text-xl sm:text-2xl font-bold tabular text-tint-fill">
+                  <p className="mt-0.5 flex items-baseline gap-1 text-xl sm:text-2xl font-bold tabular text-label-accent">
                     42.0 <span className="text-xs font-medium text-label-secondary">kg</span>
                   </p>
                   <p className="text-[11px] sm:text-xs text-tint mt-0.5 font-semibold flex items-center gap-1">
@@ -238,10 +238,10 @@ export default function HomePage() {
                 <div className="rounded-xl border border-separator/60 bg-surface p-2.5 sm:p-3.5 transition-colors hover:border-tint/40">
                   <p className="text-xs text-label-secondary font-medium">Thông số chi phí đơn vị</p>
                   <p className="mt-0.5 text-xs sm:text-[13px] tabular font-medium text-label">
-                    Chi phí dư: <span className="font-semibold text-red">7.000 đ/kg</span> · Chi phí thiếu: <span className="font-semibold text-orange">21.000 đ/kg</span>
+                    Chi phí dư: <span className="font-semibold text-red">7.000 đ/kg</span> · Chi phí thiếu: <span className="font-semibold text-warning">21.000 đ/kg</span>
                   </p>
                   <p className="text-[11px] sm:text-xs text-label-secondary mt-0.5 font-medium">
-                    Tỷ số tới hạn: <span className="font-semibold text-tint-fill">α = 0,75 → Phân vị 75%</span>
+                    Tỷ số tới hạn: <span className="font-semibold text-label-accent">α = 0,75 → Phân vị 75%</span>
                   </p>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export default function HomePage() {
               <div className="mt-2.5 sm:mt-3 rounded-xl border border-separator/60 bg-surface p-2.5 sm:p-3.5 lg:p-4">
                 <div className="flex items-center justify-between text-xs text-label-secondary mb-1.5 sm:mb-2 font-medium">
                   <span>Dải phân vị dự báo (P10 → P90)</span>
-                  <span className="font-semibold text-tint-fill">Dữ liệu dự báo giả định</span>
+                  <span className="font-semibold text-label-accent">Dữ liệu dự báo giả định</span>
                 </div>
 
                 {/* Phiên bản Mobile (<640px): Tối ưu độ cao và khoảng cách chạm */}
@@ -432,16 +432,16 @@ export default function HomePage() {
                 {/* Nhãn phân vị Mobile */}
                 <div className="flex justify-between items-center text-[11px] text-label-secondary mt-1.5 font-medium sm:hidden">
                   <span>10 kg (P10)</span>
-                  <span className="text-label-tertiary">Trung vị: 36 kg</span>
-                  <span className="font-semibold text-tint-fill">Khuyến nghị: 42 kg (α)</span>
+                  <span className="text-label-secondary">Trung vị: 36 kg</span>
+                  <span className="font-semibold text-label-accent">Khuyến nghị: 42 kg (α)</span>
                   <span>54 kg (P90)</span>
                 </div>
 
                 {/* Nhãn phân vị Desktop & Tablet: Căn gióng tọa độ chính xác dưới các điểm mốc đồ thị */}
                 <div className="hidden sm:block relative w-full text-xs text-label-secondary mt-2 font-medium h-4">
                   <span className="absolute left-[4.17%] -translate-x-1/2">10 kg (P10)</span>
-                  <span className="absolute left-[53.1%] -translate-x-1/2 text-label-tertiary">Trung vị: 36 kg</span>
-                  <span className="absolute left-[70.3%] -translate-x-1/2 font-semibold text-tint-fill">Khuyến nghị: 42 kg (α)</span>
+                  <span className="absolute left-[53.1%] -translate-x-1/2 text-label-secondary">Trung vị: 36 kg</span>
+                  <span className="absolute left-[70.3%] -translate-x-1/2 font-semibold text-label-accent">Khuyến nghị: 42 kg (α)</span>
                   <span className="absolute left-[95.83%] -translate-x-1/2">54 kg (P90)</span>
                 </div>
               </div>
@@ -453,7 +453,7 @@ export default function HomePage() {
                 </p>
                 <Link
                   to="/tai-du-lieu"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-tint-fill hover:bg-tint-fill-hover text-white text-xs font-semibold transition-colors shadow-2xs hover:no-underline shrink-0"
+                  className="inline-flex min-h-[var(--hit)] items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-tint-fill hover:bg-tint-fill-hover text-white text-xs font-semibold transition-colors shadow-2xs hover:no-underline shrink-0"
                 >
                   <span>Thử nghiệm với dữ liệu của bạn</span>
                   <Icon name="arrowRight" size={14} />
@@ -474,10 +474,10 @@ export default function HomePage() {
             style={problemReveal.style}
             className={`${problemReveal.className} space-y-2.5 text-center max-w-3xl mx-auto`}
           >
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-tint">
+            <span className="text-xs sm:text-sm font-semibold text-tint">
               Vấn đề trong bán lẻ thực phẩm tươi sống
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight text-tint-fill text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight text-label-accent text-balance">
               Ba nghịch lý làm giảm biên lợi nhuận <span className="inline-block">của cửa hàng</span>
             </h2>
             <p className="text-base sm:text-lg text-label-secondary text-balance">
@@ -499,12 +499,12 @@ export default function HomePage() {
             >
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center justify-center rounded-md bg-warning-soft px-3 py-1 text-xs sm:text-sm font-bold text-orange group-hover:scale-105 transition-transform duration-200">
+                  <span className="inline-flex items-center justify-center rounded-md bg-warning-soft px-3 py-1 text-xs sm:text-sm font-bold text-warning-strong group-hover:scale-105 transition-transform duration-200">
                     01
                   </span>
-                  <span className="text-xs font-medium text-label-tertiary">Dữ liệu bị méo mó</span>
+                  <span className="text-xs font-medium text-label-secondary">Dữ liệu bị méo mó</span>
                 </div>
-                <h3 className="text-lg font-bold text-tint-fill group-hover:text-orange transition-colors duration-200">
+                <h3 className="text-lg font-bold text-label-accent group-hover:text-warning transition-colors duration-200">
                   Nhu cầu thực tế bị che khuất
                 </h3>
                 <p className="text-sm sm:text-[0.9375rem] leading-relaxed text-label-secondary">
@@ -512,7 +512,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-separator/60">
-                <span className="inline-flex items-center text-xs sm:text-sm font-semibold text-orange">
+                <span className="inline-flex items-center text-xs sm:text-sm font-semibold text-warning">
                   Hệ quả: Vòng lặp thiếu hàng kéo dài
                 </span>
               </div>
@@ -531,9 +531,9 @@ export default function HomePage() {
                   <span className="inline-flex items-center justify-center rounded-md bg-danger-soft px-3 py-1 text-xs sm:text-sm font-bold text-red group-hover:scale-105 transition-transform duration-200">
                     02
                   </span>
-                  <span className="text-xs font-medium text-label-tertiary">Đánh đổi kinh tế</span>
+                  <span className="text-xs font-medium text-label-secondary">Đánh đổi kinh tế</span>
                 </div>
-                <h3 className="text-lg font-bold text-tint-fill group-hover:text-red transition-colors duration-200">
+                <h3 className="text-lg font-bold text-label-accent group-hover:text-red transition-colors duration-200">
                   Rủi ro kép: Tồn dư và Đứt hàng
                 </h3>
                 <p className="text-sm sm:text-[0.9375rem] leading-relaxed text-label-secondary">
@@ -560,9 +560,9 @@ export default function HomePage() {
                   <span className="inline-flex items-center justify-center rounded-md bg-fill-active px-3 py-1 text-xs sm:text-sm font-bold text-tint group-hover:scale-105 transition-transform duration-200">
                     03
                   </span>
-                  <span className="text-xs font-medium text-label-tertiary">Giới hạn sinh học</span>
+                  <span className="text-xs font-medium text-label-secondary">Giới hạn sinh học</span>
                 </div>
-                <h3 className="text-lg font-bold text-tint-fill group-hover:text-tint transition-colors duration-200">
+                <h3 className="text-lg font-bold text-label-accent group-hover:text-tint transition-colors duration-200">
                   Hạn sử dụng ngắn & nhạy cảm thời gian
                 </h3>
                 <p className="text-sm sm:text-[0.9375rem] leading-relaxed text-label-secondary">
@@ -582,7 +582,7 @@ export default function HomePage() {
             4. SECTION GIẢI PHÁP CỐT LÕI TỪ FRESYN — Khối Forest Green (#122F27)
             - 3 Mô-đun công nghệ giải quyết bài toán khoa học
             ========================================================================= */}
-        <section className="rounded-2xl bg-tint-fill text-white p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-lg">
+        <section className="rounded-2xl bg-forest text-white p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-lg">
           {/* Sóng contour SVG khoa học nhẹ nhàng */}
           <svg
             className="absolute inset-0 size-full pointer-events-none opacity-20 -z-0"
@@ -607,7 +607,7 @@ export default function HomePage() {
           <div className="relative space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-tint/30 pb-5">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-md bg-tint/30 border border-tint/50 px-3.5 py-1.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-on-dark-accent">
+                <div className="inline-flex items-center gap-2 rounded-md bg-tint/30 border border-tint/50 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-on-dark-accent">
                   <span className="size-2 rounded-full bg-on-dark-accent" />
                   Giải pháp cốt lõi từ FRESYN
                 </div>
@@ -624,7 +624,7 @@ export default function HomePage() {
             <div className="grid gap-6 md:grid-cols-3">
               {/* Mô-đun A */}
               <div
-                className="rounded-xl bg-tint-fill-hover/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
+                className="rounded-xl bg-forest-raised/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
                 style={{
                   opacity: solutionReveal.isVisible ? 1 : 0,
                   transform: solutionReveal.isVisible ? "translateY(0)" : "translateY(16px)",
@@ -647,7 +647,7 @@ export default function HomePage() {
 
               {/* Mô-đun B */}
               <div
-                className="rounded-xl bg-tint-fill-hover/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
+                className="rounded-xl bg-forest-raised/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
                 style={{
                   opacity: solutionReveal.isVisible ? 1 : 0,
                   transform: solutionReveal.isVisible ? "translateY(0)" : "translateY(16px)",
@@ -664,13 +664,13 @@ export default function HomePage() {
                   Dự báo chuỗi thời gian phân vị
                 </h3>
                 <p className="text-sm sm:text-[0.9375rem] leading-relaxed text-on-dark-secondary">
-                  Ứng dụng LightGBM với hàm mất mát Quantile để dự báo đồng thời 9 phân vị từ 10% đến 90%, phản ánh đầy đủ dải bất định của thị trường tươi sống.
+                  Dự báo 10 mức phân vị từ 10% đến 95% bằng LightGBM hàm mất mát quantile hoặc trung bình 7 ngày, tùy phương pháp nào sai ít hơn trên dữ liệu gần nhất của cửa hàng.
                 </p>
               </div>
 
               {/* Mô-đun C */}
               <div
-                className="rounded-xl bg-tint-fill-hover/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
+                className="rounded-xl bg-forest-raised/80 border border-tint/40 p-6 space-y-3.5 motion-card-dark"
                 style={{
                   opacity: solutionReveal.isVisible ? 1 : 0,
                   transform: solutionReveal.isVisible ? "translateY(0)" : "translateY(16px)",
@@ -703,10 +703,10 @@ export default function HomePage() {
             style={howReveal.style}
             className={`${howReveal.className} relative space-y-2.5 text-center max-w-3xl mx-auto`}
           >
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-tint">
+            <span className="text-xs sm:text-sm font-semibold text-tint">
               Quy trình khép kín
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight text-tint-fill text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight text-label-accent text-balance">
               Từ dữ liệu thô đến quyết định <span className="inline-block">nhập hàng tối ưu</span>
             </h2>
             <p className="text-base sm:text-lg text-label-secondary text-balance">
@@ -721,7 +721,7 @@ export default function HomePage() {
               <div className="flex size-9 items-center justify-center rounded-lg bg-fill-active text-tint font-bold text-sm">
                 01
               </div>
-              <h3 className="font-bold text-base text-tint-fill">Tải lên dữ liệu</h3>
+              <h3 className="font-bold text-base text-label-accent">Tải lên dữ liệu</h3>
               <p className="text-xs sm:text-sm text-label-secondary leading-relaxed">
                 Đưa vào file CSV doanh số bán hàng, tồn kho và các biến động giá theo định dạng chuẩn.
               </p>
@@ -732,7 +732,7 @@ export default function HomePage() {
               <div className="flex size-9 items-center justify-center rounded-lg bg-fill-active text-tint font-bold text-sm">
                 02
               </div>
-              <h3 className="font-bold text-base text-tint-fill">Phục hồi nhu cầu</h3>
+              <h3 className="font-bold text-base text-label-accent">Phục hồi nhu cầu</h3>
               <p className="text-xs sm:text-sm text-label-secondary leading-relaxed">
                 Thuật toán tự động tái tạo chuỗi dữ liệu thực, lấp đầy các khoảng trống do hết hàng giữa ngày.
               </p>
@@ -743,9 +743,9 @@ export default function HomePage() {
               <div className="flex size-9 items-center justify-center rounded-lg bg-fill-active text-tint font-bold text-sm">
                 03
               </div>
-              <h3 className="font-bold text-base text-tint-fill">Dự báo phân vị</h3>
+              <h3 className="font-bold text-base text-label-accent">Dự báo phân vị</h3>
               <p className="text-xs sm:text-sm text-label-secondary leading-relaxed">
-                Mô hình LightGBM chạy suy luận trên 9 phân vị để lượng hóa xác suất rủi ro biến động.
+                Dự báo 10 mức phân vị cho ngày kế tiếp; hệ thống tự chọn LightGBM hoặc trung bình 7 ngày theo kết quả kiểm tra lại.
               </p>
             </div>
 
@@ -754,7 +754,7 @@ export default function HomePage() {
               <div className="flex size-9 items-center justify-center rounded-lg bg-fill-active text-tint font-bold text-sm">
                 04
               </div>
-              <h3 className="font-bold text-base text-tint-fill">Khuyến nghị nhập hàng</h3>
+              <h3 className="font-bold text-base text-label-accent">Khuyến nghị nhập hàng</h3>
               <p className="text-xs sm:text-sm text-label-secondary leading-relaxed">
                 Tự động tính toán số lượng nhập hàng tối ưu theo lý thuyết Newsvendor cho từng mặt hàng.
               </p>
@@ -771,10 +771,10 @@ export default function HomePage() {
             style={teamReveal.style}
             className={`${teamReveal.className} space-y-2 text-center max-w-xl mx-auto`}
           >
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-tint">
+            <span className="text-xs sm:text-sm font-semibold text-tint">
               Đội ngũ phát triển
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-tint-fill">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-label-accent">
               Nhóm tác giả dự án FRESYN
             </h2>
             <p className="text-sm sm:text-base text-label-secondary">
@@ -793,11 +793,11 @@ export default function HomePage() {
         {/* =========================================================================
             7. FOOTER — Forest Green cao cấp (#122F27), điều hướng thực tế
             ========================================================================= */}
-        <footer className="rounded-2xl bg-tint-fill text-on-dark-secondary p-8 sm:p-10 border border-tint/30 shadow-lg relative overflow-hidden">
+        <footer className="rounded-2xl bg-forest text-on-dark-secondary p-8 sm:p-10 border border-tint/30 shadow-lg relative overflow-hidden">
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-tint text-sm font-bold text-white shadow-xs">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-tint-fill text-sm font-bold text-white shadow-xs">
                   F
                 </div>
                 <span className="font-bold text-white tracking-tight text-lg">FRESYN</span>
@@ -820,7 +820,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative mt-8 border-t border-tint/30 pt-4 text-xs sm:text-sm text-label-tertiary">
+          <div className="relative mt-8 border-t border-tint/30 pt-4 text-xs sm:text-sm text-on-dark-secondary">
             <p>© 2026 Dự án FRESYN. Dữ liệu nghiên cứu: Dingdong-Inc, FreshRetailNet-50K (CC BY 4.0).</p>
           </div>
         </footer>

@@ -64,7 +64,7 @@ export default function ProductsPage() {
   return (
     <div className="max-w-[1240px] mx-auto space-y-6">
       <header>
-        <h1 className="t-large-title t-strong text-tint-fill">Sản phẩm</h1>
+        <h1 className="t-large-title t-strong text-label-accent">Sản phẩm</h1>
         <p className="t-prose mt-2 max-w-prose text-label-secondary">
           Chọn một mặt hàng để xem gợi ý nhập và phân tích hết hàng.
         </p>
@@ -75,7 +75,7 @@ export default function ProductsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-separator/80 bg-surface px-4 py-3 text-xs text-label-secondary shadow-2xs motion-card">
           <div className="flex items-center gap-2 min-w-0">
             <span className="flex size-2 rounded-full bg-tint shrink-0" />
-            <span className="font-semibold text-tint-fill truncate">
+            <span className="font-semibold text-label-accent truncate">
               {active.data.file_name}
             </span>
             <span className="text-separator hidden sm:inline">·</span>
@@ -87,7 +87,7 @@ export default function ProductsPage() {
             <span className="tabular text-xs text-label-secondary">
               {formatDate(active.data.summary.date_min)} — {formatDate(active.data.summary.date_max)}
             </span>
-            <Link to="/tai-du-lieu" className="text-xs font-semibold text-tint hover:underline">
+            <Link to="/tai-du-lieu" className="inline-flex min-h-[var(--hit)] items-center text-xs font-semibold text-tint hover:underline">
               Đổi tệp CSV
             </Link>
           </div>
@@ -168,11 +168,11 @@ function ProductRow({ product }: { product: ProductSummary }) {
       className="row group hover:bg-fill-hover transition-all duration-200 py-3.5"
     >
       <span className="min-w-0 flex-1">
-        <span className="text-base font-semibold block break-words text-tint-fill group-hover:text-tint transition-colors">
+        <span className="text-base font-semibold block break-words text-label-accent group-hover:text-tint transition-colors">
           {displayName(product)}
         </span>
         <span className="t-footnote tabular flex flex-wrap items-center gap-1.5 text-label-secondary mt-1 text-sm">
-          {product.name && <span className="font-mono text-label-tertiary">{product.product_code} ·</span>}
+          {product.name && <span className="font-mono text-label-secondary">{product.product_code} ·</span>}
           <span className="inline-flex items-center rounded bg-fill px-2 py-0.5 text-xs font-semibold text-tint">
             {formatUnit(product.unit)}
           </span>

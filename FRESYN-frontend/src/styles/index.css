@@ -21,6 +21,9 @@
   --color-tint: var(--tint);
   --color-tint-fill: var(--tint-fill);
   --color-tint-fill-hover: var(--tint-fill-hover);
+  --color-label-accent: var(--label-accent);
+  --color-forest: var(--forest);
+  --color-forest-raised: var(--forest-raised);
   --color-on-tint: var(--on-tint);
   --color-on-dark-secondary: var(--on-dark-secondary);
   --color-on-dark-accent: var(--on-dark-accent);
@@ -105,6 +108,8 @@
   .animate-ambient-slow {
     animation: none;
   }
+  .motion-card, .motion-card-dark, .motion-btn { transition: none; }
+  .motion-card:hover, .motion-card-dark:hover, .motion-btn:hover { transform: none; }
 }
 
 /* Lớp nền lưới khoa học tinh tế cho Hero (kết hợp dot-grid và fine Cartesian grid) */
@@ -140,9 +145,7 @@ code { font-family: var(--font-mono); font-size: max(0.92em, 12px); }
 
 .group-title {
   margin: 0 var(--space-2) var(--space-2);
-  font: var(--fw-semibold) var(--fs-caption-1)/var(--lh-caption-1) var(--font-text);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: var(--fw-semibold) var(--fs-footnote)/var(--lh-footnote) var(--font-text);
   color: var(--label-secondary);
 }
 
