@@ -2,7 +2,7 @@
 
 Hướng dẫn chuẩn bị máy để chạy được phần backend và phần học máy. Sau khi cài xong, xem [Chạy dự án](Chay-du-an.md).
 
-> **Bằng chứng hiện có:** cài Backend và ML từng được kiểm tra trên Windows 11 với Python 3.14.7. PostgreSQL, migration và image Backend đã có bằng chứng kiểm thử ở [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md). Frontend hiện chỉ có khung thư mục, chưa cần cài Node.js.
+> **Bằng chứng hiện có:** cài Backend và ML từng được kiểm tra trên Windows 11 với Python 3.14.7. PostgreSQL, migration và image Backend đã có bằng chứng kiểm thử ở [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md). Chỉ xem demo thì chỉ cần Docker Desktop, xem [Chạy dự án, mục demo](Chay-du-an.md#demo-trên-trình-duyệt). Phát triển Frontend cần Node.js 22, xem [FRESYN-frontend/README.md](../../FRESYN-frontend/README.md).
 
 **Cập nhật 12/11/2026:** đã kiểm chứng Backend–ML trên macOS ARM64/Python
 3.14.7 với PostgreSQL test Docker, và image Backend Linux ARM64 trong giới
@@ -16,8 +16,8 @@ cho phát triển/pytest. Bằng chứng và phạm vi ở [BE-10](../../FRESYN-
 |---|---|---|---|
 | Git | Bất kỳ bản gần đây | Lấy mã | Có |
 | Python | **3.14** (cả hai gói yêu cầu `>=3.14,<3.15`) | Backend, học máy | Có |
-| Docker Desktop, có Docker Compose | Bất kỳ bản gần đây | Chạy PostgreSQL | Chỉ khi cần cơ sở dữ liệu |
-| Node.js | Chưa xác định | Frontend | Chưa cần, frontend chưa có mã |
+| Docker Desktop, có Docker Compose | Bất kỳ bản gần đây | PostgreSQL, demo toàn hệ thống | Khi cần cơ sở dữ liệu hoặc demo |
+| Node.js | 22 (cùng bản trong `FRESYN-frontend/Dockerfile` và CI) | Phát triển Frontend | Chỉ khi sửa Frontend |
 
 Kiểm tra nhanh:
 
@@ -151,7 +151,6 @@ Gặp lỗi không có trong bảng thì thêm vào đây sau khi giải quyết
 
 ## 7. Còn thiếu
 
-- Hướng dẫn cài frontend (chờ có mã).
 - Nghiệm thu máy thứ hai theo [bộ lệnh cô lập](Nghiem-thu-may-thu-hai.md); macOS và image Linux ARM64 đã có bằng chứng local.
 - Kiểm chứng bước Docker và `alembic upgrade head` trên một máy thứ hai.
 - Khi nâng dependency, cập nhật constraints chung và kiểm thử cả Backend/ML.

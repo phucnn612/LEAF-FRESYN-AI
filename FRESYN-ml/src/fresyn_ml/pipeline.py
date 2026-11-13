@@ -35,10 +35,13 @@ from fresyn_ml.evaluation.backtest import (
     NO_HISTORY,
     TOO_FEW_ERRORS,
     BaselineConfig,
+    forecast_for_day,
     level_column,
     load_baseline_config,
     rolling_backtest,
 )
+from fresyn_ml.evaluation.compare import pinball_loss
+from fresyn_ml.evaluation.metrics import IN_STOCK
 from fresyn_ml.features import demand_labels
 from fresyn_ml.forecast.quantile_model import LightGBMQuantile
 from fresyn_ml.recovery import RecoveryConfig, load_recovery_config, recover_demand
@@ -152,12 +155,39 @@ def fallback_forecast(labels: pd.DataFrame, origin: pd.Timestamp, config: Pipeli
     return result
 
 
+def select_primary(quantiles: pd.DataFrame, outcomes: pd.DataFrame, candidates: Sequence[str], levels) -> dict:
+    """Pick the candidate with the lowest pinball loss on the backtest days.
+
+    Scores only in-stock product-days (observed sales are the true demand there) on
+    which every candidate has quantiles. Keeps ``candidates[0]`` on a tie or with no
+    such day. ``outcomes`` has ``product_code, target_date, actual, status``.
+    """
+    keys = ["product_code", "target_date"]
+    backtest = quantiles[(quantiles["kind"] == BACKTEST) & quantiles["method"].isin(candidates)]
+    wide = {
+        method: group.pivot_table(index=keys, columns="quantile_level", values="value")[list(levels)]
+        for method, group in backtest.groupby("method")
+    }
+    in_stock = outcomes[outcomes["status"] == IN_STOCK].set_index(keys)["actual"]
+    pairs = in_stock.index
+    for method in candidates:
+        pairs = pairs.intersection(wide[method].index) if method in wide else pairs[:0]
+    pairs = pairs.sort_values()
+    losses = (
+        {m: pinball_loss(in_stock.loc[pairs].to_numpy(), wide[m].loc[pairs].to_numpy(), levels) for m in candidates}
+        if len(pairs) else None
+    )
+    chosen = min(candidates, key=lambda m: (losses[m], candidates.index(m))) if losses else candidates[0]
+    return {"metric": "pinball_in_stock_backtest", "pairs": len(pairs), "losses": losses, "chosen": chosen}
+
+
 def run_pipeline(
     daily: pd.DataFrame,
     hourly: pd.DataFrame,
     config: PipelineConfig | None = None,
     primary: Forecaster | str | None = DEFAULT_PRIMARY,
     progress: Callable[[str], None] | None = None,
+    select: bool = True,
 ) -> PipelineResult:
     """Recover demand (A), forecast the backtest days and tomorrow, validate, return.
 
@@ -166,8 +196,10 @@ def run_pipeline(
     and only data before T; the primary model for the backtest learns from target days
     before the first backtest day. ``primary`` defaults to LightGBM (module B); ``None``
     uses only ``fallback_baseline``. A product gets the primary method only if it also
-    has ``min_history_days`` labels in the fallback window. Raises ``PipelineOutputError``
-    if the output breaks the contract.
+    has ``min_history_days`` labels in the fallback window. With ``select``, tomorrow's
+    method is whichever of the primary and ``moving_average_7`` scores better on the
+    backtest days (``select_primary``); the choice is in ``metadata["methods"]``.
+    Raises ``PipelineOutputError`` if the output breaks the contract.
     """
     config = config or load_pipeline_config()
     if primary == DEFAULT_PRIMARY:
@@ -198,22 +230,31 @@ def run_pipeline(
         for method, forecasts in methods:
             for product in sorted(present.intersection(forecasts)):
                 rows += _rows(product, BACKTEST, method, target - DAY, target, config.quantile_levels, forecasts[product])
+    columns = [level_column(level) for level in config.quantile_levels]
+    selection = None
     if targets:
         average = rolling_backtest(daily, hourly, targets, config.baseline, config.selling_hours)
-        columns = [level_column(level) for level in config.quantile_levels]
         for row in average.to_dict("records"):
             if isinstance(row["reason"], str):
                 backtest_warnings.setdefault(row["product_code"], set()).add(REASON_TO_WARNING[row["reason"]])
                 continue
             values = [row[column] for column in columns]
             rows += _rows(row["product_code"], BACKTEST, MOVING_AVERAGE, row["target_date"] - DAY, row["target_date"], config.quantile_levels, values)
+        if primary and select:
+            candidates = [primary.method, MOVING_AVERAGE]
+            selection = select_primary(pd.DataFrame(rows, columns=QUANTILE_COLUMNS), average, candidates, config.quantile_levels)
 
     # Tomorrow last, so the primary keeps the model trained on all data (the one to save).
     report("forecast")
     on_origin = set(daily.loc[daily["date"] == origin, "product_code"])
     fallback = fallback_forecast(labels, origin, config)
-    main = {}
-    if primary:
+    main, main_method = {}, primary.method if primary else None
+    if selection and selection["chosen"] == MOVING_AVERAGE:
+        main_method = MOVING_AVERAGE
+        ahead = forecast_for_day(daily, hourly, origin + DAY, config.baseline, config.selling_hours)
+        main = {row["product_code"]: [row[column] for column in columns]
+                for row in ahead.to_dict("records") if not isinstance(row["reason"], str) and row["product_code"] in fallback}
+    elif primary:
         modelled = primary.forecast(recovered, hourly, origin, [origin + DAY], config.quantile_levels)
         main = {p: v for (p, d), v in modelled.items() if p in fallback}
         fits["tomorrow"] = primary.describe()["last_fit"]
@@ -223,7 +264,7 @@ def run_pipeline(
             status, method, values = UNAVAILABLE, None, None
             warnings.append(INSUFFICIENT)
         elif product in main:
-            status, method, values = AVAILABLE, primary.method, main[product]
+            status, method, values = AVAILABLE, main_method, main[product]
         elif product in fallback:
             status, method, values = FALLBACK_STATUS, FALLBACK, fallback[product]
             if primary:  # the primary method declined it: too little history for its features
@@ -255,7 +296,7 @@ def run_pipeline(
         products=product_table,
         quantiles=pd.DataFrame(rows, columns=QUANTILE_COLUMNS),
         recovered=recovered,
-        metadata=_metadata(config, origin, primary, fits),
+        metadata=_metadata(config, origin, primary, fits, main_method, selection),
     )
     validate_output(result, daily, config)
     return result
@@ -348,7 +389,8 @@ def _rows(product, kind, method, origin, target, levels, values) -> list[dict]:
     ]
 
 
-def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster | None, fits: dict) -> dict:
+def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster | None, fits: dict,
+              main_method: str | None, selection: dict | None) -> dict:
     settings = asdict(config)
     settings["quantile_levels"] = list(config.quantile_levels)
     return {
@@ -359,7 +401,7 @@ def _metadata(config: PipelineConfig, origin: pd.Timestamp, primary: Forecaster 
         "model_b": {**primary.describe(), "last_fit": None, "fits": fits} if primary else None,
         "forecast_origin_date": origin.date().isoformat(),
         "target_date": (origin + DAY).date().isoformat(),
-        "methods": {"primary": primary.method if primary else None, "fallback": FALLBACK, "backtest": [MOVING_AVERAGE]},
+        "methods": {"primary": main_method, "fallback": FALLBACK, "backtest": [MOVING_AVERAGE], "selection": selection},
         "libraries": {
             "python": platform.python_version(),
             "fresyn_ml": version("fresyn-ml"),

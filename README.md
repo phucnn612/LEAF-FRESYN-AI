@@ -2,11 +2,11 @@
 
 Fresyn AI giúp chủ cửa hàng thực phẩm tươi trả lời câu hỏi lặp lại mỗi ngày: **"Ngày mai nên nhập bao nhiêu cho từng mặt hàng?"**
 
-Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu cho ngày liền sau ngày cuối trong dữ liệu và đề xuất mức hàng nên có theo chi phí dư và thiếu. API đã hỗ trợ xem gợi ý và thử cặp chi phí khác. Giao diện cho chủ cửa hàng đang ở bước thiết kế.
+Hệ thống đọc lịch sử bán hàng, ước lượng phần nhu cầu bị bỏ lỡ khi kệ trống, dự báo nhu cầu cho ngày liền sau ngày cuối trong dữ liệu và đề xuất mức hàng nên có theo chi phí dư và thiếu. Chủ cửa hàng dùng giao diện web để tải tệp, xem phân tích hết hàng, xem gợi ý và thử cặp chi phí khác.
 
 Dự án dự thi **AI in Economics 2026**, Trường Đại học Công nghệ Kỹ thuật TP.HCM.
 
-> **Tình trạng (12/11/2026):** Backend và ML đã chạy được luồng CSV mẫu → xử lý nền → công bố kết quả trong PostgreSQL → gợi ý nhập qua API. `main` đã có mã Backend–ML và hạ tầng bàn giao đến BE-11 qua PR #11 (`ffe2a42`). Frontend mới có khung thư mục. So sánh kịch bản và tích hợp POS thật được hoãn. Xem [bàn giao BE-11](FRESYN-backend/BE-11-handoff.md) và [lộ trình tổng thể](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
+> **Tình trạng (13/11/2026):** luồng CSV → xử lý nền → công bố kết quả trong PostgreSQL → gợi ý nhập chạy được trên trình duyệt. Frontend (màn nhập CSV, sản phẩm, gợi ý nhập, phân tích hết hàng) đang chờ nhóm xác nhận Phase 8. Mỗi lượt xử lý tự chọn LightGBM hoặc trung bình 7 ngày theo backtest. So sánh kịch bản và tích hợp POS thật được hoãn. Xem [bàn giao BE-11](FRESYN-backend/BE-11-handoff.md) và [lộ trình tổng thể](docs/06-Lo-trinh/Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái).
 
 ## Hệ thống làm gì
 
@@ -37,13 +37,20 @@ Giải thích đầy đủ ở [Tổng quan dự án](docs/01-Tong-quan/Tong-qua
 |---|---|---|
 | `FRESYN-ml/` | Gói Python `fresyn_ml`: dữ liệu, A/B/C và đánh giá | Có pipeline, LightGBM phân vị, phương pháp dự phòng và backtest. [Cách chạy](FRESYN-ml/README.md) |
 | `FRESYN-backend/` | API FastAPI | Có upload CSV, xử lý nền, retry, công bố kết quả, sản phẩm, chi phí và gợi ý nhập. [Hợp đồng API](docs/03-Ky-thuat/Backend-va-API.md) |
-| `FRESYN-frontend/` | Khung thư mục cho ứng dụng React | Chưa có ứng dụng hoặc lệnh chạy. [Thiết kế giao diện](docs/03-Ky-thuat/Giao-dien-nguoi-dung.md) |
-| `FRESYN-infra/` | Docker Compose | PostgreSQL + overlay Backend local, [cách chạy](FRESYN-infra/README.md) |
+| `FRESYN-frontend/` | Ứng dụng React (Vite, TypeScript) | Có màn 1–4, test Vitest và image nginx. [Cách chạy](FRESYN-frontend/README.md), [bàn giao](FRESYN-frontend/FE-handoff.md) |
+| `FRESYN-infra/` | Docker Compose | PostgreSQL + Backend + Frontend local, lệnh demo một bước, [cách chạy](FRESYN-infra/README.md) |
 | `docs/` | Tài liệu | Xem [mục lục](docs/README.md) |
 
 ## Chạy thử nhanh
 
-Để chạy Backend + PostgreSQL bằng Docker, xem [hướng dẫn hạ tầng](FRESYN-infra/README.md).
+Cách nhanh nhất để xem demo trên trình duyệt: mở Docker Desktop rồi chạy từ gốc repo
+
+```bash
+sh FRESYN-infra/scripts/demo.sh
+```
+
+Script build image, chạy migration, tạo cửa hàng demo ở lần đầu, rồi mở giao diện ở <http://localhost:5173>. Dừng bằng `sh FRESYN-infra/scripts/demo.sh stop`. Chi tiết ở [hướng dẫn hạ tầng](FRESYN-infra/README.md); cách dùng giao diện ở [Hướng dẫn sử dụng](docs/05-Huong-dan/Huong-dan-su-dung.md).
+
 [Bàn giao BE-11](FRESYN-backend/BE-11-handoff.md) có luồng demo API, cấu hình
 Frontend, smoke image/CI và checklist nghiệm thu khi giao diện sẵn sàng.
 

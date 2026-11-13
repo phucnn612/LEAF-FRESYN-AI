@@ -107,7 +107,8 @@ QĐ-04 chọn phương án 1 vì phương án 2 cần thêm chuẩn hóa và ki�
 1. A phục hồi nhu cầu cho mọi ngày lịch sử.
 2. Tạo đặc trưng.
 3. **Backtest:** huấn luyện trên dữ liệu trừ đi K ngày cuối, dự báo từng ngày trong K ngày đó (mỗi ngày dùng dữ liệu thật tới hôm trước). Lưu các phân vị cho so sánh; `backtest_days=7` trong cấu hình hiện tại. API scenarios vẫn hoãn.
-4. **Dự báo ngày mai:** huấn luyện lại trên toàn bộ dữ liệu, dự báo cho ngày liền sau ngày cuối. Lưu dãy phân vị.
+4. **Chọn phương pháp chính (thêm ngày 13/11/2026):** so LightGBM với trung bình 7 ngày bằng pinball loss trung bình trên các cặp sản phẩm–ngày backtest **còn hàng** mà cả hai cùng có phân vị (lượng bán ở ngày còn hàng là nhu cầu thật). Chọn một phương pháp cho cả cửa hàng; hòa hoặc không có cặp nào thì giữ LightGBM. Kết quả ghi ở `metadata.methods.selection` (`metric`, `pairs`, `losses`, `chosen`). Lý do: ML-11 cho thấy trên 164 chuỗi, LightGBM có pinball cao hơn trung bình 7 ngày ở ngày còn hàng, nên không mặc định một mô hình cho mọi cửa hàng.
+5. **Dự báo ngày mai:** dùng phương pháp đã chọn. Nếu là LightGBM thì huấn luyện lại trên toàn bộ dữ liệu; nếu là trung bình 7 ngày thì không huấn luyện thêm. Sản phẩm vẫn phải đủ điều kiện của `fallback_baseline` mới được phục vụ bằng phương pháp chính. Lưu dãy phân vị.
 
 Đã đo HTTP/ML trên 400 dòng, import 73.000 dòng và ML riêng trên 72.750 dòng mẫu nhân bản. ML mất 14,43 giây ở macOS; trong Docker 2 CPU/2 GiB là 16,07 giây, RSS Python 592,3 MiB. Các phép đo có phạm vi khác nhau; xem [BE-10](../../FRESYN-backend/BE-10-handoff.md), chưa suy ra SLA hoặc chất lượng mô hình từ benchmark này.
 

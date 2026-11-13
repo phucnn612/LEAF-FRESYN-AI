@@ -98,6 +98,8 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 **Xem lại khi:** đo thấy huấn luyện trong ứng dụng quá chậm, hoặc dữ liệu một cửa hàng quá ít để mô hình tốt hơn phương pháp cơ sở.
 
+**Cập nhật 13/11/2026:** điều kiện thứ hai đã xảy ra ở ML-11 (164 chuỗi, ngày còn hàng: pinball của LightGBM cao hơn trung bình 7 ngày 4,9%). Người phụ trách dự án chọn giữ huấn luyện trên dữ liệu cửa hàng nhưng **mỗi lượt tự chọn** giữa LightGBM và trung bình 7 ngày theo pinball trên các ngày backtest còn hàng. Chi tiết ở [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận).
+
 **Chi tiết:** [Pipeline học máy, mục 5](Pipeline-hoc-may.md#5-huấn-luyện-và-suy-luận).
 
 ## QĐ-05. MVP chưa có đăng nhập

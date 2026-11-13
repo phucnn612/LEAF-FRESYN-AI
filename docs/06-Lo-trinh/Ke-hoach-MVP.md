@@ -82,6 +82,8 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Đọc trước:** [Bộ dữ liệu FreshRetailNet-50K](../02-Du-lieu/Bo-du-lieu-FreshRetailNet-50K.md), [Mô-đun A, mục 2](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#2-đầu-vào-và-đầu-ra).
 
+> **Đối chiếu mã ngày 13/11/2026:** các ô Phase 2 đến 7 được đánh dấu sau khi Claude và Codex đối chiếu từng mục với mã và test (ML: `evaluation/`, `recovery/`, `decision/`, `forecast/`, `pipeline.py`, 205 test đạt; Backend: `csv_import.py`, `pipeline_runtime.py`, `api_errors.py` và CI Backend trên `main`). Đánh dấu nghĩa là **đã có mã và test**, không thay việc nhóm xác nhận chuyển phase sang "Xong" ở [Lộ trình tổng thể](Lo-trinh-tong-the.md#7-bảng-theo-dõi-trạng-thái). Ô duyệt ERD ở Phase 7 vẫn để trống vì cần nhóm xác nhận.
+
 ## Phase 2. Khung đánh giá
 
 **Mảng:** ML. **Ưu tiên:** Bắt buộc (2a, tối thiểu), nên có (2b, đầy đủ).
@@ -90,18 +92,18 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **2a. Tối thiểu (làm trước Phase 4):**
 
-- [ ] Các hàm MAE, WAPE, bias.
-- [ ] Cách chia dữ liệu theo thứ tự thời gian (90 ngày huấn luyện, 7 ngày đánh giá, giữ như bộ gốc).
-- [ ] Backtest cuốn chiếu cho trung bình 7 ngày. Tạo phân vị từ sai số lịch sử quan sát được của chính phương pháp, ghi số ngày hiệu chỉnh và tỷ lệ ngày có kết quả. Xem [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
-- [ ] Bài kiểm thử "cắt tương lai": xóa dữ liệu từ ngày D trở đi không làm đổi đặc trưng và nhu cầu phục hồi của các ngày trước D.
-- [ ] Hàm giả lập hết hàng trên ngày còn hàng cả ngày (để kiểm chứng mô-đun A).
+- [x] Các hàm MAE, WAPE, bias.
+- [x] Cách chia dữ liệu theo thứ tự thời gian (90 ngày huấn luyện, 7 ngày đánh giá, giữ như bộ gốc).
+- [x] Backtest cuốn chiếu cho trung bình 7 ngày. Tạo phân vị từ sai số lịch sử quan sát được của chính phương pháp, ghi số ngày hiệu chỉnh và tỷ lệ ngày có kết quả. Xem [Phương pháp cơ sở](../04-Thuc-nghiem/Phuong-phap-co-so.md).
+- [x] Bài kiểm thử "cắt tương lai": xóa dữ liệu từ ngày D trở đi không làm đổi đặc trưng và nhu cầu phục hồi của các ngày trước D.
+- [x] Hàm giả lập hết hàng trên ngày còn hàng cả ngày (để kiểm chứng mô-đun A).
 
 **2b. Đầy đủ (làm dày sau Phase 9 nếu gần hạn):**
 
-- [ ] Hai phương pháp cơ sở còn lại: cùng ngày tuần trước, LightGBM học thẳng trên lượng bán.
-- [ ] Kiểm tra hiệu chỉnh phân vị.
-- [ ] Tách kết quả theo nhóm sản phẩm và mức độ hết hàng.
-- [ ] Nhật ký chạy ghi phiên bản dữ liệu, mã, cấu hình, hạt giống.
+- [x] Hai phương pháp cơ sở còn lại: cùng ngày tuần trước, LightGBM học thẳng trên lượng bán.
+- [x] Kiểm tra hiệu chỉnh phân vị.
+- [x] Tách kết quả theo nhóm sản phẩm và mức độ hết hàng.
+- [x] Nhật ký chạy ghi phiên bản dữ liệu, mã, cấu hình, hạt giống.
 
 **Xong khi (2a):** một lệnh chạy backtest cho phương pháp cơ sở, hai lần chạy cho cùng một con số, bài "cắt tương lai" qua.
 
@@ -113,11 +115,11 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** biến dãy phân vị và chi phí thành lượng nhập. Làm trước vì nhỏ nhất và mọi gợi ý đều phụ thuộc vào nó.
 
-- [ ] Công thức `α = c_t / (c_t + c_d)` và nội suy giữa hai mức phân vị.
-- [ ] Từ chối chi phí bằng 0, âm hoặc không phải số.
-- [ ] Trả mức hàng nên có cho ngày sau ngày cuối trong tệp, kèm giả định hàng về trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo thùng/bó.
-- [ ] Hàm chi phí mô phỏng cho backtest.
-- [ ] Toàn bộ bài kiểm thử liệt kê ở [Mô-đun C, mục 4](../03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra).
+- [x] Công thức `α = c_t / (c_t + c_d)` và nội suy giữa hai mức phân vị.
+- [x] Từ chối chi phí bằng 0, âm hoặc không phải số.
+- [x] Trả mức hàng nên có cho ngày sau ngày cuối trong tệp, kèm giả định hàng về trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo thùng/bó.
+- [x] Hàm chi phí mô phỏng cho backtest.
+- [x] Toàn bộ bài kiểm thử liệt kê ở [Mô-đun C, mục 4](../03-Ky-thuat/Mo-dun-C-Quyet-dinh-nhap-hang.md#4-điều-kiện-phải-kiểm-tra).
 
 **Xong khi:** các bài kiểm thử qua, gồm hai ví dụ nội suy ra 40 và khoảng 37,3.
 
@@ -127,11 +129,11 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** phục hồi nhu cầu của ngày bị hết hàng.
 
-- [ ] Giao diện chung cho mọi cách phục hồi.
-- [ ] Phương pháp tỷ lệ tích lũy theo giờ, chỉ dùng các ngày trước ngày đang phục hồi.
-- [ ] Ràng buộc kết quả không nhỏ hơn lượng đã bán.
-- [ ] Các cách dự phòng khi thiếu dữ liệu (xem [Mô-đun A, mục 7](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu)).
-- [ ] Kiểm chứng bằng giả lập hết hàng của Phase 2a: ghi sai số phục hồi.
+- [x] Giao diện chung cho mọi cách phục hồi.
+- [x] Phương pháp tỷ lệ tích lũy theo giờ, chỉ dùng các ngày trước ngày đang phục hồi.
+- [x] Ràng buộc kết quả không nhỏ hơn lượng đã bán.
+- [x] Các cách dự phòng khi thiếu dữ liệu (xem [Mô-đun A, mục 7](../03-Ky-thuat/Mo-dun-A-Phuc-hoi-nhu-cau.md#7-khi-không-đủ-dữ-liệu)).
+- [x] Kiểm chứng bằng giả lập hết hàng của Phase 2a: ghi sai số phục hồi.
 
 **Xong khi:** hai ví dụ 40 túi tính tay ra đúng; có số đo sai số phục hồi đầu tiên (kèm lưu ý kết quả có thể lạc quan).
 
@@ -143,10 +145,10 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** có bản chạy đầu tiên từ đầu đến cuối, dù còn thô. Đây là **Mốc trình diễn 1**.
 
-- [ ] Một hàm điều phối nhận bảng bán hàng, trả nhu cầu phục hồi và dãy phân vị (xem [Pipeline học máy, mục 8](../03-Ky-thuat/Pipeline-hoc-may.md#8-giao-diện-gọi-từ-backend)).
-- [ ] Dự báo tạm bằng **phân vị thực nghiệm** của nhu cầu phục hồi các ngày trước, ghi phương pháp là `fallback_baseline`.
-- [ ] Một lệnh chạy cả luồng trên tệp CSV mẫu, in lượng nhập từng mặt hàng.
-- [ ] Bài kiểm thử đầu cuối trên bộ dữ liệu nhỏ tự tạo.
+- [x] Một hàm điều phối nhận bảng bán hàng, trả nhu cầu phục hồi và dãy phân vị (xem [Pipeline học máy, mục 8](../03-Ky-thuat/Pipeline-hoc-may.md#8-giao-diện-gọi-từ-backend)).
+- [x] Dự báo tạm bằng **phân vị thực nghiệm** của nhu cầu phục hồi các ngày trước, ghi phương pháp là `fallback_baseline`.
+- [x] Một lệnh chạy cả luồng trên tệp CSV mẫu, in lượng nhập từng mặt hàng.
+- [x] Bài kiểm thử đầu cuối trên bộ dữ liệu nhỏ tự tạo.
 
 **Xong khi:** một lệnh duy nhất ra lượng nhập cho tệp mẫu; hàm điều phối đã đặt tên và kiểu dữ liệu để backend gọi.
 
@@ -158,12 +160,12 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 
 **Mục đích:** thay phân vị thực nghiệm bằng mô hình học máy, và chứng minh nó tốt hơn.
 
-- [ ] Đặc trưng: biến trễ, trung bình trượt, lịch, khuyến mãi, mặt hàng, lịch sử hết hàng (xem [Mô-đun B, mục 4](../03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md#4-đặc-trưng)).
-- [ ] LightGBM hồi quy phân vị, một mô hình cho mỗi mức trong lưới.
-- [ ] Sắp xếp lại phân vị bị chéo, đưa giá trị âm về 0.
-- [ ] Lưu mô hình kèm `metadata.json` (phiên bản dữ liệu, mã, cấu hình, hạt giống).
-- [ ] **Đo thời gian và bộ nhớ của một lượt xử lý.** Con số này quyết định cách chạy nền và nền tảng triển khai.
-- [ ] So với ba phương pháp cơ sở bằng khung của Phase 2.
+- [x] Đặc trưng: biến trễ, trung bình trượt, lịch, khuyến mãi, mặt hàng, lịch sử hết hàng (xem [Mô-đun B, mục 4](../03-Ky-thuat/Mo-dun-B-Du-bao-nhu-cau.md#4-đặc-trưng)).
+- [x] LightGBM hồi quy phân vị, một mô hình cho mỗi mức trong lưới.
+- [x] Sắp xếp lại phân vị bị chéo, đưa giá trị âm về 0.
+- [x] Lưu mô hình kèm `metadata.json` (phiên bản dữ liệu, mã, cấu hình, hạt giống).
+- [x] **Đo thời gian và bộ nhớ của một lượt xử lý.** Con số này quyết định cách chạy nền và nền tảng triển khai.
+- [x] So với ba phương pháp cơ sở bằng khung của Phase 2.
 
 **Xong khi:** có bảng so sánh với phương pháp cơ sở; có số đo thời gian và bộ nhớ; đủ thông tin để chốt [QĐ-04 và QĐ-09](../03-Ky-thuat/Quyet-dinh-ky-thuat.md) bằng số đo.
 
@@ -176,11 +178,11 @@ Màu cam là bước nặng, chỉ chạy khi tải tệp mới. Màu xanh là b
 **Mục đích:** biến hàm điều phối của Phase 5 thành dịch vụ mà giao diện gọi được.
 
 - [ ] Đối chiếu 11 bảng trong [ERD PostgreSQL](../03-Ky-thuat/Thiet-ke-ERD-PostgreSQL.md) với từng bước tải CSV → xử lý → xem dự báo → đổi chi phí → tải bộ mới lỗi → xem lại kết quả cũ và nhu cầu backtest. Duyệt tập bảng, trường và ràng buộc phục vụ các bước đó trước migration.
-- [ ] Migration cho các bảng đó.
-- [ ] Backend đọc CSV, gọi `validate_csv` và trả lỗi theo hợp đồng. Mỗi cửa hàng có tối đa một lượt đang xử lý. Retry tạo lượt mới. Khi thành công, công bố đồng thời bộ dữ liệu và lượt chạy trong một giao dịch.
-- [ ] Các endpoint của Mốc 2: tải tệp, trạng thái lượt xử lý, danh sách mặt hàng, gợi ý nhập, chi phí. Màn hình 3 và 5 cần thêm hai endpoint còn lại.
-- [ ] Định dạng lỗi thống nhất. Khi backend khởi động lại, đánh dấu các lượt `queued` và `running` còn dang dở là `failed`.
-- [ ] Test API: một trường hợp đúng và mỗi mã lỗi một trường hợp.
+- [x] Migration cho các bảng đó.
+- [x] Backend đọc CSV, gọi `validate_csv` và trả lỗi theo hợp đồng. Mỗi cửa hàng có tối đa một lượt đang xử lý. Retry tạo lượt mới. Khi thành công, công bố đồng thời bộ dữ liệu và lượt chạy trong một giao dịch.
+- [x] Các endpoint của Mốc 2: tải tệp, trạng thái lượt xử lý, danh sách mặt hàng, gợi ý nhập, chi phí. Màn hình 3 và 5 cần thêm hai endpoint còn lại.
+- [x] Định dạng lỗi thống nhất. Khi backend khởi động lại, đánh dấu các lượt `queued` và `running` còn dang dở là `failed`.
+- [x] Test API: một trường hợp đúng và mỗi mã lỗi một trường hợp.
 
 **Xong khi:** gọi API bằng tệp CSV mẫu ra được gợi ý nhập; tải tệp sai nhận đúng mã lỗi; test API qua.
 

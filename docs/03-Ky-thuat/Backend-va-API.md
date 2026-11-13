@@ -256,7 +256,7 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
 | `alpha` | số, 0 đến 1 hoặc `null` | Mức phân vị suy ra từ chi phí: `c_t / (c_t + c_d)`; `null` khi không có phân vị hoặc thiếu chi phí hợp lệ. |
 | `recommended_qty` | số ≥ 0 hoặc `null` | “Mức hàng nên có cho ngày …” theo `target_date`, cùng đơn vị bán. Giả định giao trước giờ mở cửa, chưa trừ tồn và chưa làm tròn theo quy cách. |
 | `quantiles` | mảng | Dãy phân vị dự báo đã lưu, tăng dần theo `level`. Ví dụ rút gọn còn ba mức. |
-| `method` | chuỗi hoặc `null` | `lightgbm_quantile` hoặc `fallback_baseline` khi có dự báo; `null` khi `unavailable`. |
+| `method` | chuỗi hoặc `null` | `lightgbm_quantile` hoặc `moving_average_7` (phương pháp chính, ML chọn mỗi lượt theo backtest) hoặc `fallback_baseline` khi có dự báo; `null` khi `unavailable`. |
 | `result_status` | chuỗi | `available`, `fallback` hoặc `unavailable` của sản phẩm trong lượt phục vụ. |
 | `warnings` | mảng mã | Ví dụ `short_history`, `alpha_clamped`, `missing_stockout_signal`, `insufficient_forecast_data`. Danh sách đầy đủ do `fresyn_ml` định nghĩa. |
 | `assumptions` | đối tượng | Nói rõ những quy tắc **chưa** được áp dụng, để giao diện hiển thị trung thực. |

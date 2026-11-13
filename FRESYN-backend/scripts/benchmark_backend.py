@@ -102,7 +102,8 @@ def http_smoke(raw_url, store, content):
                 products = client.get("/api/v1/products").json()["products"]
                 product = next(p["product_id"] for p in products if p["result_status"] == "available")
                 recommendation = client.get(f"/api/v1/products/{product}/recommendation?c_d=1&c_t=3").json()
-                assert recommendation["method"] == "lightgbm_quantile"
+                # ML picks the primary per run by backtest (docs/03-Ky-thuat/Pipeline-hoc-may.md, mục 5).
+                assert recommendation["method"] in {"lightgbm_quantile", "moving_average_7"}
                 measurements = {"accepted_seconds": round(accepted_seconds, 3),
                     "upload_to_published_seconds": round(total_seconds, 3),
                     "method": recommendation["method"], "http_latency": {}}

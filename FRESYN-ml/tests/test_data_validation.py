@@ -80,6 +80,26 @@ def test_missing_required_and_bad_calendar_date():
     assert "missing_column" in codes(frame.drop(columns="quantity_unit"))
 
 
+def test_rejects_rows_older_than_the_date_window():
+    frame = table().iloc[:3].copy()
+    frame["product_code"] = ["A", "A", "B"]
+    frame["date"] = ["2022-07-02", "2022-07-01", "2024-06-30"]  # day 730 and 731, counting 2024-06-30 as day 1
+    assert found(frame) == {("date_out_of_range", 3, "date")}
+    frame.loc[2, "date"] = "2024-02-30"  # invalid dates do not set the window
+    assert codes(frame) == {"invalid_date"}
+
+
+@pytest.mark.parametrize("dates, expected", [
+    (["1677-09-22"], set()),  # near the nanosecond Timestamp floor of pandas 2
+    (["1677-09-22", "2262-04-10"], {("date_out_of_range", 2, "date")}),
+])
+def test_date_window_does_not_overflow_at_timestamp_bounds(dates, expected):
+    frame = table().iloc[:len(dates)].copy()
+    frame["product_code"] = [f"P{i}" for i in range(len(dates))]
+    frame["date"] = dates
+    assert found(frame) == expected
+
+
 def test_source_mapping_preserves_hourly_stock_signal():
     from fresyn_ml.data import freshretailnet_to_csv
 
