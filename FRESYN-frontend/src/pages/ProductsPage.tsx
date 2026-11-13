@@ -62,13 +62,37 @@ export default function ProductsPage() {
   }, [all, search, sortKey]);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1240px] mx-auto space-y-6">
       <header>
-        <h1 className="t-large-title t-strong">Sản phẩm</h1>
+        <h1 className="t-large-title t-strong text-[#142D27]">Sản phẩm</h1>
         <p className="t-prose mt-2 max-w-prose text-label-secondary">
           Chọn một mặt hàng để xem gợi ý nhập và phân tích hết hàng.
         </p>
       </header>
+
+      {/* Dải tóm tắt bộ dữ liệu đang hoạt động — Giúp màn hình không bị trống rỗng khi ít sản phẩm */}
+      {active.data && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-separator/80 bg-surface px-4 py-3 text-xs text-label-secondary shadow-2xs motion-card">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex size-2 rounded-full bg-[#237A60] shrink-0" />
+            <span className="font-semibold text-[#142D27] truncate">
+              {active.data.file_name}
+            </span>
+            <span className="text-separator hidden sm:inline">·</span>
+            <span className="tabular hidden sm:inline">
+              {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng quan sát
+            </span>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="tabular text-xs text-label-secondary">
+              {formatDate(active.data.summary.date_min)} — {formatDate(active.data.summary.date_max)}
+            </span>
+            <Link to="/tai-du-lieu" className="text-xs font-semibold text-[#237A60] hover:underline">
+              Đổi tệp CSV
+            </Link>
+          </div>
+        </div>
+      )}
 
       {products.isPending ? (
         <LoadingBlock label="Đang đọc danh sách sản phẩm" lines={4} />
@@ -99,7 +123,7 @@ export default function ProductsPage() {
               <label htmlFor={sortId} className="t-subhead text-label-secondary">Sắp xếp</label>
               <select
                 id={sortId}
-                className="field w-auto pr-8"
+                className="field w-auto pr-8 cursor-pointer"
                 value={sortKey}
                 onChange={(event) => setSortKey(event.target.value as SortKey)}
               >
@@ -122,7 +146,7 @@ export default function ProductsPage() {
                 <p className="t-subhead mt-1 text-label-secondary">Thử tìm bằng mã hàng hoặc một phần của tên.</p>
               </div>
             ) : (
-              <ul className="list">
+              <ul className="list shadow-2xs">
                 {visible.map((product) => (
                   <li key={product.product_id}>
                     <ProductRow product={product} />
@@ -139,13 +163,22 @@ export default function ProductsPage() {
 
 function ProductRow({ product }: { product: ProductSummary }) {
   return (
-    <Link to={`/san-pham/${product.product_id}/goi-y`} className="row">
+    <Link
+      to={`/san-pham/${product.product_id}/goi-y`}
+      className="row group hover:bg-[#F2F6F3] transition-all duration-200 py-3.5"
+    >
       <span className="min-w-0 flex-1">
-        <span className="t-body block break-words">{displayName(product)}</span>
-        <span className="t-footnote tabular block text-label-secondary">
-          {product.name && <>{product.product_code} · </>}
-          {formatUnit(product.unit)} · {formatNumber(product.observed_days)} ngày ({formatDate(product.date_min)} đến{" "}
-          {formatDate(product.date_max)})
+        <span className="text-base font-semibold block break-words text-[#142D27] group-hover:text-[#237A60] transition-colors">
+          {displayName(product)}
+        </span>
+        <span className="t-footnote tabular flex flex-wrap items-center gap-1.5 text-label-secondary mt-1 text-sm">
+          {product.name && <span className="font-mono text-label-tertiary">{product.product_code} ·</span>}
+          <span className="inline-flex items-center rounded bg-[#E9F3EC] px-2 py-0.5 text-xs font-semibold text-[#237A60]">
+            {formatUnit(product.unit)}
+          </span>
+          <span>
+            {formatNumber(product.observed_days)} ngày ({formatDate(product.date_min)} đến {formatDate(product.date_max)})
+          </span>
         </span>
       </span>
       <StatusBadge status={product.result_status} />
@@ -155,7 +188,7 @@ function ProductRow({ product }: { product: ProductSummary }) {
           <span className="sr-only">Có {product.warnings.length} lưu ý về dữ liệu</span>
         </span>
       )}
-      <Icon name="chevron" size={16} className="text-[var(--label-tertiary)]" />
+      <Icon name="chevron" size={16} className="text-label-tertiary group-hover:text-[#237A60] group-hover:translate-x-1 transition-all duration-200" />
     </Link>
   );
 }

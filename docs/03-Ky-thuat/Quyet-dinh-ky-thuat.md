@@ -168,6 +168,8 @@ Khi nhóm duyệt, sửa cột trạng thái trong bảng tổng hợp và dòng
 
 **Bổ sung 12/11/2026:** người phụ trách chọn giữ một API worker, giới hạn Backend bằng Docker 2 CPU/2 GiB, không dùng swap; giữ ngân sách import 120 giây và chưa đặt SLA ML mới. Ngắt cứng riêng từng lượt ML tiếp tục hoãn; có quy trình dừng/khởi động lại cả container. Cấu hình ở `FRESYN-infra/docker-compose.backend.yml`, cách chạy ở [README hạ tầng](../../FRESYN-infra/README.md).
 
+**Xác nhận bổ sung cùng ngày:** chốt ngưỡng nghiệm thu local import ≤120 giây, ML riêng ≤60 giây, API đọc p95 ≤250 ms với 20 request tuần tự/endpoint và không OOM trong 2 GiB. Phải đo lại trên máy demo; không phải SLA tải đồng thời/POS thật. Xem [nghiệm thu hiệu năng](Nghiem-thu-hieu-nang-MVP.md).
+
 **Điều kiện để quyết:** có số đo của một lượt xử lý thật, biết bản trình diễn có cần đường dẫn công khai không, và biết ngày thi.
 
 **Chi tiết:** [Bộ công nghệ, mục 3.7](Bo-cong-nghe.md#37-phương-án-triển-khai-có-hợp-không), [Kiểm thử và triển khai, mục 3](Kiem-thu-va-trien-khai.md#3-các-thành-phần-khi-chạy).

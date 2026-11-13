@@ -50,6 +50,7 @@ Cách kiểm chứng và kết quả thu được.
 - [Kế hoạch đánh giá](04-Thuc-nghiem/Ke-hoach-danh-gia.md): câu hỏi cần trả lời, chỉ số và cách chia dữ liệu.
 - [Phương pháp cơ sở](04-Thuc-nghiem/Phuong-phap-co-so.md): các cách tính đơn giản dùng làm mốc so sánh.
 - [Nhật ký thực nghiệm](04-Thuc-nghiem/Nhat-ky-thuc-nghiem.md): mỗi lần chạy đã thử gì và ra sao.
+- [Diễn giải ML-11](04-Thuc-nghiem/Ket-qua/Dien-giai-ML11.md): kết luận dùng cho báo cáo, khoảng tin cậy và giới hạn kết quả lịch sử.
 - [Kết quả](04-Thuc-nghiem/Ket-qua/): bảng số và đồ thị của từng lần chạy.
 
 ## 05. Hướng dẫn
@@ -75,6 +76,9 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Bàn giao BE-09](../FRESYN-backend/BE-09-handoff.md): CORS, cấu hình origin, flow/error contract cho Frontend và điều kiện nghiệm thu còn lại.
 - [Bàn giao BE-10](../FRESYN-backend/BE-10-handoff.md): kiểm thử/an toàn Backend, sửa multipart bị cắt, audit secret/dependency, benchmark và phần chờ Frontend.
 - [Rà soát Backend–ML trước BE-11](03-Ky-thuat/Ra-soat-Backend-ML-truoc-BE11.md): sáu lỗi đã tái hiện/sửa, 474 tests, QĐ-04 đã chốt, số đo ML/Docker và điều kiện còn lại.
+- [Rà soát độc lập Backend–ML](03-Ky-thuat/Ra-soat-doc-lap-Backend-ML.md): reviewer riêng, bằng chứng kiểm tra và phạm vi đóng trạng thái.
+- [Ngưỡng hiệu năng MVP](03-Ky-thuat/Nghiem-thu-hieu-nang-MVP.md): phạm vi đo, số liệu bổ sung và trạng thái xác nhận ngưỡng.
+- [Nghiệm thu máy thứ hai](05-Huong-dan/Nghiem-thu-may-thu-hai.md): một lệnh Docker/PG cô lập và mẫu biên bản cần điền.
 - [Rà soát tổng thể sau BE-11](03-Ky-thuat/Ra-soat-tong-the-sau-BE11.md): kiểm tra hợp đồng đầu ra ML, đối chiếu business/tài liệu và giới hạn nghiệm thu.
 - [Bàn giao BE-11](../FRESYN-backend/BE-11-handoff.md): smoke image/CI, demo API, cấu hình Frontend và checklist nghiệm thu UI.
 - [Vận hành Backend Docker local](../FRESYN-infra/README.md): Compose một worker 2 CPU/2 GiB, build/migration/khởi tạo và dừng/restart; Frontend còn chờ.

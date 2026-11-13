@@ -54,3 +54,11 @@ Theo từng cửa hàng của mẫu 10 cửa hàng (train), tỷ lệ khớp `st
 **Giới hạn.** Hai mẫu cộng lại có 11 cửa hàng và 100 chuỗi trong khoảng 50.000 chuỗi. Mẫu 10 cửa hàng chỉ có 5 sản phẩm mỗi cửa hàng. Chưa tách theo thành phố hay nhóm sản phẩm.
 
 Tái lập: trong `FRESYN-ml`, chạy `python scripts/explore_freshretailnet.py --series 50` để tải nguồn, rồi chạy `python scripts/hourly_stockout_profile.py`.
+
+## Đối chiếu lại để đóng BE-03
+
+Ngày 12/11/2026 chạy lại script theo giờ trên đúng hai tệp nguồn đã ghim hash.
+Các số khớp bảng trên, train/eval tách riêng; cả hai mẫu khớp 4.850/4.850 dòng,
+tổng 9.700 dòng của 100 chuỗi/11 cửa hàng. Artifact tổng hợp có 24 giờ và từng
+cửa hàng, kèm revision/hash/lệnh ở [BE03-hourly-verification.json](BE03-hourly-verification.json).
+Không đưa dữ liệu hàng gốc vào Git, không chứng minh quy ước ngoài khung/POS thật.
