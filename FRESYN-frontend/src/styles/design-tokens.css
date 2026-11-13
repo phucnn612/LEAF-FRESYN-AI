@@ -1,6 +1,6 @@
 /* =====================================================================
-   apple-tokens.css — Design tokens + primitives theo phong cách Apple
-   Dựa trên: HIG (Typography / Color / Materials), WWDC25 "Meet Liquid Glass"
+   design-tokens.css — Design tokens + primitives của FRESYN (Academic Tech Minimalism)
+   Nền tảng ban đầu: HIG (Typography / Color / Materials), WWDC25 "Meet Liquid Glass"
    và "Get to know the new design system", WWDC26 (iOS 27 / macOS 27), apple.com.
 
    Cách dùng: dán nguyên khối vào <style>, rồi dùng var(--...).
@@ -50,7 +50,7 @@
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
   --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
-  --hit: 38px;
+  --hit: 44px;                       /* vùng chạm tối thiểu 44×44 */
   --safe-t: env(safe-area-inset-top, 0px);    --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
 
@@ -82,6 +82,15 @@
   --red: #C53B3B;  --orange: #D9730D; --yellow: #CA9010; --green: #237A60;
   --teal: #1F8275; --blue: #237A60;   --indigo: #39544D; --purple: #625072; --pink: #A3485E;
   --red-text: #C53B3B; --orange-text: #C06103; --green-text: #1E6C54;
+  /* Bổ sung cho giao diện xanh lá: trạng thái nền, viền nhấn, chữ trên khối Forest Green */
+  --fill-active: #E4EDE6;           /* Tab đang chọn, nền nhấn nhẹ */
+  --fill-hover: #F2F6F3;            /* Hover hàng danh sách */
+  --tint-fill-hover: #1C3B34;       /* Hover nút Forest Green */
+  --accent-line: #D2E4D7;           /* Viền khối Soft Sage */
+  --on-dark-secondary: #D0DDD5;     /* Chữ phụ trên khối Forest Green */
+  --on-dark-accent: #A8D5C2;        /* Chữ nhấn trên khối Forest Green */
+  --warning-soft: #FCF5E8; --warning-line: #F5DCB5; --warning-strong: #8C5209;
+  --danger-soft: #FCEFEF;  --danger-line: #F6D0D0;  --danger-strong: #9A2222;
 
   --shadow-float: 0 4px 20px rgba(20, 45, 39, 0.06), 0 1px 3px rgba(20, 45, 39, 0.03);
   --shadow-sheet: 0 -4px 24px rgba(20, 45, 39, 0.08);
@@ -111,6 +120,14 @@
   --red: #E25C5C;  --orange: #E68832; --yellow: #E3B032; --green: #3E9B7E;
   --teal: #36B09F; --blue: #3E9B7E;   --indigo: #5F8077; --purple: #9F82B5; --pink: #D16B84;
   --red-text: #F06A6A; --orange-text: #F29441; --green-text: #4EB495;
+  --fill-active: #24352E;
+  --fill-hover: #1A2621;
+  --tint-fill-hover: #2C8A6D;
+  --accent-line: #2A3F36;
+  --on-dark-secondary: #D0DDD5;
+  --on-dark-accent: #A8D5C2;
+  --warning-soft: #2E2416; --warning-line: #5A4120; --warning-strong: #F2B26B;
+  --danger-soft: #2E1A1A;  --danger-line: #5A2A2A;  --danger-strong: #F59A9A;
   --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.45);
   --shadow-sheet: 0 -6px 40px rgba(0, 0, 0, 0.5);
 }
@@ -186,7 +203,7 @@ a:hover { text-decoration: underline; }
 /* ---------- Nút (Academic Tech Minimalism: dứt khoát, thanh lịch) ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: 38px; padding: 0 var(--space-4);
+  min-height: var(--hit); padding: 0 var(--space-4);
   border: 1px solid transparent; border-radius: var(--radius-sm);
   font: var(--fw-medium) var(--fs-subhead)/1 var(--font-text); letter-spacing: var(--ls-body);
   white-space: nowrap; cursor: pointer; text-decoration: none;
@@ -208,6 +225,7 @@ a:hover { text-decoration: underline; }
 .btn-destructive:hover { background: #F9E2E2; }
 .btn-pill { font-weight: var(--fw-regular); padding: 0 18px; }
 .btn-sm { min-height: 32px; padding: 0 var(--space-3); font-size: var(--fs-footnote); border-radius: var(--radius-xs); }
+@media (pointer: coarse) { .btn-sm { min-height: var(--hit); } }   /* nút nhỏ vẫn đủ vùng chạm trên màn hình cảm ứng */
 
 /* ---------- Trợ năng: người dùng yêu cầu giảm hiệu ứng ---------- */
 @media (prefers-reduced-motion: reduce) {

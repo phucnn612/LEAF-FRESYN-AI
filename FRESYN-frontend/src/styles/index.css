@@ -1,8 +1,8 @@
 @import "tailwindcss";
 /* Đặt token và thành phần vào layer components để tiện ích Tailwind (layer utilities) ghi đè được. */
-@import "./apple-tokens.css" layer(components);
+@import "./design-tokens.css" layer(components);
 
-/* Cầu nối token Apple -> tiện ích Tailwind (bg-surface, text-label, ...). Giá trị gốc nằm ở apple-tokens.css. */
+/* Cầu nối token design -> tiện ích Tailwind (bg-surface, text-label, ...). Giá trị gốc nằm ở design-tokens.css. */
 @theme inline {
   --font-sans: var(--font-text);
   --color-surface: var(--bg);
@@ -11,13 +11,30 @@
   --color-surface-elevated: var(--bg-elevated);
   --color-label: var(--label);
   --color-label-secondary: var(--label-secondary);
+  --color-label-tertiary: var(--label-tertiary);
   --color-separator: var(--separator);
+  --color-fill: var(--fill);
+  --color-fill-secondary: var(--fill-secondary);
+  --color-fill-active: var(--fill-active);
+  --color-fill-hover: var(--fill-hover);
+  --color-accent-line: var(--accent-line);
   --color-tint: var(--tint);
   --color-tint-fill: var(--tint-fill);
+  --color-tint-fill-hover: var(--tint-fill-hover);
   --color-on-tint: var(--on-tint);
+  --color-on-dark-secondary: var(--on-dark-secondary);
+  --color-on-dark-accent: var(--on-dark-accent);
   --color-danger: var(--red-text);
   --color-warning: var(--orange-text);
   --color-success: var(--green-text);
+  --color-red: var(--red);
+  --color-orange: var(--orange);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-warning-strong: var(--warning-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-strong: var(--danger-strong);
   --radius-card: var(--radius-lg);
   --radius-control: var(--radius-capsule);
 }
@@ -159,13 +176,13 @@ code { font-family: var(--font-mono); font-size: max(0.92em, 12px); }
   height: 1px;
   background: var(--separator);
 }
-a.row:hover { text-decoration: none; background: #F2F6F3; }
+a.row:hover { text-decoration: none; background: var(--fill-hover); }
 a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .field {
   display: block;
   width: 100%;
-  min-height: 38px;
+  min-height: var(--hit);
   padding: 0 var(--space-3);
   border: 1px solid var(--separator);
   border-radius: var(--radius-sm);
@@ -196,7 +213,7 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: var(--hit);
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--separator);

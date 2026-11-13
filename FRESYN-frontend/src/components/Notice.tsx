@@ -6,23 +6,23 @@ type Tone = "info" | "warning" | "error" | "success";
 const TONE_STYLES: Record<Tone, { icon: "info" | "warning" | "error" | "success"; container: string; iconColor: string }> = {
   info: {
     icon: "info",
-    container: "bg-[#E9F3EC] border-[#D2E4D7] text-label",
-    iconColor: "text-[#237A60]",
+    container: "bg-fill border-accent-line text-label",
+    iconColor: "text-tint",
   },
   warning: {
     icon: "warning",
-    container: "bg-[#FCF5E8] border-[#F5DCB5] text-[#8C5209]",
-    iconColor: "text-[#D9730D]",
+    container: "bg-warning-soft border-warning-line text-warning-strong",
+    iconColor: "text-orange",
   },
   error: {
     icon: "error",
-    container: "bg-[#FCEFEF] border-[#F6D0D0] text-[#9A2222]",
-    iconColor: "text-[#C53B3B]",
+    container: "bg-danger-soft border-danger-line text-danger-strong",
+    iconColor: "text-red",
   },
   success: {
     icon: "success",
-    container: "bg-[#E9F3EC] border-[#C3DEC9] text-[#144837]",
-    iconColor: "text-[#237A60]",
+    container: "bg-fill border-accent-line text-success",
+    iconColor: "text-tint",
   },
 };
 
