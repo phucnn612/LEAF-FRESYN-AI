@@ -135,37 +135,38 @@
 /* ---------- Thành phần dùng lại (Phong cách Notion) ---------- */
 code { font-family: var(--font-mono); font-size: max(0.92em, 12px); }
 
+/* Thẻ nội dung kiểu HIG: nền nổi trên nền trang, viền mảnh, không bóng nặng. */
 .card {
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
   background: var(--bg-elevated);
   border: 1px solid var(--separator);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
 }
 
 .group-title {
-  margin: 0 var(--space-2) var(--space-2);
+  margin: 0 var(--space-4) var(--space-2);
   font: var(--fw-semibold) var(--fs-footnote)/var(--lh-footnote) var(--font-text);
   color: var(--label-secondary);
 }
 
+/* List nhóm (inset grouped): hàng cao, đường kẻ mảnh bắt đầu từ chỗ chữ bắt đầu. */
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
   overflow: hidden;
   background: var(--bg-elevated);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--separator);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
 }
 
 .row {
+  --inset: var(--space-4);
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 48px;
+  min-height: 56px;
   padding: var(--space-2) var(--space-4);
   color: var(--label);
   transition: background-color var(--dur-fast) var(--ease-standard);
@@ -174,22 +175,74 @@ code { font-family: var(--font-mono); font-size: max(0.92em, 12px); }
   content: "";
   position: absolute;
   top: 0;
-  left: var(--space-4);
+  left: var(--inset);
   right: 0;
   height: 1px;
   background: var(--separator);
 }
 a.row:hover { text-decoration: none; background: var(--fill-hover); }
+a.row:active { background: var(--fill-active); }
 a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* Ô biểu tượng đầu hàng, bo đồng tâm với hàng. */
+.row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--fill-active);
+  color: var(--label-accent);
+  font: var(--fw-semibold) var(--fs-subhead)/1 var(--font-text);
+}
+
+/* Segmented control: capsule, mục đang chọn nổi lên như một viên trượt. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-secondary);
+}
+.segmented button {
+  position: relative;
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: transparent;
+  color: var(--label-secondary);
+  font: var(--fw-medium) var(--fs-subhead)/1 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard),
+              box-shadow var(--dur-base) var(--ease-standard);
+}
+.segmented button::after { content: ""; position: absolute; inset: -3px 0; } /* vùng chạm ≈ 44px */
+.segmented button:hover { color: var(--label); }
+.segmented button[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  color: var(--label-accent);
+  font-weight: var(--fw-semibold);
+  box-shadow: 0 1px 4px rgba(20, 45, 39, 0.12), 0 0 0 0.5px rgba(20, 45, 39, 0.06);
+}
+
+/* Nhãn số liệu nhỏ phía trên tiêu đề lớn (eyebrow). */
+.eyebrow {
+  margin: 0;
+  font: var(--fw-semibold) var(--fs-subhead)/var(--lh-subhead) var(--font-text);
+  color: var(--tint);
+}
 
 .field {
   display: block;
   width: 100%;
   min-height: var(--hit);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border: 1px solid var(--separator);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
   color: var(--label);
   font: var(--fw-regular) var(--fs-body)/1.4 var(--font-text);
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
@@ -217,15 +270,16 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   align-items: center;
   gap: var(--space-2);
   min-height: var(--hit);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--separator);
-  background: var(--bg);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-capsule);
+  border: 1px solid transparent;
+  background: var(--fill-secondary);
   color: var(--label-secondary);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
 }
 .search:focus-within {
   border-color: var(--focus);
+  background: var(--bg-elevated);
   box-shadow: 0 0 0 1px var(--focus);
   outline: none;
 }
@@ -242,8 +296,8 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .progress {
   height: 6px;
-  border-radius: var(--radius-xs);
-  background: var(--fill);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-secondary);
   overflow: hidden;
 }
 .progress > i {
@@ -283,6 +337,9 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 }
 
 /* ---------- Màu biểu đồ (Academic Tech: Xanh Emerald & Đất nung) ---------- */
+/* Cặp màu cho biểu đồ trang chủ (đã bán / bị lỡ), đã qua bộ kiểm tra bảng màu cho cả hai nền. */
+:root { --viz-sold: #0F7F56; --viz-missed: #D9730D; }
+:root[data-theme="dark"] { --viz-sold: #1FA071; --viz-missed: #D9741F; }
 :root {
   --viz-observed: #237A60;
   --viz-estimated: #D9730D;
@@ -294,4 +351,23 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   --viz-estimated: #E68832;
   --viz-unknown: #607068;
   --viz-grid: #23312B;
+}
+
+/* ---------- In ấn: chỉ giữ phần nội dung, luôn chữ tối trên nền trắng dù đang ở nền tối ---------- */
+.print-only { display: none; }
+@media print {
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff; --bg-secondary: #fff; --bg-grouped: #fff; --bg-elevated: #fff;
+    --label: #111; --label-secondary: #333; --label-tertiary: #555; --label-accent: #111;
+    --separator: #999; --fill: #f2f2f2; --fill-quaternary: #f2f2f2; --tint: #111; --red-text: #111; --orange-text: #111;
+    --warning-soft: #fff; --warning-line: #999; --warning-strong: #111;
+  }
+  body { background: #fff; color: #111; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .order-table-wrap { display: block !important; border: 0; box-shadow: none; overflow: visible; }
+  .order-cards { display: none !important; }
+  .order-table-wrap tr { break-inside: avoid; }
+  main { padding: 0 !important; }
 }

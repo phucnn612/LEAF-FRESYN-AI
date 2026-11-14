@@ -10,6 +10,7 @@
 | 2. Quản lý sản phẩm | Chọn một mặt hàng | Lịch sử và kết quả của mặt hàng đó |
 | 3. Phân tích hết hàng | Xem mặt hàng hết khi nào, thường xuyên ra sao | Phần bán quan sát và phần nhu cầu ước lượng thêm |
 | 4. Gợi ý nhập | Xem dự báo cho ngày đích, chỉnh chi phí dư/thiếu | Mức hàng nên có cho ngày được hiển thị, kèm đơn vị |
+| 6. Đơn nhập | Xem mức hàng nên có của **cả cửa hàng**, đặt chi phí chung, in hoặc tải CSV | Một bảng để đi nhập hàng, không phải mở từng mặt hàng |
 | 5. So sánh kịch bản (hoãn) | So gợi ý với các cách tính đơn giản, đổi giả định chi phí | Sai số, mức dư/thiếu và tổng chi phí mô phỏng |
 
 Luồng triển khai ưu tiên là 1 → 2 → (3, 4). Màn hình 2–4 đọc snapshot đã công bố. Khi người dùng tải tệp mới, snapshot thành công trước đó tiếp tục phục vụ cho tới khi lượt mới thành công.
@@ -30,6 +31,7 @@ Luồng triển khai ưu tiên là 1 → 2 → (3, 4). Màn hình 2–4 đọc s
 | `/san-pham` | 2. Quản lý sản phẩm |
 | `/san-pham/:id/het-hang` | 3. Phân tích hết hàng |
 | `/san-pham/:id/goi-y` | 4. Gợi ý nhập |
+| `/don-nhap` | 6. Đơn nhập |
 | `/san-pham/:id/kich-ban` | 5. So sánh kịch bản (hoãn) |
 
 ## 3. Nguyên tắc chung
@@ -134,6 +136,21 @@ Yêu cầu này nhẹ vì backend chỉ tra trong dãy phân vị đã lưu, kh�
 
 Ghi ngày đích là ngày liền sau ngày cuối dữ liệu. Bên cạnh kết quả hiển thị “Giả định hàng về trước giờ mở cửa. Mức này chưa trừ hàng tồn và chưa làm tròn theo thùng hoặc bó.”
 
+### 4.6. Đơn nhập
+
+**Mục đích:** trả lời "mai nhập bao nhiêu" cho **cả cửa hàng** trên một màn hình, rồi đưa ra giấy hoặc tệp để gửi nhà cung cấp. Thêm ngày 13/11/2026; quyết định này trả lời câu hỏi mở ở mục 6 về bảng lượng nhập cho cả cửa hàng.
+
+| Mục | Nội dung |
+|---|---|
+| Dữ liệu từ API | `GET /api/v1/recommendations` ([Backend và API, mục 4.4a](Backend-va-API.md)): mọi mặt hàng của lượt đang phục vụ, theo **chi phí đã lưu**, một lần gọi. Lưu chi phí dùng `PUT /api/v1/products/{id}/costs` có sẵn. |
+| Bảng | Mặt hàng, **mức nên có** kèm đơn vị, cách tính, chi phí đã đặt, liên kết Chi tiết. Từ 640px là bảng; dưới 640px là danh sách thẻ. |
+| Tóm tắt và lọc | Ba số: có mức nên có, chưa có chi phí, chưa đủ dữ liệu. Lọc Tất cả / Chưa có chi phí / Chưa có gợi ý và tìm không phân biệt dấu. |
+| Chưa có chi phí | Hiện "Chưa đặt chi phí", **không** tự điền chi phí mặc định (như mục 4.4). Mặt hàng chưa đủ dữ liệu hiện "Chưa đủ dữ liệu". |
+| Đặt chi phí chung | Một cặp chi phí cho nhiều mặt hàng **cùng đơn vị bán**, gọi `PUT .../costs` lần lượt từng mặt hàng (không đổi Backend). Mặc định chỉ mặt hàng đã có dự báo và chưa có chi phí; ghi đè chi phí đã đặt phải tự chọn và được cảnh báo. Lỗi giữa chừng thì dừng, báo đã lưu bao nhiêu và dừng ở mặt hàng nào. Ở màn Gợi ý, sau khi lưu chi phí còn lời mời áp cặp đó cho các mặt hàng cùng đơn vị còn thiếu. |
+| Tải CSV | Dựng ở frontend từ đúng dữ liệu API, không tính lại số: `product_code, product_name, recommended_qty, unit, target_date, c_d, c_t, method`. Chỉ các mặt hàng đã có mức nên có; số cắt về tối đa 6 chữ số thập phân như trên màn hình (chỉ bỏ sai số dấu phẩy động, ví dụ `8.484193999999999` thành `8.484194`). BOM UTF-8 cho Excel; ô văn bản bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để không chạy như công thức. Tên tệp `don-nhap-YYYY-MM-DD.csv`. |
+| In | `window.print()` với kiểu in riêng: ẩn thanh điều hướng, bộ lọc và nút; luôn chữ tối trên nền trắng; giữ ngày đích, giả định (chưa trừ tồn, chưa làm tròn thùng/bó) và ghi công dữ liệu khi dùng dữ liệu chuẩn hóa. |
+| Lỗi lệch lượt | Nếu đơn nhập và bộ dữ liệu đang dùng khác lượt, không ghép: tải lại cả hai như các màn khác. |
+
 ### 4.5. So sánh kịch bản (hoãn)
 
 **Mục đích:** cho thấy trên lịch sử, gợi ý của mô hình so với các cách tính đơn giản thế nào dưới cùng một giả định chi phí.
@@ -157,5 +174,5 @@ Giải thích các chỉ số ở [Thuật ngữ](../01-Tong-quan/Thuat-ngu.md).
 
 ## 6. Vấn đề còn bỏ ngỏ
 
-- Có cần cho xem nhiều mặt hàng cùng lúc trên màn hình gợi ý (một bảng lượng nhập cho cả cửa hàng) không. Hồ sơ nói "một cửa hàng có thể xem nhiều mặt hàng trên cùng giao diện" nhưng chưa mô tả cách.
+- ~~Bảng lượng nhập cho cả cửa hàng~~: đã có ở màn Đơn nhập, mục 4.6. Chưa làm: sửa chi phí ngay trong bảng, làm tròn theo thùng/bó, trừ tồn kho..
 - Ngôn ngữ giao diện: mặc định là tiếng Việt, chưa có yêu cầu đa ngôn ngữ.

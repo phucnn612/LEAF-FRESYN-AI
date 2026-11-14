@@ -18,6 +18,7 @@ import { formatDate, formatFileSize, formatNumber } from "../lib/format";
 import { csvErrorHelp, fileRejectLabel, runErrorLabel, stepLabel } from "../lib/labels";
 
 const POLL_INTERVAL_MS = 1500;
+const TRACKED_KEY = "fresyn-tracked-run";
 const STEP_ORDER = ["recovery", "features", "backtest", "forecast", "validate"];
 
 /** Lượt đang theo dõi: luôn hỏi đúng cặp ID nhận từ lần tải lên hoặc chạy lại. */
@@ -27,10 +28,41 @@ interface TrackedRun {
   summary: DatasetSummary | null;
 }
 
+/** Nhớ lượt đang theo dõi trong phiên, để tải lại trang giữa chừng vẫn thấy tiến độ. Không có bộ nhớ phiên thì bỏ qua. */
+const isId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+function readSummary(value: unknown): DatasetSummary | null {
+  const s = value as Partial<DatasetSummary> | null;
+  return s && typeof s.rows === "number" && typeof s.products === "number" &&
+    typeof s.date_min === "string" && typeof s.date_max === "string"
+    ? { rows: s.rows, products: s.products, date_min: s.date_min, date_max: s.date_max }
+    : null;
+}
+
+function readTracked(): TrackedRun | null {
+  try {
+    const parsed = JSON.parse(globalThis.sessionStorage?.getItem(TRACKED_KEY) ?? "null");
+    return isId(parsed?.datasetId) && isId(parsed?.runId)
+      ? { datasetId: parsed.datasetId, runId: parsed.runId, summary: readSummary(parsed.summary) }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTracked(tracked: TrackedRun | null) {
+  try {
+    if (tracked) globalThis.sessionStorage?.setItem(TRACKED_KEY, JSON.stringify(tracked));
+    else globalThis.sessionStorage?.removeItem(TRACKED_KEY);
+  } catch {
+    // Bỏ qua: chỉ mất khả năng nhớ tiến độ qua lần tải lại.
+  }
+}
+
 export default function UploadPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
-  const [tracked, setTracked] = useState<TrackedRun | null>(null);
+  const [tracked, setTracked] = useState<TrackedRun | null>(readTracked);
   const fileError = file ? validateCsvFile(file) : null;
 
   const upload = useMutation({
@@ -55,8 +87,15 @@ export default function UploadPage() {
     queryKey: ["datasets", tracked?.datasetId, "runs", tracked?.runId],
     queryFn: ({ signal }) => getRun(tracked!.datasetId, tracked!.runId, { signal }),
     enabled: tracked !== null,
-    refetchInterval: (query) => (isFinished(query.state.data) ? false : POLL_INTERVAL_MS),
+    // Dừng hỏi khi xong hoặc khi lượt không còn tồn tại (404/422); lỗi mạng tạm thời thì vẫn hỏi tiếp.
+    refetchInterval: (query) =>
+      isFinished(query.state.data) || isGone(query.state.error) ? false : POLL_INTERVAL_MS,
   });
+  // Lượt đã nhớ mà Backend không còn biết (đổi cơ sở dữ liệu, dữ liệu bị xóa): bỏ đi, không hiện lỗi khó hiểu.
+  const runGone = isGone(run.error);
+  useEffect(() => {
+    if (runGone) setTracked(null);
+  }, [runGone]);
 
   // Lượt mới thành công thì kết quả đang hiển thị được thay: đọc lại bộ dữ liệu và sản phẩm.
   const succeeded = run.data?.status === "succeeded";
@@ -66,11 +105,14 @@ export default function UploadPage() {
     void queryClient.invalidateQueries({ queryKey: RESULTS_KEY });
   }, [succeeded, queryClient]);
 
+  // Đã xong thành công thì không cần nhớ nữa: dữ liệu đang dùng đã được thay.
+  useEffect(() => writeTracked(succeeded ? null : tracked), [tracked, succeeded]);
+
   const processing = tracked !== null && !isFinished(run.data) && !run.isError;
   const busy = upload.isPending || retry.isPending || processing;
 
   return (
-    <div className="max-w-[1240px] mx-auto space-y-8">
+    <div className="mx-auto max-w-[1240px]">
       <header>
         <h1 className="t-large-title t-strong text-label-accent">Nhập dữ liệu</h1>
         <p className="t-prose mt-2 max-w-prose text-label-secondary">
@@ -78,97 +120,81 @@ export default function UploadPage() {
         </p>
       </header>
 
-      {/* 3 Bước hướng dẫn ngắn gọn, hỗ trợ người dùng mới */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              1
+      <ol className="t-subhead mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-label-secondary" aria-label="Các bước">
+        {["Chọn tệp CSV", "Hệ thống kiểm tra và dự báo", "Xem đơn nhập ngày mai"].map((label, index) => (
+          <li key={label} className="flex items-center gap-3">
+            {index > 0 && <span aria-hidden="true" className="hidden h-px w-8 bg-separator sm:block" />}
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="t-footnote tabular flex size-6 items-center justify-center rounded-full bg-fill-active font-semibold text-label-accent"
+              >
+                {index + 1}
+              </span>
+              {label}
             </span>
-            Chọn tệp CSV
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Chuẩn CSV 0.1 chứa lịch sử bán và trạng thái hết hàng theo giờ, dung lượng &lt; 20 MB.
-          </p>
-        </div>
+          </li>
+        ))}
+      </ol>
 
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              2
-            </span>
-            Kiểm tra & Xử lý
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Hệ thống kiểm tra dữ liệu đầu vào rồi chạy phục hồi nhu cầu và dự báo phân vị.
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              3
-            </span>
-            Khám phá gợi ý
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Xem phân tích thời gian hết hàng và lượng nhập tối ưu Newsvendor cho từng mặt hàng.
-          </p>
-        </div>
-      </div>
-
-      <ActiveDataset />
-
-      <section aria-labelledby="upload-title">
-        <h2 id="upload-title" className="group-title">Tải tệp mới</h2>
-        <form
-          className="card space-y-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (file && !fileError && !busy) upload.mutate(file);
-          }}
-        >
-          <FilePicker file={file} error={fileError} disabled={busy} onChange={setFile} />
-
-          <Notice tone="info" title="Mỗi lần tải là một bản chụp đầy đủ">
-            Khi xử lý xong, tệp mới thay toàn bộ dữ liệu đang dùng, nên tệp cần chứa cả lịch sử cũ. Nếu xử lý
-            lỗi, kết quả hiện tại vẫn được giữ.
-          </Notice>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <button
-              type="submit"
-              className="btn btn-filled motion-btn px-6 text-sm font-semibold shadow-xs"
-              disabled={!file || !!fileError || busy}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="space-y-4">
+          <section aria-labelledby="upload-title">
+            <h2 id="upload-title" className="group-title">Tải tệp mới</h2>
+            <form
+              className="card space-y-6"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (file && !fileError && !busy) upload.mutate(file);
+              }}
             >
-              Tải lên và xử lý
-            </button>
-            <a href="/Mau-CSV-0.1.csv" download className="btn btn-gray motion-btn px-4 text-sm font-medium">
-              Tải tệp mẫu
-            </a>
+              <FilePicker file={file} error={fileError} disabled={busy} onChange={setFile} />
+
+              <Notice tone="info" title="Mỗi lần tải là một bản chụp đầy đủ">
+                Khi xử lý xong, tệp mới thay toàn bộ dữ liệu đang dùng, nên tệp cần chứa cả lịch sử cũ. Nếu xử lý
+                lỗi, kết quả hiện tại vẫn được giữ.
+              </Notice>
+
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+                <button type="submit" className="btn btn-filled btn-lg" disabled={!file || !!fileError || busy}>
+                  Tải lên và xử lý
+                </button>
+                <a href="/Mau-CSV-0.1.csv" download className="btn btn-plain">
+                  <Icon name="download" size={18} />
+                  Tải tệp mẫu
+                </a>
+              </div>
+            </form>
+          </section>
+
+          <div aria-live="polite" className="space-y-4 empty:hidden">
+            {upload.isPending && <Progress title="Đang gửi tệp…" detail={file?.name} />}
+            {upload.isError && <UploadError error={upload.error} />}
+            {tracked && (
+              <RunProgress
+                tracked={tracked}
+                run={run.data}
+                error={run.error}
+                retrying={retry.isPending}
+                retryError={retry.error}
+                onRetry={() => retry.mutate(tracked.datasetId)}
+                onRefetch={() => void run.refetch()}
+              />
+            )}
           </div>
+        </div>
 
+        <aside className="space-y-8 lg:sticky lg:top-24">
+          <ActiveDataset />
           <CsvGuide />
-        </form>
-      </section>
-
-      <div aria-live="polite" className="space-y-4 empty:hidden">
-        {upload.isPending && <Progress title="Đang gửi tệp…" detail={file?.name} />}
-        {upload.isError && <UploadError error={upload.error} />}
-        {tracked && (
-          <RunProgress
-            tracked={tracked}
-            run={run.data}
-            error={run.error}
-            retrying={retry.isPending}
-            retryError={retry.error}
-            onRetry={() => retry.mutate(tracked.datasetId)}
-            onRefetch={() => void run.refetch()}
-          />
-        )}
+        </aside>
       </div>
     </div>
   );
+}
+
+function isGone(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 422);
 }
 
 function isFinished(run: RunStatus | undefined): boolean {
@@ -188,37 +214,48 @@ function ActiveDataset() {
           <div className="card">
             <p className="t-headline">Chưa có dữ liệu</p>
             <p className="t-subhead mt-1 text-label-secondary">
-              Tải tệp CSV đầu tiên ở bên dưới. Bạn có thể bắt đầu từ tệp mẫu.
+              Tải tệp CSV đầu tiên để bắt đầu. Bạn có thể dùng tệp mẫu.
             </p>
           </div>
         ) : (
           <ErrorState error={active.error} onRetry={() => void active.refetch()} />
         )
       ) : (
-        <div className="card flex flex-wrap items-center gap-x-5 gap-y-3 border-l-4 border-l-tint shadow-2xs">
-          <div className="flex size-11 items-center justify-center rounded-md bg-fill text-tint shrink-0 border border-accent-line">
-            <Icon name="document" size={22} />
+        // List nhóm kiểu Cài đặt: tên tệp ở đầu, các thông số dạng nhãn–giá trị, hàng cuối dẫn tới sản phẩm.
+        <div className="list">
+          <div className="row py-3 [--inset:64px]">
+            <span className="row-icon">
+              <Icon name="document" size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="t-headline block break-words text-label-accent">{active.data.file_name}</span>
+              <span className="t-footnote tabular block text-label-secondary">
+                Tải lên ngày {formatDate(active.data.uploaded_at)}
+              </span>
+            </span>
           </div>
-          <div className="min-w-[12rem] flex-1">
-            <div className="flex items-center gap-2">
-              <span className="flex size-2 rounded-full bg-tint" />
-              <p className="t-headline font-semibold break-words text-label-accent">{active.data.file_name}</p>
-            </div>
-            <p className="t-subhead tabular mt-1 text-label-secondary text-xs sm:text-sm">
-              {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng ·{" "}
-              {formatDate(active.data.summary.date_min)} đến {formatDate(active.data.summary.date_max)}
-            </p>
-            <p className="t-footnote tabular mt-0.5 text-label-secondary text-xs">
-              Tải lên ngày {formatDate(active.data.uploaded_at)}
-            </p>
-          </div>
-          <Link to="/san-pham" className="btn btn-gray motion-btn inline-flex items-center gap-1.5 text-xs font-semibold">
-            <span>Xem sản phẩm</span>
-            <Icon name="arrowRight" size={14} />
+          <InfoRow label="Mặt hàng" value={formatNumber(active.data.summary.products)} />
+          <InfoRow label="Số dòng" value={formatNumber(active.data.summary.rows)} />
+          <InfoRow
+            label="Khoảng ngày"
+            value={`${formatDate(active.data.summary.date_min)} – ${formatDate(active.data.summary.date_max)}`}
+          />
+          <Link to="/san-pham" className="row font-medium text-tint">
+            <span className="flex-1">Xem sản phẩm</span>
+            <Icon name="chevron" size={16} className="text-label-tertiary" />
           </Link>
         </div>
       )}
     </section>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="row t-subhead justify-between">
+      <span>{label}</span>
+      <span className="tabular text-right text-label-secondary">{value}</span>
+    </div>
   );
 }
 
@@ -236,12 +273,36 @@ function FilePicker({
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
 
   return (
     <div>
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border p-4 transition-colors ${
-        file ? "border-tint/40 bg-fill/40" : "border-separator bg-surface"
-      }`}>
+      <div
+        onDragOver={(event) => {
+          if (disabled) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!disabled) onChange(event.dataTransfer.files?.[0] ?? null);
+        }}
+        className={`flex flex-col items-center gap-4 rounded-[var(--radius-lg)] border-2 px-6 py-10 text-center transition-colors sm:py-12 ${
+          dragging
+            ? "border-tint bg-fill-active"
+            : file
+              ? "border-accent-line bg-fill"
+              : "border-dashed border-separator bg-surface"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-14 items-center justify-center rounded-full bg-surface-elevated text-tint shadow-[var(--shadow-float)]"
+        >
+          <Icon name={file ? "check" : "document"} size={26} />
+        </span>
         {/* Ô chọn tệp gốc được ẩn khỏi mắt nhưng vẫn nhận bàn phím; nhãn hiện vòng focus thay nó. */}
         <input
           ref={inputRef}
@@ -254,22 +315,28 @@ function FilePicker({
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => onChange(event.target.files?.[0] ?? null)}
         />
+        <div className="min-w-0 max-w-full">
+          {file ? (
+            <>
+              <p className="t-headline break-words text-label-accent">{file.name}</p>
+              <p className="t-subhead tabular mt-1 text-label-secondary">{formatFileSize(file.size)} · sẵn sàng tải lên</p>
+            </>
+          ) : (
+            <>
+              <p className="t-headline text-label-accent">Kéo thả tệp CSV vào đây</p>
+              <p className="t-subhead mt-1 text-label-secondary">hoặc chọn từ máy, tối đa 20 MB</p>
+            </>
+          )}
+        </div>
         <label
           htmlFor={inputId}
-          className="btn btn-filled motion-btn peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)] peer-disabled:pointer-events-none peer-disabled:opacity-35 cursor-pointer text-xs"
+          className="btn btn-tinted cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)] peer-disabled:pointer-events-none peer-disabled:opacity-35"
         >
           {file ? "Chọn tệp khác" : "Chọn tệp CSV"}
         </label>
-        <p className="t-callout tabular min-w-0 break-words text-label-secondary text-sm">
-          {file ? (
-            <span className="font-medium text-label-accent">{file.name} · {formatFileSize(file.size)}</span>
-          ) : (
-            "Chưa chọn tệp. Định dạng .csv, kích thước tối đa 20 MB."
-          )}
-        </p>
       </div>
       {error && (
-        <p id={errorId} className="field-error mt-2 text-xs text-danger font-medium" role="alert">
+        <p id={errorId} className="field-error mt-2 font-medium" role="alert">
           {error}
         </p>
       )}
@@ -279,10 +346,12 @@ function FilePicker({
 
 function CsvGuide() {
   return (
-    <details className="group t-subhead">
-      <summary className="flex min-h-[var(--hit)] cursor-pointer items-center gap-2 text-tint">
-        <Icon name="chevron" size={14} className="transition-transform group-open:rotate-90" />Tệp cần những cột nào?</summary>
-      <div className="space-y-2 pt-1 text-label-secondary">
+    <details className="card group t-subhead py-2">
+      <summary className="flex min-h-[var(--hit)] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-label [&::-webkit-details-marker]:hidden">
+        Tệp cần những cột nào?
+        <Icon name="chevron" size={16} className="text-label-tertiary transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="space-y-2 pb-4 pt-1 text-label-secondary">
         <p>Tệp lưu UTF-8, ngăn cột bằng dấu phẩy, dòng đầu là tên cột. Mỗi mã hàng một dòng cho mỗi ngày.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><code>product_code</code>: mã hàng.</li>
@@ -350,9 +419,14 @@ function RunProgress({
             {formatDate(tracked.summary.date_max)}. Kết quả mới đã thay kết quả trước đó.
           </p>
         )}
-        <Link to="/san-pham" className="btn btn-tinted btn-sm mt-3">
-          Xem sản phẩm
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link to="/don-nhap" className="btn btn-filled btn-sm">
+            Xem đơn nhập ngày mai
+          </Link>
+          <Link to="/san-pham" className="btn btn-tinted btn-sm">
+            Xem sản phẩm
+          </Link>
+        </div>
       </Notice>
     );
   }
@@ -369,13 +443,46 @@ function RunProgress({
     );
   }
 
-  const stepIndex = run?.step ? STEP_ORDER.indexOf(run.step) : -1;
+  return <RunSteps run={run} />;
+}
+
+/** Các bước xử lý: bước đã xong có dấu tick, bước đang chạy nhấp nháy nhẹ, bước chờ để trống. */
+function RunSteps({ run }: { run: RunStatus | undefined }) {
+  const current = run?.status === "running" && run.step ? STEP_ORDER.indexOf(run.step) : -1;
   return (
-    <Progress
-      title="Đang xử lý"
-      detail={run?.status === "running" ? `${stepLabel(run.step)}…` : "Đang chờ tới lượt…"}
-      value={stepIndex >= 0 ? (stepIndex + 1) / (STEP_ORDER.length + 1) : 0.08}
-    />
+    <div className="card" role="status">
+      <p className="t-headline">Đang xử lý</p>
+      <p className="t-subhead mt-1 text-label-secondary">
+        {run?.status === "running" ? "Thường mất vài giây đến khoảng một phút." : "Đang chờ tới lượt…"}
+      </p>
+      <ol className="mt-4 space-y-2">
+        {STEP_ORDER.map((step, index) => {
+          const state = index < current ? "done" : index === current ? "active" : "pending";
+          return (
+            <li
+              key={step}
+              aria-current={state === "active" ? "step" : undefined}
+              className={`t-subhead flex items-center gap-3 ${state === "pending" ? "text-label-secondary" : "text-label"}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full ${
+                  state === "done"
+                    ? "bg-tint-fill text-white"
+                    : state === "active"
+                      ? "border-2 border-tint motion-safe:animate-pulse"
+                      : "border border-separator"
+                }`}
+              >
+                {state === "done" && <Icon name="check" size={14} />}
+              </span>
+              <span className={state === "active" ? "font-semibold" : ""}>{stepLabel(step)}</span>
+              <span className="sr-only">{state === "done" ? ", xong" : state === "active" ? ", đang làm" : ", chờ"}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

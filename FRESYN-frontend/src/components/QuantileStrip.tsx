@@ -1,5 +1,6 @@
 import type { Quantile } from "../api";
 import { formatPercent, formatQuantity } from "../lib/format";
+import Icon from "./Icon";
 
 /**
  * Dãy phân vị dự báo trên một trục số lượng. Dạng "nhấn một điểm": các phân vị là chấm xám,
@@ -77,7 +78,11 @@ export default function QuantileStrip({
         )}
       </div>
 
-      <table className="t-subhead mt-2 w-full border-collapse text-left">
+      <details className="group mt-2">
+        <summary className="flex min-h-[var(--hit)] cursor-pointer items-center gap-2 t-subhead text-tint">
+          <Icon name="chevron" size={14} className="transition-transform group-open:rotate-90" />Xem số theo từng mức
+        </summary>
+      <table className="t-subhead w-full border-collapse text-left">
         <caption className="sr-only">Dãy phân vị dự báo</caption>
         <thead className="t-footnote text-label-secondary">
           <tr>
@@ -94,6 +99,7 @@ export default function QuantileStrip({
           ))}
         </tbody>
       </table>
+      </details>
     </div>
   );
 }

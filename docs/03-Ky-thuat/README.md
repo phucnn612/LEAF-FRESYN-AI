@@ -4,7 +4,7 @@ Thư mục này mô tả cách hệ thống Fresyn AI được thiết kế: cá
 
 Nếu bạn chưa biết Fresyn AI giải bài toán gì, hãy đọc [Tổng quan dự án](../01-Tong-quan/Tong-quan-du-an.md) trước (khoảng 5 phút).
 
-> **Hiện trạng 12/11/2026:** `main` tại `ffe2a42` có API, PostgreSQL, pipeline ML và hạ tầng bàn giao Backend. Frontend mới có khung thư mục. Xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md) để chạy demo qua API và chuẩn bị tích hợp giao diện.
+> **Hiện trạng 13/11/2026:** `main` tại `ffe2a42` có API, PostgreSQL, pipeline ML và hạ tầng bàn giao Backend. Nhánh `feat/frontend` (PR #15) thêm ứng dụng React đã chạy với Backend thật và lệnh demo một bước. Xem [bàn giao BE-11](../../FRESYN-backend/BE-11-handoff.md) cho phía Backend và [bàn giao Frontend](../../FRESYN-frontend/FE-handoff.md) cho giao diện.
 
 ## Cách đọc nhãn trạng thái
 

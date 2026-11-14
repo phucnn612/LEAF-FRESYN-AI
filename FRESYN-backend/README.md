@@ -420,8 +420,10 @@ Giá trị là JSON array, không có `/` cuối origin hoặc wildcard. `[]` t�
 cross-origin; restart Backend khi đổi cấu hình. Nếu Vite chạy port khác, thêm
 đúng origin đó. CORS không phải cơ chế đăng nhập.
 
-**442 tests đạt: 259 Backend + 183 ML.** Frontend hiện chưa có ứng dụng, nên
-BE-09 còn chờ tích hợp và nghiệm thu trên trình duyệt; chưa có UI E2E.
+**442 tests đạt: 259 Backend + 183 ML** (số liệu tại thời điểm BE-09; ML nay có
+207 test). Ứng dụng Frontend ở nhánh `feat/frontend` (PR #15) đã chạy với Backend
+thật, xem [bàn giao Frontend](../FRESYN-frontend/FE-handoff.md); BE-09 chỉ đóng
+khi nhóm xác nhận nghiệm thu trên trình duyệt.
 Xem [bàn giao BE-09](BE-09-handoff.md) và [PR description gộp](PR-BE08-BE09.md).
 
 ## BE-10 — kiểm thử và an toàn Backend

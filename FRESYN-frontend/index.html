@@ -6,10 +6,17 @@
     <title>FRESYN</title>
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Theo giao diện sáng/tối của hệ thống, đặt trước khi vẽ để không chớp nền sáng.
+      // Nền sáng/tối theo hệ thống, đặt trước khi vẽ để không chớp nền sáng.
+      // ?theme=light|dark ép một nền cụ thể (để thử) và không đổi theo hệ thống nữa.
       (function () {
+        var root = document.documentElement;
+        var forced = new URLSearchParams(window.location.search).get("theme");
+        if (forced === "light" || forced === "dark") {
+          root.dataset.theme = forced;
+          return;
+        }
         var query = window.matchMedia("(prefers-color-scheme: dark)");
-        var apply = function () { document.documentElement.dataset.theme = query.matches ? "dark" : "light"; };
+        var apply = function () { root.dataset.theme = query.matches ? "dark" : "light"; };
         apply();
         query.addEventListener("change", apply);
       })();

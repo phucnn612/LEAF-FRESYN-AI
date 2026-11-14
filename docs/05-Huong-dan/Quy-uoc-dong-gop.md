@@ -66,7 +66,7 @@ Chạy ở máy phần bạn đã đụng tới:
 |---|---|---|
 | `FRESYN-ml/` | `python -m pytest` trong `FRESYN-ml` | Có (`ml-tests.yml`) |
 | `FRESYN-backend/` | `python -m pytest` trong `FRESYN-backend` | Có (`backend-tests.yml`) |
-| `FRESYN-frontend/` | Chưa có lệnh, vì chưa có mã | Chưa |
+| `FRESYN-frontend/` | `npm run typecheck && npm test && npm run build` trong `FRESYN-frontend` | Có (`frontend-tests.yml`) |
 | `docs/` | Bấm thử các liên kết bạn thêm hoặc sửa | Chưa |
 
 Và tự kiểm bốn điều dễ sai nhất của dự án này:

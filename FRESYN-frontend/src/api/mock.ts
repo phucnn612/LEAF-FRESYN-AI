@@ -15,6 +15,7 @@ import type {
   ProductSummary,
   Quantile,
   RunStatus,
+  StoreRecommendations,
 } from "./types";
 
 /** Kịch bản chung chọn bằng `?scenario=` trên URL: `empty` (chưa có dữ liệu) hoặc `error` (mọi lệnh gọi lỗi). */
@@ -216,6 +217,22 @@ function recommendationFor(productId: number, costs: Costs | null): ProductRecom
   return { ...base, costs, alpha, recommended_qty: nearest.value, quantiles: QUANTILES };
 }
 
+/** Đơn nhập giả: mỗi dòng lấy từ đúng kết quả của mặt hàng đó (chi phí đã lưu). */
+function storeRecommendations(): StoreRecommendations {
+  const items = PRODUCTS.map((product) => {
+    const rec = recommendationFor(product.product_id, savedCosts.get(product.product_id) ?? null);
+    return {
+      product_id: product.product_id, product_code: product.product_code, name: product.name, unit: product.unit,
+      costs: rec.costs, alpha: rec.alpha, recommended_qty: rec.recommended_qty, method: rec.method,
+      result_status: rec.result_status, warnings: rec.warnings,
+    };
+  });
+  return {
+    dataset_id: live.datasetId, run_id: live.runId, target_date: TARGET_DATE, items,
+    assumptions: { carryover_stock: "not_applied", pack_rounding: "not_applied", delivery: "before_opening" },
+  };
+}
+
 function costsOf(productId: number): ProductCosts {
   const product = findProduct(productId);
   const costs = savedCosts.get(productId) ?? null;
@@ -258,6 +275,11 @@ function route(method: string, path: string, options: RequestOptions, scenario: 
     if (!hasData(scenario)) throw notFound("bộ dữ liệu đang dùng");
     const list: ProductList = { dataset_id: live.datasetId, run_id: live.runId, products: PRODUCTS };
     return list;
+  }
+
+  if (method === "GET" && path === "/recommendations") {
+    if (!hasData(scenario)) throw notFound("bộ dữ liệu đang dùng");
+    return storeRecommendations();
   }
 
   const match = /^\/products\/(\d+)\/(demand|stockouts|costs|recommendation)$/.exec(path);

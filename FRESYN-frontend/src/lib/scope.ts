@@ -10,6 +10,8 @@ export interface ResultScope {
 
 export const ACTIVE_KEY = ["datasets", "active"] as const;
 export const RESULTS_KEY = ["results"] as const;
+/** Đơn nhập của cả cửa hàng. Lưu chi phí ở bất kỳ đâu phải làm mới khóa này. */
+export const STORE_RECOMMENDATIONS_KEY = [...RESULTS_KEY, "store-recommendations"] as const;
 
 export function scopeKey(scope: ResultScope, ...rest: (string | number | null)[]) {
   return [...RESULTS_KEY, scope.datasetId, scope.runId, ...rest];

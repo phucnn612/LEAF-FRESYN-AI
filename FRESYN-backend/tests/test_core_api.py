@@ -185,13 +185,14 @@ def test_multipart_shape_extension_and_body_limit(api, monkeypatch):
 @pytest.mark.parametrize("status, expected", [("queued", "run_not_ready"), ("running", "run_not_ready"), ("failed", "run_failed")])
 def test_unpublished_runs_never_become_active_results(api, status, expected):
     api.seed(status=status, active=False)
-    for path in ("/api/v1/datasets/active", "/api/v1/products"):
+    for path in ("/api/v1/datasets/active", "/api/v1/products", "/api/v1/recommendations"):
         response = api.client.get(path)
         assert response.status_code == 409 and response.json()["error"]["code"] == expected
 
 
 def test_empty_store_returns_not_found(api):
-    for path in ("/api/v1/datasets/active", "/api/v1/datasets/9223372036854775807", "/api/v1/products"):
+    for path in ("/api/v1/datasets/active", "/api/v1/datasets/9223372036854775807", "/api/v1/products",
+                 "/api/v1/recommendations"):
         response = api.client.get(path)
         assert response.status_code == 404 and response.json()["error"]["code"] == "not_found"
 
@@ -331,6 +332,7 @@ def test_openapi_matches_scope_and_error_schemas():
     schema = TestClient(app).get("/openapi.json").json()
     paths = schema["paths"]
     assert "/api/v1/products/{product_id}/recommendation" in paths
+    assert "/api/v1/recommendations" in paths
     assert "/api/v1/products/{product_id}/scenarios" not in paths
     assert "/api/v1/datasets/{dataset_id}/runs" in paths
     upload_schema = paths["/api/v1/datasets"]["post"]
@@ -433,3 +435,69 @@ def test_slow_upload_body_times_out_before_import():
     with pytest.raises(ImportTimedOut):
         asyncio.run(datasets_router.upload(SlowRequest(), None, None, 1, None,
                     Settings(_env_file=None, import_timeout_seconds=.01)))
+
+
+def _serve_forecast(api, seeded, *, status, method, levels=(0.25, 0.5, 0.75), values=(2, 4, 8)):
+    with api.engine.begin() as connection:
+        connection.execute(update(RunProduct).where(RunProduct.run_id == seeded.run, RunProduct.product_id == seeded.product)
+                           .values(result_status=status, warnings=[]))
+        connection.execute(insert(ForecastQuantile), [
+            {"run_id": seeded.run, "dataset_id": seeded.dataset, "product_id": seeded.product,
+             "target_date": date(2026, 11, 3), "forecast_origin_date": date(2026, 11, 2), "kind": "tomorrow",
+             "method": method, "quantile_level": Decimal(str(level)), "value": Decimal(str(value))}
+            for level, value in zip(levels, values)])
+
+
+def _save_costs(api, product, c_d, c_t):
+    with api.engine.begin() as connection:
+        connection.execute(insert(CostSetting).values(product_id=product, cost_over=Decimal(str(c_d)), cost_under=Decimal(str(c_t))))
+
+
+@pytest.mark.parametrize("status, method", [("available", "lightgbm_quantile"), ("fallback", "fallback_baseline")])
+@pytest.mark.parametrize("costs", [None, (1, 3), (1, 1000), (0.1234, 2.5)])
+def test_store_recommendations_equal_the_product_endpoint_in_every_branch(api, status, method, costs):
+    seeded = api.seed()
+    _serve_forecast(api, seeded, status=status, method=method)
+    if costs:
+        _save_costs(api, seeded.product, *costs)
+    body = api.client.get("/api/v1/recommendations").json()
+    single = api.client.get(f"/api/v1/products/{seeded.product}/recommendation").json()
+    (item,) = body["items"]
+    for field in ("unit", "costs", "alpha", "recommended_qty", "method", "result_status", "warnings"):
+        assert item[field] == single[field], field
+    assert body["target_date"] == single["target_date"] == "2026-11-03"
+    assert (item["costs"] is None) == (costs is None) and (item["recommended_qty"] is None) == (costs is None)
+    if costs == (1, 1000):
+        assert "alpha_clamped" in item["warnings"]
+
+
+def test_store_recommendations_use_only_the_serving_snapshot_of_this_store(api):
+    old = api.seed(code="OLD", active=False)
+    api.seed(store_id=api.other, code="999", name="Other store")
+    mine = api.seed(code="001", name="Mine")
+    _save_costs(api, old.product, 2, 6)  # a cost row outside the serving dataset must not leak
+    _save_costs(api, mine.product, 2, 6)
+    body = api.client.get("/api/v1/recommendations").json()
+    assert [item["product_code"] for item in body["items"]] == ["001"]
+    (item,) = body["items"]
+    assert item["name"] == "Mine" and item["costs"] == {"c_d": 2.0, "c_t": 6.0}
+    # Costs exist but the forecast does not: no quantity is invented.
+    assert item["result_status"] == "unavailable" and item["recommended_qty"] is None and item["alpha"] is None
+    assert (body["dataset_id"], body["run_id"]) == (mine.dataset, mine.run)
+
+
+@pytest.mark.parametrize("damage", ["unavailable_with_quantiles", "available_without_quantiles", "missing_run_product"])
+def test_store_recommendations_reject_incomplete_published_results(api, damage):
+    seeded = api.seed()
+    with api.engine.begin() as connection:
+        if damage == "unavailable_with_quantiles":
+            connection.execute(insert(ForecastQuantile).values(
+                run_id=seeded.run, dataset_id=seeded.dataset, product_id=seeded.product, target_date=date(2026, 11, 3),
+                forecast_origin_date=date(2026, 11, 2), kind="tomorrow", method="lightgbm_quantile",
+                quantile_level=Decimal("0.5"), value=Decimal("3")))
+        elif damage == "available_without_quantiles":
+            connection.execute(update(RunProduct).where(RunProduct.run_id == seeded.run).values(result_status="available", warnings=[]))
+        else:
+            connection.execute(delete(RunProduct).where(RunProduct.run_id == seeded.run))
+    response = api.client.get("/api/v1/recommendations")
+    assert response.status_code == 500 and response.json()["error"]["code"] == "internal_error"

@@ -10,6 +10,7 @@ import type {
   ProductStockouts,
   RunAccepted,
   RunStatus,
+  StoreRecommendations,
 } from "./types";
 
 // Trang không gọi fetch trực tiếp: mọi truy cập Backend đi qua các hàm này.
@@ -17,9 +18,6 @@ type Opts = { signal?: AbortSignal };
 
 export const getActiveDataset = ({ signal }: Opts = {}) =>
   request<DatasetStatus>("/datasets/active", { signal });
-
-export const getDataset = (datasetId: number, { signal }: Opts = {}) =>
-  request<DatasetStatus>(`/datasets/${datasetId}`, { signal });
 
 export const uploadDataset = (file: File, { signal }: Opts = {}) => {
   const form = new FormData();
@@ -58,3 +56,7 @@ export const getRecommendation = (
     query: costs ? { c_d: costs.c_d, c_t: costs.c_t } : undefined,
     signal,
   });
+
+/** Đơn nhập: gợi ý theo chi phí đã lưu của mọi mặt hàng, một lần gọi. */
+export const getStoreRecommendations = ({ signal }: Opts = {}) =>
+  request<StoreRecommendations>("/recommendations", { signal });

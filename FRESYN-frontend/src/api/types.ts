@@ -20,6 +20,8 @@ export type Costs = S["Costs"];
 export type CostInput = S["CostInput"];
 export type ProductRecommendation = S["ProductRecommendation"];
 export type Quantile = S["Quantile"];
+export type StoreRecommendations = S["StoreRecommendations"];
+export type StoreRecommendationItem = S["StoreRecommendationItem"];
 export type ResultStatus = ProductSummary["result_status"];
 
 export interface ApiErrorBody {

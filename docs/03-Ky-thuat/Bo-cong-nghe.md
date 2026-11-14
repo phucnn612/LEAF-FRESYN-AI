@@ -20,7 +20,7 @@ Cột "Hiện trạng" mô tả kho ở commit `ffe2a42`. Cột "Mức cần" gi
 
 | Thành phần | Hiện trạng | Đề xuất | Vai trò | Lý do phù hợp | Đánh đổi | Mức cần |
 |---|---|---|---|---|---|---|
-| React | Thư mục `FRESYN-frontend/src/` có khung, chưa có mã. | Dùng. [Kế hoạch] | Dựng các màn hình MVP. | Nhóm đã chọn trong hồ sơ dự thi. | Không có. | Cần khi làm giao diện (tuần 3) |
+| React | Đã dùng cho các màn hình MVP trong `FRESYN-frontend/` (Vite, TypeScript, Tailwind, TanStack Query, Recharts). | Dùng. [Kế hoạch] | Dựng các màn hình MVP. | Nhóm đã chọn trong hồ sơ dự thi. | Không có. | Cần khi làm giao diện (tuần 3) |
 | TypeScript | Chưa có. | Dùng. [Đề xuất] | Kiểm tra kiểu cho dữ liệu từ API. | Hợp đồng API có nhiều trường số và mảng phân vị, sai kiểu dễ gây lỗi hiển thị. | Tốn chút thời gian khai báo kiểu. | Cần khi làm giao diện |
 | Vite | Chưa có. | Dùng. [Đề xuất] | Chạy và đóng gói frontend. | Cấu hình ít, ra tệp tĩnh dễ triển khai. | Không có. | Cần khi làm giao diện |
 | Tailwind CSS | Chưa có. | Dùng. [Đề xuất] | Tạo kiểu giao diện. | Nhanh với nhóm nhỏ, không cần hệ thống CSS riêng. | HTML dài hơn. | Cần khi làm giao diện |
