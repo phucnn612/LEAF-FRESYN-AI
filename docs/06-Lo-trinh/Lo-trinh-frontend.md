@@ -17,7 +17,7 @@ Lộ trình của mảng Frontend để hoàn thành [Phase 8](Ke-hoach-MVP.md#p
 | F5 | Màn phân tích hết hàng: lượng bán và nhu cầu ước lượng theo ngày, tỷ lệ hết hàng theo giờ và theo thứ. | Chờ rà soát |
 | F6 | Nghiệm thu và bàn giao: rà soát thiết kế, Dockerfile, bằng chứng, checklist Phase 8. | Chờ rà soát |
 
-Đã có: kiểm tra kiểu, 17 test Vitest (định dạng số và đơn vị, kiểm tra chi phí, đối chiếu dataset/run, đọc lỗi API) và build đạt. Đã chạy trên Chrome với Backend thật (Docker Compose): tải CSV sai và đúng, theo dõi lượt xử lý, xem thử và lưu chi phí, lượt mới bị gián đoạn vẫn giữ kết quả cũ, mặt hàng `unavailable`, và qua container nginx. Đã thử ở nền sáng và tối, bề rộng 1180px và 390px, bằng bàn phím; tương phản, vùng chạm và trợ năng đã rà soát. Màn 5 (so sánh kịch bản) tiếp tục hoãn.
+CI `Frontend check` (`.github/workflows/frontend-tests.yml`, thêm 13/11/2026) chạy typecheck, test và build. Đã có: kiểm tra kiểu, 17 test Vitest (định dạng số và đơn vị, kiểm tra chi phí, đối chiếu dataset/run, đọc lỗi API) và build đạt. Đã chạy trên Chrome với Backend thật (Docker Compose): tải CSV sai và đúng, theo dõi lượt xử lý, xem thử và lưu chi phí, lượt mới bị gián đoạn vẫn giữ kết quả cũ, mặt hàng `unavailable`, và qua container nginx. Đã thử ở nền sáng và tối, bề rộng 1180px và 390px, bằng bàn phím; tương phản, vùng chạm và trợ năng đã rà soát. Màn 5 (so sánh kịch bản) tiếp tục hoãn.
 
 ## 2. Việc còn lại
 
@@ -39,7 +39,7 @@ Frontend chỉ định dạng và vẽ, không tính số nghiệp vụ. Kiểu 
 | Khuôn lỗi `error.code/message/details` và các mã `csv_invalid`, `file_rejected`, `run_in_progress`, `cost_invalid`, `not_found`, `run_not_ready`, `run_failed` | Backend | Mã mới cần thêm nhãn hướng dẫn ở `src/lib/labels.ts`. Mã lạ vẫn hiện được nhưng không có hướng dẫn sửa. |
 | Mọi phản hồi kết quả có `dataset_id` và `run_id` | Backend | Frontend so với bộ dữ liệu đang dùng và không ghép hai lượt lên một màn hình; lệch thì tải lại. |
 | `warnings` là mã trong danh mục của ML (`short_history`, `missing_hourly_sales`, `missing_stockout_signal`, `shared_profile`, `unrecoverable_day`, `insufficient_forecast_data`, `alpha_clamped`) | ML | Mã mới cần thêm nhãn tiếng Việt ở `src/lib/labels.ts`. |
-| `method` là `lightgbm`, `moving_average_7` hoặc `fallback_baseline` | ML | Tên phương pháp mới cần thêm nhãn; không thì hiện mã thô. |
+| `method` là `lightgbm_quantile`, `moving_average_7` (ML chọn phương pháp chính mỗi lượt theo backtest) hoặc `fallback_baseline` | ML | Tên phương pháp mới cần thêm nhãn; không thì hiện mã thô. |
 | `is_censored` ba giá trị: `true` (hết hàng), `false` (đủ cờ xác nhận còn hàng), `null` (chưa biết). `recovered_qty` null khi không ước lượng được | ML, Backend | Frontend hiện `null` là "chưa biết", không phải 0. |
 | `weekday` là 0 cho thứ Hai (isodow trừ 1) | Backend | Đổi quy ước phải báo Frontend. |
 | `unit` là `normalized` | ML, Backend | Hiện "đơn vị chuẩn hóa" và không gắn "đ" cho chi phí. |

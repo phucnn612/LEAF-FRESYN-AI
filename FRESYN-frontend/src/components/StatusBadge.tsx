@@ -4,16 +4,16 @@ import { RESULT_STATUS_LABEL } from "../lib/labels";
 // Nhãn thuộc tính theo phong cách thẻ tag Academic Tech (Soft Sage pastel tinh tế, kèm chấm trạng thái).
 const BADGE_STYLES: Record<ResultStatus, { container: string; dot: string }> = {
   available: {
-    container: "bg-[#E9F3EC] text-[#1E6C54] border-[#C3DEC9]",
-    dot: "bg-[#237A60]",
+    container: "bg-fill text-success border-accent-line",
+    dot: "bg-tint",
   },
   fallback: {
-    container: "bg-[#FCF5E8] text-[#8C5209] border-[#F5DCB5]",
-    dot: "bg-[#D9730D]",
+    container: "bg-warning-soft text-warning-strong border-warning-line",
+    dot: "bg-orange",
   },
   unavailable: {
-    container: "bg-[#EFF2EE] text-[#526059] border-[#DCE2DB]",
-    dot: "bg-[#7F8E87]",
+    container: "bg-fill-secondary text-label-secondary border-separator",
+    dot: "bg-label-tertiary",
   },
 };
 

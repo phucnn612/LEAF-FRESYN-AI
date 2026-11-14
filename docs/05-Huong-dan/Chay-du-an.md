@@ -3,7 +3,19 @@
 **BE-09, phần Backend:** sau khi cài Backend, khai báo `CORS_ORIGINS` theo
 [bàn giao BE-09](../../FRESYN-backend/BE-09-handoff.md). Mặc định cho phép hai
 origin Vite `http://localhost:5173`, `http://127.0.0.1:5173`; đổi port cần cập
-nhật JSON array và restart. Frontend chưa có ứng dụng chạy, chưa có bước UI E2E.
+nhật JSON array và restart.
+
+## Demo trên trình duyệt
+
+Cần Docker Desktop đang chạy, cổng `55432`, `8000`, `5173` trống. Từ gốc repo:
+
+```bash
+sh FRESYN-infra/scripts/demo.sh
+```
+
+Script tạo `FRESYN-backend/.env` từ `.env.example` nếu chưa có, build image Backend và Frontend, chạy migration, tạo cửa hàng "Fresyn demo" rồi ghi `STORE_ID` vào `.env` nếu chưa có, sau đó khởi động cả hệ thống. Mở <http://localhost:5173>, tải `FRESYN-ml/tests/fixtures/freshretailnet_train_sample.csv` và làm theo [Hướng dẫn sử dụng](Huong-dan-su-dung.md). Dừng bằng `sh FRESYN-infra/scripts/demo.sh stop`; dữ liệu được giữ. Chạy Frontend ở chế độ phát triển xem [FRESYN-frontend/README.md](../../FRESYN-frontend/README.md).
+
+## Chạy từng phần khi phát triển
 
 Các lệnh để chạy kiểm thử, chạy backend và chạy script khảo sát dữ liệu. Cần làm xong [Cài đặt môi trường](Cai-dat-moi-truong.md) trước.
 
@@ -163,7 +175,5 @@ Lỗi cài đặt xem ở [Cài đặt môi trường, mục 6](Cai-dat-moi-truo
 
 ## 7. Còn thiếu
 
-- Compose và nghiệm thu cả hệ thống gồm Frontend; Compose DB + Backend đã có ở hướng dẫn hạ tầng.
-- Lệnh chạy frontend.
-- Nghiệm thu luồng CSV → gợi ý nhập trên giao diện; Backend đã có API và Swagger, xem [BE-08](../../FRESYN-backend/BE-08-handoff.md).
+- Nghiệm thu lệnh demo trên một máy thứ hai.
 - Hướng dẫn thực nghiệm/backtest cho người mới; ML có các script và báo cáo ở `FRESYN-ml`.

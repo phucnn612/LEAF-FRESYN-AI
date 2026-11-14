@@ -72,7 +72,7 @@ export default function UploadPage() {
   return (
     <div className="max-w-[1240px] mx-auto space-y-8">
       <header>
-        <h1 className="t-large-title t-strong text-[#142D27]">Nhập dữ liệu</h1>
+        <h1 className="t-large-title t-strong text-label-accent">Nhập dữ liệu</h1>
         <p className="t-prose mt-2 max-w-prose text-label-secondary">
           Tải tệp CSV lịch sử bán hàng để hệ thống ước lượng nhu cầu và gợi ý lượng nhập.
         </p>
@@ -81,8 +81,8 @@ export default function UploadPage() {
       {/* 3 Bước hướng dẫn ngắn gọn, hỗ trợ người dùng mới */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#142D27]">
-            <span className="flex size-6 items-center justify-center rounded-full bg-[#E9F3EC] text-xs font-bold text-[#237A60]">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
+            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               1
             </span>
             Chọn tệp CSV
@@ -93,8 +93,8 @@ export default function UploadPage() {
         </div>
 
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#142D27]">
-            <span className="flex size-6 items-center justify-center rounded-full bg-[#E9F3EC] text-xs font-bold text-[#237A60]">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
+            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               2
             </span>
             Kiểm tra & Xử lý
@@ -105,8 +105,8 @@ export default function UploadPage() {
         </div>
 
         <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#142D27]">
-            <span className="flex size-6 items-center justify-center rounded-full bg-[#E9F3EC] text-xs font-bold text-[#237A60]">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
+            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
               3
             </span>
             Khám phá gợi ý
@@ -138,12 +138,12 @@ export default function UploadPage() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <button
               type="submit"
-              className="btn btn-filled motion-btn min-h-[42px] px-6 text-sm font-semibold shadow-xs"
+              className="btn btn-filled motion-btn px-6 text-sm font-semibold shadow-xs"
               disabled={!file || !!fileError || busy}
             >
               Tải lên và xử lý
             </button>
-            <a href="/Mau-CSV-0.1.csv" download className="btn btn-gray motion-btn min-h-[42px] px-4 text-sm font-medium">
+            <a href="/Mau-CSV-0.1.csv" download className="btn btn-gray motion-btn px-4 text-sm font-medium">
               Tải tệp mẫu
             </a>
           </div>
@@ -195,20 +195,20 @@ function ActiveDataset() {
           <ErrorState error={active.error} onRetry={() => void active.refetch()} />
         )
       ) : (
-        <div className="card flex flex-wrap items-center gap-x-5 gap-y-3 border-l-4 border-l-[#237A60] shadow-2xs">
-          <div className="flex size-11 items-center justify-center rounded-md bg-[#E9F3EC] text-[#237A60] shrink-0 border border-[#D2E4D7]">
+        <div className="card flex flex-wrap items-center gap-x-5 gap-y-3 border-l-4 border-l-tint shadow-2xs">
+          <div className="flex size-11 items-center justify-center rounded-md bg-fill text-tint shrink-0 border border-accent-line">
             <Icon name="document" size={22} />
           </div>
           <div className="min-w-[12rem] flex-1">
             <div className="flex items-center gap-2">
-              <span className="flex size-2 rounded-full bg-[#237A60]" />
-              <p className="t-headline font-semibold break-words text-[#142D27]">{active.data.file_name}</p>
+              <span className="flex size-2 rounded-full bg-tint" />
+              <p className="t-headline font-semibold break-words text-label-accent">{active.data.file_name}</p>
             </div>
             <p className="t-subhead tabular mt-1 text-label-secondary text-xs sm:text-sm">
               {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng ·{" "}
               {formatDate(active.data.summary.date_min)} đến {formatDate(active.data.summary.date_max)}
             </p>
-            <p className="t-footnote tabular mt-0.5 text-label-tertiary text-xs">
+            <p className="t-footnote tabular mt-0.5 text-label-secondary text-xs">
               Tải lên ngày {formatDate(active.data.uploaded_at)}
             </p>
           </div>
@@ -240,7 +240,7 @@ function FilePicker({
   return (
     <div>
       <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border p-4 transition-colors ${
-        file ? "border-[#237A60]/40 bg-[#E9F3EC]/40" : "border-separator bg-[#F8F9F6]"
+        file ? "border-tint/40 bg-fill/40" : "border-separator bg-surface"
       }`}>
         {/* Ô chọn tệp gốc được ẩn khỏi mắt nhưng vẫn nhận bàn phím; nhãn hiện vòng focus thay nó. */}
         <input
@@ -262,7 +262,7 @@ function FilePicker({
         </label>
         <p className="t-callout tabular min-w-0 break-words text-label-secondary text-sm">
           {file ? (
-            <span className="font-medium text-[#142D27]">{file.name} · {formatFileSize(file.size)}</span>
+            <span className="font-medium text-label-accent">{file.name} · {formatFileSize(file.size)}</span>
           ) : (
             "Chưa chọn tệp. Định dạng .csv, kích thước tối đa 20 MB."
           )}

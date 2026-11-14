@@ -56,7 +56,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delay: n
       transitionDelay: `${delay}ms`,
     },
     className: `transition-all ${
-      isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5 pointer-events-none"
+      isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
     }`,
   };
 }

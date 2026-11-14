@@ -1,7 +1,18 @@
-# Chạy Backend MVP bằng Docker Compose
+# Chạy Fresyn MVP bằng Docker Compose
 
-Phạm vi: một cửa hàng, dữ liệu mẫu, chạy cục bộ; Frontend sẽ được nhóm bổ sung
-sau. Overlay [docker-compose.backend.yml](docker-compose.backend.yml) ghép
+## Demo một lệnh
+
+Từ gốc repo, khi Docker Desktop đang chạy: `sh FRESYN-infra/scripts/demo.sh`.
+Script làm lần lượt các bước ở mục dưới (tạo `.env` nếu thiếu, build, migration,
+tạo cửa hàng demo và ghi `STORE_ID` nếu `.env` chưa có, khởi động DB + Backend +
+Frontend) rồi in địa chỉ giao diện. `sh FRESYN-infra/scripts/demo.sh stop` dừng
+mà giữ dữ liệu. Để thử mà không đụng DB đang dùng, đặt project và tệp env
+riêng, ví dụ `COMPOSE_PROJECT_NAME=fresyn-thu FRESYN_ENV_FILE=/tmp/thu.env sh FRESYN-infra/scripts/demo.sh`;
+dọn bằng `docker compose -p fresyn-thu down -v`. Các mục sau giải thích từng bước khi cần chạy tay.
+
+## Từng bước
+
+Phạm vi: một cửa hàng, dữ liệu mẫu, chạy cục bộ. Overlay [docker-compose.backend.yml](docker-compose.backend.yml) ghép
 Backend vào [Compose PostgreSQL](docker-compose.yml) đã có. Không tự tạo
 schema hoặc cửa hàng khi API khởi động.
 

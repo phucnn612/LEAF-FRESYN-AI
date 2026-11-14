@@ -20,6 +20,9 @@ QUANTITY_PATTERN = r"[0-9]+(?:\.[0-9]+)?"
 SUM_TOLERANCE = Decimal("0.000001")
 MAX_ERROR_DETAILS = 100
 MAX_PRODUCT_CODE_BYTES = 1024
+# Days counted back from the latest valid date, inclusive. Bounds the per-product
+# calendar that module B builds (otherwise two rows 200 years apart become 73,000).
+MAX_DATE_SPAN_DAYS = 730
 
 
 def validate_csv(frame: pd.DataFrame) -> dict[str, object]:
@@ -91,6 +94,13 @@ def _row_checks(frame: pd.DataFrame, columns: set[str]) -> list[tuple[str, str, 
     date_shape = date_text.str.fullmatch(DATE_PATTERN)
     parsed = pd.to_datetime(date_text.where(date_shape), format="%Y-%m-%d", errors="coerce")
     invalid_date = ~date_shape | parsed.isna()
+    # Whole days, so the window never under- or overflows a nanosecond Timestamp.
+    days = parsed.to_numpy(dtype="datetime64[D]")
+    known_day = ~np.isnat(days)
+    too_old = pd.Series(False, index=frame.index)
+    if known_day.any():
+        oldest_allowed = days[known_day].max() - np.timedelta64(MAX_DATE_SPAN_DAYS - 1, "D")
+        too_old[:] = known_day & (days < oldest_allowed)
     keyed = has_code & date_shape
     duplicate = keyed & pd.DataFrame({"c": code, "d": date_text}).where(keyed).duplicated()
 
@@ -104,6 +114,7 @@ def _row_checks(frame: pd.DataFrame, columns: set[str]) -> list[tuple[str, str, 
         ("quantity_unit", "required", ~has_unit),
         ("quantity_unit", "inconsistent_unit", inconsistent),
         ("date", "invalid_date", invalid_date),
+        ("date", "date_out_of_range", too_old),
         ("date", "duplicate_product_date", duplicate),
         ("sale_qty", "invalid_quantity", ~daily_ok),
     ]

@@ -11,6 +11,7 @@ from fresyn_ml.pipeline import (
     PipelineOutputError,
     load_pipeline_config,
     run_pipeline,
+    select_primary,
     validate_output,
 )
 
@@ -72,15 +73,51 @@ def test_end_to_end_on_synthetic_data():
 def test_case_primary_method_available():
     daily, hourly = tables()
     stub = Stub()
-    result = run_pipeline(daily, hourly, primary=stub)
+    result = run_pipeline(daily, hourly, primary=stub, select=False)
     products = by_product(result)
     assert products.loc["FULL", "result_status"] == "available"
     assert products.loc["FULL", "method"] == "stub_quantile"
+    assert result.metadata["methods"]["selection"] is None
     assert set(tomorrow(result, "FULL")["method"]) == {"stub_quantile"}
     assert len(tomorrow(result, "FULL")) == len(GRID)
     # Backtest model learns before the first backtest day; tomorrow's after the last data day.
     last = daily["date"].max()
     assert stub.calls == [(last - 7 * DAY, list(pd.date_range(last - 6 * DAY, last))), (last, [last + DAY])]
+
+
+def test_selection_serves_moving_average_when_it_beats_the_primary():
+    daily, hourly = tables()
+    stub = Stub()  # constant 10..19 is far from the synthetic sales
+    result = run_pipeline(daily, hourly, primary=stub)
+    selection = result.metadata["methods"]["selection"]
+    assert selection["chosen"] == "moving_average_7" and selection["pairs"] > 0
+    assert selection["losses"]["moving_average_7"] < selection["losses"]["stub_quantile"]
+    assert result.metadata["methods"]["primary"] == "moving_average_7"
+    full = by_product(result).loc["FULL"]
+    assert full["result_status"] == "available" and full["method"] == "moving_average_7"
+    assert set(tomorrow(result, "FULL")["method"]) == {"moving_average_7"}
+    assert len(stub.calls) == 1  # no model trained for tomorrow once it lost
+    json.dumps(result.metadata, allow_nan=False)
+
+
+def test_select_primary_scores_common_in_stock_days_and_keeps_first_on_tie():
+    levels = [0.5]
+    day = pd.Timestamp("2024-01-02")
+    quantiles = pd.DataFrame([
+        {"product_code": p, "kind": "backtest", "method": m, "target_date": day, "quantile_level": 0.5, "value": v}
+        for p, m, v in [("A", "model", 4.0), ("A", "average", 5.0), ("B", "model", 9.0),
+                        ("C", "model", 0.0), ("C", "average", 9.0)]
+    ])
+    outcomes = pd.DataFrame({"product_code": ["A", "B", "C"], "target_date": [day] * 3,
+                             "actual": [5.0, 9.0, 9.0], "status": ["in_stock", "in_stock", "stockout"]})
+    # Only A counts: B lacks the average, C is a stock-out day.
+    chosen = select_primary(quantiles, outcomes, ["model", "average"], levels)
+    assert chosen == {"metric": "pinball_in_stock_backtest", "pairs": 1,
+                      "losses": {"model": 0.5, "average": 0.0}, "chosen": "average"}
+    tie = quantiles.assign(value=5.0)
+    assert select_primary(tie, outcomes, ["model", "average"], levels)["chosen"] == "model"
+    none = select_primary(quantiles, outcomes.assign(status="stockout"), ["model", "average"], levels)
+    assert none["pairs"] == 0 and none["losses"] is None and none["chosen"] == "model"
 
 
 def test_case_fallback_has_method_grid_and_cause():

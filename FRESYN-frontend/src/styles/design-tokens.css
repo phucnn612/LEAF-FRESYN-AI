@@ -1,6 +1,6 @@
 /* =====================================================================
-   apple-tokens.css — Design tokens + primitives theo phong cách Apple
-   Dựa trên: HIG (Typography / Color / Materials), WWDC25 "Meet Liquid Glass"
+   design-tokens.css — Design tokens + primitives của FRESYN (Academic Tech Minimalism)
+   Nền tảng ban đầu: HIG (Typography / Color / Materials), WWDC25 "Meet Liquid Glass"
    và "Get to know the new design system", WWDC26 (iOS 27 / macOS 27), apple.com.
 
    Cách dùng: dán nguyên khối vào <style>, rồi dùng var(--...).
@@ -50,7 +50,7 @@
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
   --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
-  --hit: 38px;
+  --hit: 44px;                       /* vùng chạm tối thiểu 44×44 */
   --safe-t: env(safe-area-inset-top, 0px);    --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
 
@@ -75,13 +75,25 @@
   --fill-secondary: #F0F5F1;
   --fill-tertiary: #E9F3EC;
   --fill-quaternary: #F8F9F6;
-  --tint: #237A60;                  /* Secondary: Emerald Green */
-  --tint-fill: #142D27;             /* Primary: Forest Green */
+  --tint: #1F745A;                  /* Secondary: Emerald Green; ≥ 4.5:1 cả trên --fill-active */
+  --tint-fill: #142D27;             /* Primary: Forest Green — nền nút */
+  --label-accent: #142D27;          /* Chữ nhấn xanh rừng; bản tối đổi sang màu sáng */
   --on-tint: #ffffff;
-  --focus: #237A60;
+  --focus: #1F745A;
   --red: #C53B3B;  --orange: #D9730D; --yellow: #CA9010; --green: #237A60;
   --teal: #1F8275; --blue: #237A60;   --indigo: #39544D; --purple: #625072; --pink: #A3485E;
-  --red-text: #C53B3B; --orange-text: #C06103; --green-text: #1E6C54;
+  --red-text: #C53B3B; --orange-text: #A85502; --green-text: #1E6C54;
+  /* Bổ sung cho giao diện xanh lá: trạng thái nền, viền nhấn, chữ trên khối Forest Green */
+  --fill-active: #E4EDE6;           /* Tab đang chọn, nền nhấn nhẹ */
+  --fill-hover: #F2F6F3;            /* Hover hàng danh sách */
+  --tint-fill-hover: #1C3B34;       /* Hover nút Forest Green */
+  --forest: #142D27;                /* Khối nền xanh rừng của trang chủ, giữ nguyên ở nền tối */
+  --forest-raised: #1C3B34;         /* Thẻ nổi bên trong khối xanh rừng */
+  --accent-line: #D2E4D7;           /* Viền khối Soft Sage */
+  --on-dark-secondary: #D0DDD5;     /* Chữ phụ trên khối Forest Green */
+  --on-dark-accent: #A8D5C2;        /* Chữ nhấn trên khối Forest Green */
+  --warning-soft: #FCF5E8; --warning-line: #F5DCB5; --warning-strong: #8C5209;
+  --danger-soft: #FCEFEF;  --danger-line: #F6D0D0;  --danger-strong: #9A2222;
 
   --shadow-float: 0 4px 20px rgba(20, 45, 39, 0.06), 0 1px 3px rgba(20, 45, 39, 0.03);
   --shadow-sheet: 0 -4px 24px rgba(20, 45, 39, 0.08);
@@ -104,20 +116,25 @@
   --fill-secondary: #19241F;
   --fill-tertiary: #1F2D27;
   --fill-quaternary: #141C18;
-  --tint: #3E9B7E;
-  --tint-fill: #237A60;
+  --tint: #4FB08F;                  /* ≥ 4.5:1 trên --fill và --fill-active tối */
+  --tint-fill: #1B5E4A;             /* Nền nút; chữ trắng ≥ 7:1 */
+  --label-accent: #A8D5C2;
   --on-tint: #ffffff;
-  --focus: #3E9B7E;
+  --focus: #4FB08F;
   --red: #E25C5C;  --orange: #E68832; --yellow: #E3B032; --green: #3E9B7E;
   --teal: #36B09F; --blue: #3E9B7E;   --indigo: #5F8077; --purple: #9F82B5; --pink: #D16B84;
   --red-text: #F06A6A; --orange-text: #F29441; --green-text: #4EB495;
+  --fill-active: #24352E;
+  --fill-hover: #1A2621;
+  --tint-fill-hover: #237A60;
+  --accent-line: #2A3F36;
+  --on-dark-secondary: #D0DDD5;
+  --on-dark-accent: #A8D5C2;
+  --warning-soft: #2E2416; --warning-line: #5A4120; --warning-strong: #F2B26B;
+  --danger-soft: #2E1A1A;  --danger-line: #5A2A2A;  --danger-strong: #F59A9A;
   --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.45);
   --shadow-sheet: 0 -6px 40px rgba(0, 0, 0, 0.5);
 }
-
-/* Thanh trượt Glass (iOS 27 / macOS 27: từ "rất trong" đến "phủ màu") */
-:root[data-glass="clear"]  { --glass-alpha: 0.28; }
-:root[data-glass="tinted"] { --glass-alpha: 0.88; }
 
 /* Dùng Inter để đồng nhất giữa nền tảng. Tracking theo công thức dynamic-metrics của Inter. */
 :root[data-font="inter"] {
@@ -166,27 +183,10 @@ a:hover { text-decoration: underline; }
 .t-lead { font: var(--fw-regular) var(--fs-lead)/var(--lh-lead) var(--font-display); letter-spacing: var(--ls-title); }
 .t-tagline { font: var(--fw-semibold) var(--fs-tagline)/var(--lh-tagline) var(--font-display); letter-spacing: var(--ls-title); }
 
-/* ---------- Glass (CHỈ cho lớp điều hướng/điều khiển nổi, không cho nội dung) ---------- */
-.glass {
-  position: relative;
-  isolation: isolate;
-  background: rgb(var(--glass-tint) / var(--glass-alpha));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border-radius: var(--radius-capsule);
-  box-shadow:
-    0 0 0 0.5px var(--glass-edge),
-    inset 0 0 0 0.5px var(--glass-rim),
-    inset 0 1px 0 var(--glass-specular),
-    var(--shadow-float);
-}
-.glass[data-interactive] { cursor: pointer; transition: transform var(--dur-fast) var(--ease-spring); }
-.glass[data-interactive]:active { transform: scale(0.97); }
-
 /* ---------- Nút (Academic Tech Minimalism: dứt khoát, thanh lịch) ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: 38px; padding: 0 var(--space-4);
+  min-height: var(--hit); padding: 0 var(--space-4);
   border: 1px solid transparent; border-radius: var(--radius-sm);
   font: var(--fw-medium) var(--fs-subhead)/1 var(--font-text); letter-spacing: var(--ls-body);
   white-space: nowrap; cursor: pointer; text-decoration: none;
@@ -197,33 +197,25 @@ a:hover { text-decoration: underline; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 .btn-filled { background: var(--tint-fill); border-color: var(--tint-fill); color: var(--on-tint); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.08); }
-.btn-filled:hover { background: #1C3E36; border-color: #1C3E36; }
-.btn-tinted { background: var(--fill); border-color: #D2E4D7; color: var(--tint-fill); font-weight: var(--fw-semibold); }
-.btn-tinted:hover { background: #DFECE3; border-color: var(--tint); }
-.btn-gray { background: #ffffff; border-color: var(--separator); color: var(--label); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.03); }
-.btn-gray:hover { background: var(--fill); border-color: #CBD8CE; color: var(--tint-fill); }
+.btn-filled:hover { background: var(--tint-fill-hover); border-color: var(--tint-fill-hover); }
+.btn-tinted { background: var(--fill); border-color: var(--accent-line); color: var(--label-accent); font-weight: var(--fw-semibold); }
+.btn-tinted:hover { background: var(--fill-active); border-color: var(--tint); }
+.btn-gray { background: var(--bg-elevated); border-color: var(--separator); color: var(--label); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.03); }
+.btn-gray:hover { background: var(--fill); border-color: var(--accent-line); color: var(--label-accent); }
 .btn-plain { background: transparent; color: var(--tint); padding: 0 var(--space-2); }
 .btn-plain:hover { background: var(--fill); }
-.btn-destructive { background: #FCEFEF; border-color: #F8D3D3; color: var(--red-text); }
-.btn-destructive:hover { background: #F9E2E2; }
+.btn-destructive { background: var(--danger-soft); border-color: var(--danger-line); color: var(--red-text); }
+.btn-destructive:hover { background: var(--danger-line); }
 .btn-pill { font-weight: var(--fw-regular); padding: 0 18px; }
 .btn-sm { min-height: 32px; padding: 0 var(--space-3); font-size: var(--fs-footnote); border-radius: var(--radius-xs); }
+@media (pointer: coarse) { .btn-sm { min-height: var(--hit); } }   /* nút nhỏ vẫn đủ vùng chạm trên màn hình cảm ứng */
 
 /* ---------- Trợ năng: người dùng yêu cầu giảm hiệu ứng ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-sheet: 1ms; --dur-reveal: 1ms; }
   html { scroll-behavior: auto; }
-  .btn:active, .glass[data-interactive]:active { transform: none; }
+  .btn:active { transform: none; }
 }
-@media (prefers-reduced-transparency: reduce) {   /* hỗ trợ chưa đồng đều: luôn có thêm công tắc [data-glass="solid"] */
-  :root { --glass-alpha: 0.96; --glass-blur: 0px; }
-}
-:root[data-glass="solid"] { --glass-alpha: 0.96; --glass-blur: 0px; }
 @media (prefers-contrast: more) {
-  :root { --glass-alpha: 0.96; --glass-blur: 0px; }
-  .glass { box-shadow: 0 0 0 1px var(--label); }
   .btn-tinted, .btn-gray { outline: 1px solid currentColor; outline-offset: -1px; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--bg-elevated); }
 }

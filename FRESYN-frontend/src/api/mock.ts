@@ -204,7 +204,7 @@ function recommendationFor(productId: number, costs: Costs | null): ProductRecom
   const product = findProduct(productId);
   const base = {
     dataset_id: live.datasetId, run_id: live.runId, product_id: productId, unit: product.unit,
-    target_date: TARGET_DATE, method: product.result_status === "fallback" ? "moving_average_7" : "lightgbm",
+    target_date: TARGET_DATE, method: product.result_status === "fallback" ? "fallback_baseline" : "lightgbm_quantile",
     result_status: product.result_status, warnings: product.warnings,
     assumptions: { carryover_stock: "not_applied", pack_rounding: "not_applied", delivery: "before_opening" },
   } as const;

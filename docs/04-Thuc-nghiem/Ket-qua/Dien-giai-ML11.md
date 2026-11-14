@@ -3,7 +3,7 @@
 Diễn giải ngày 12/11/2026 từ [bảng ML-11](ml-11-164-chuoi.md) và
 [JSON gốc](../../../FRESYN-ml/reports/tables/ml-11-164-chuoi.json).
 Nguồn: Dingdong-Inc, FreshRetailNet-50K, CC BY 4.0.
-Đây là diễn giải kết quả đã lưu, không phải chạy lại nghiên cứu sau các bản sửa.
+Số liệu đã được chạy lại trên commit sạch ngày 13/11/2026 và không đổi, xem mục cuối.
 
 ## Kết luận dùng trong báo cáo
 
@@ -84,9 +84,15 @@ Không chọn lại cấu hình dựa trên chính tuần đánh giá cuối đ�
 
 ## Tính tái lập và điều kiện dùng số liệu
 
-JSON gốc ghi commit `4ec0b0b` **kèm thay đổi chưa commit**: chưa đủ để dựng lại
-chính xác chỉ từ commit đó. Bảng/hình là kết quả lịch sử cần giữ nguyên. Đợt sửa
-sau đó có thay đổi xử lý cờ thiếu/metadata/validation; chưa chạy lại ML-11 để
-khẳng định bảng là số của HEAD hiện tại. Nếu cần số liệu cho bản phát hành, chạy
-lại với revision sạch, lưu cấu hình/phiên bản và kết quả trong bộ artifact mới,
-không ghi đè lịch sử. Các kiểm thử phần mềm đạt không thay thế thực nghiệm này.
+Lần chạy đầu ghi commit `4ec0b0b` **kèm thay đổi chưa commit**, nên chưa đủ để
+dựng lại chính xác. **Ngày 13/11/2026 đã chạy lại** `python scripts/run_comparison.py --series 164`
+trên commit sạch `08fe0ca` (`uncommitted_changes: false`). Mọi số trong bảng
+giống lần đầu; JSON chỉ khác ở chữ số thập phân thứ 15 của vài chi phí (sai số
+dấu phẩy động). Bảng và JSON hiện tại là bản chạy lại; bản gốc còn trong lịch sử
+git. Các số trong tài liệu này vì vậy dùng được cho bản dự thi. Kiểm thử phần
+mềm đạt không thay thế thực nghiệm này.
+
+Từ cùng ngày, pipeline của ứng dụng tự chọn giữa LightGBM và trung bình 7 ngày
+theo pinball trên các ngày backtest còn hàng. Trên 164 chuỗi này, bước chọn dùng
+trung bình 7 ngày (640 cặp, pinball 0,132 so với 0,144). Đây là bước chọn trong
+ứng dụng trên dữ liệu huấn luyện, không phải một phép đánh giá mới thay ML-11.

@@ -11,8 +11,8 @@ import { displayName } from "./ProductsPage";
 const tabClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex min-h-[var(--hit)] items-center rounded-md px-4 py-2 text-sm font-medium transition-colors hover:no-underline ${
     isActive
-      ? "bg-surface font-semibold text-[#142D27] shadow-xs border border-separator"
-      : "text-label-secondary hover:text-[#142D27] hover:bg-[#E9F3EC]/50"
+      ? "bg-surface font-semibold text-label-accent shadow-xs border border-separator"
+      : "text-label-secondary hover:text-label-accent hover:bg-fill/50"
   }`;
 
 /** Khung chung của các màn theo mặt hàng: tên, đơn vị và chuyển giữa Gợi ý nhập / Hết hàng. */
@@ -26,7 +26,7 @@ export default function ProductLayout() {
   );
 
   const back = (
-    <Link to="/san-pham" className="inline-flex items-center gap-1.5 text-sm font-medium text-label-secondary hover:text-label mb-2 transition-colors hover:no-underline">
+    <Link to="/san-pham" className="inline-flex min-h-[var(--hit)] items-center gap-1.5 text-sm font-medium text-label-secondary hover:text-label transition-colors hover:no-underline">
       <Icon name="back" size={16} />
       <span>Sản phẩm</span>
     </Link>
@@ -85,7 +85,7 @@ export default function ProductLayout() {
         </p>
       </header>
 
-      <nav aria-label="Màn hình của mặt hàng" className="inline-flex gap-1 rounded-md bg-[#E9F3EC]/70 p-1 border border-separator">
+      <nav aria-label="Màn hình của mặt hàng" className="inline-flex gap-1 rounded-md bg-fill/70 p-1 border border-separator">
         <NavLink to={`/san-pham/${product.product_id}/goi-y`} className={tabClass}>Gợi ý nhập</NavLink>
         <NavLink to={`/san-pham/${product.product_id}/het-hang`} className={tabClass}>Hết hàng</NavLink>
       </nav>

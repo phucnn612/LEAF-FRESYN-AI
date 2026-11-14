@@ -138,7 +138,7 @@ function DemandSection({ rows, unit }: { rows: DemandRow[]; unit: string }) {
           <div
             role="group"
             aria-labelledby="range-label"
-            className="inline-flex gap-1 rounded-md border border-separator bg-[#E9F3EC]/70 p-0.5"
+            className="inline-flex gap-1 rounded-md border border-separator bg-fill/70 p-0.5"
           >
             {RANGES.filter((r) => r.days === 0 || r.days < rows.length).map((range) => (
               <button
@@ -147,7 +147,7 @@ function DemandSection({ rows, unit }: { rows: DemandRow[]; unit: string }) {
                 aria-pressed={rangeDays === range.days}
                 onClick={() => setRangeDays(range.days)}
                 className={`t-subhead inline-flex min-h-[var(--hit)] items-center rounded px-3 transition-colors ${
-                  rangeDays === range.days ? "bg-surface font-semibold text-[#142D27] shadow-xs border border-separator" : "text-label-secondary hover:text-[#142D27]"
+                  rangeDays === range.days ? "bg-surface font-semibold text-label-accent shadow-xs border border-separator" : "text-label-secondary hover:text-label-accent"
                 }`}
               >
                 {range.label}

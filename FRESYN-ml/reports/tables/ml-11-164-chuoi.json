@@ -8,8 +8,8 @@
       "store_id": 18
     },
     "code": {
-      "commit": "4ec0b0bf1d6fb8ca4d73b4558bb581b7b9267068",
-      "uncommitted_changes": true
+      "commit": "08fe0ca29c9bb088099aeae095b88e07911e721c",
+      "uncommitted_changes": false
     },
     "evaluation_days": [
       "2024-06-26",
@@ -106,8 +106,8 @@
       "cost_stockout_alpha_0.5": 1533.4052010577,
       "cost_in_stock_alpha_0.7": 1241.3792312791888,
       "cost_stockout_alpha_0.7": 1445.8561632817368,
-      "cost_in_stock_alpha_0.9": 755.6216354890604,
-      "cost_stockout_alpha_0.9": 911.2569572765065
+      "cost_in_stock_alpha_0.9": 755.6216354890603,
+      "cost_stockout_alpha_0.9": 911.2569572765067
     },
     {
       "method": "lightgbm_sales",
@@ -125,8 +125,8 @@
       "cost_stockout_alpha_0.5": 1787.0604645315404,
       "cost_in_stock_alpha_0.7": 1130.8387051087234,
       "cost_stockout_alpha_0.7": 1890.0194900266515,
-      "cost_in_stock_alpha_0.9": 667.3374183537871,
-      "cost_stockout_alpha_0.9": 1452.1941197234412
+      "cost_in_stock_alpha_0.9": 667.3374183537873,
+      "cost_stockout_alpha_0.9": 1452.1941197234414
     },
     {
       "method": "moving_average_7",
@@ -144,8 +144,8 @@
       "cost_stockout_alpha_0.5": 1733.7156247457613,
       "cost_in_stock_alpha_0.7": 1169.9001428571428,
       "cost_stockout_alpha_0.7": 1855.7711727965564,
-      "cost_in_stock_alpha_0.9": 687.3615714285714,
-      "cost_stockout_alpha_0.9": 1431.4923340087512
+      "cost_in_stock_alpha_0.9": 687.3615714285716,
+      "cost_stockout_alpha_0.9": 1431.4923340087514
     },
     {
       "method": "same_weekday",
@@ -164,7 +164,7 @@
       "cost_in_stock_alpha_0.7": 1395.7559999999999,
       "cost_stockout_alpha_0.7": 1922.6147073665052,
       "cost_in_stock_alpha_0.9": 747.558,
-      "cost_stockout_alpha_0.9": 1439.9478519386632
+      "cost_stockout_alpha_0.9": 1439.9478519386635
     },
     {
       "method": "fallback_baseline",
@@ -182,8 +182,8 @@
       "cost_stockout_alpha_0.5": 1654.5428387106344,
       "cost_in_stock_alpha_0.7": 1306.2223823977897,
       "cost_stockout_alpha_0.7": 1636.346994900571,
-      "cost_in_stock_alpha_0.9": 764.7596751430901,
-      "cost_stockout_alpha_0.9": 1084.5586577123156
+      "cost_in_stock_alpha_0.9": 764.7596751430899,
+      "cost_stockout_alpha_0.9": 1084.558657712316
     }
   ],
   "calibration": [
@@ -318,9 +318,9 @@
       "amount": "cost_alpha_0.9",
       "method": "lightgbm_quantile",
       "reference": "moving_average_7",
-      "change": 0.09930736150789055,
-      "ci_low": 0.004591029322594248,
-      "ci_high": 0.20696838963915062,
+      "change": 0.09930736150789077,
+      "ci_low": 0.004591029322594243,
+      "ci_high": 0.20696838963915018,
       "verdict": "higher"
     },
     {
@@ -374,7 +374,7 @@
       "reference": "lightgbm_sales",
       "change": 0.13229322185028392,
       "ci_low": 0.022025205555297057,
-      "ci_high": 0.2666870981015398,
+      "ci_high": 0.26668709810153934,
       "verdict": "higher"
     },
     {
@@ -426,9 +426,9 @@
       "amount": "cost_alpha_0.9",
       "method": "lightgbm_quantile",
       "reference": "fallback_baseline",
-      "change": -0.011948903624291685,
-      "ci_low": -0.0882176695597319,
-      "ci_high": 0.0707775254382596,
+      "change": -0.011948903624291796,
+      "ci_low": -0.08821766955973201,
+      "ci_high": 0.0707775254382598,
       "verdict": "not distinguishable"
     }
   ],
@@ -483,8 +483,8 @@
       "method": "lightgbm_quantile",
       "reference": "moving_average_7",
       "change": -0.3634216994200573,
-      "ci_low": -0.4222352094565852,
-      "ci_high": -0.3045478176890495,
+      "ci_low": -0.4222352094565851,
+      "ci_high": -0.3045478176890496,
       "verdict": "lower"
     },
     {
@@ -536,9 +536,9 @@
       "amount": "cost_alpha_0.9",
       "method": "lightgbm_quantile",
       "reference": "lightgbm_sales",
-      "change": -0.37249645560467626,
-      "ci_low": -0.41913899641744307,
-      "ci_high": -0.32362580266022956,
+      "change": -0.37249645560467637,
+      "ci_low": -0.41913899641744284,
+      "ci_high": -0.32362580266022967,
       "verdict": "lower"
     },
     {
@@ -590,9 +590,9 @@
       "amount": "cost_alpha_0.9",
       "method": "lightgbm_quantile",
       "reference": "fallback_baseline",
-      "change": -0.15979006686586994,
-      "ci_low": -0.22697923499632033,
-      "ci_high": -0.0909605429632629,
+      "change": -0.15979006686587005,
+      "ci_low": -0.22697923499632075,
+      "ci_high": -0.09096054296326311,
       "verdict": "lower"
     }
   ],

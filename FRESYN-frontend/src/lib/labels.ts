@@ -22,7 +22,7 @@ export function warningLabel(code: string): string {
 }
 
 const METHOD_LABEL: Record<string, string> = {
-  lightgbm: "Mô hình dự báo phân vị (LightGBM)",
+  lightgbm_quantile: "Mô hình dự báo phân vị (LightGBM)",
   moving_average_7: "Trung bình 7 ngày gần nhất",
   fallback_baseline: "Phân vị thực nghiệm của nhu cầu các ngày trước (cách dự phòng)",
 };
@@ -58,6 +58,7 @@ const CSV_ERROR_HELP: Record<string, string> = {
   empty_table: "Tệp chỉ có dòng tiêu đề. Thêm ít nhất một dòng dữ liệu.",
   duplicate_product_date: "Một mã hàng có hai dòng cho cùng một ngày. Gộp lại hoặc xóa dòng trùng.",
   invalid_date: "Ngày phải theo dạng YYYY-MM-DD, ví dụ 2024-06-01.",
+  date_out_of_range: "Tệp chỉ nhận 730 ngày gần nhất, tính từ ngày mới nhất trong tệp. Xóa các dòng cũ hơn.",
   invalid_quantity: "Số lượng chỉ gồm chữ số và dấu chấm thập phân, ví dụ 2.5. Không dùng dấu phẩy, số âm hay 1e3.",
   quantity_out_of_range: "Số lượng quá lớn hoặc có quá nhiều chữ số thập phân.",
   required: "Ô này đang trống. Điền giá trị cho mọi dòng (mã hàng và đơn vị bán là bắt buộc).",

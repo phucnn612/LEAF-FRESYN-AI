@@ -24,7 +24,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: "Võ Chí Thành",
     role: "Phát triển hệ thống & Ứng dụng",
     focus: "Kiến trúc hệ thống, hợp đồng dữ liệu, Backend API và ứng dụng Frontend",
-    image: "/team/member-01.png",
+    image: "/team/member-01.webp",
     objectPosition: "object-top",
   },
   {
@@ -32,7 +32,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: "Nguyễn Ngọc Phúc",
     role: "Phát triển mô hình AI",
     focus: "Mô-đun phục hồi nhu cầu bị che khuất và pipeline dự báo phân vị LightGBM",
-    image: "/team/member-02.png",
+    image: "/team/member-02.webp",
     objectPosition: "object-top",
   },
   {
@@ -40,7 +40,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: "Phạm Quốc Cường",
     role: "Phân tích kinh tế & Sản phẩm",
     focus: "Mô hình kinh doanh, cấu trúc chi phí dư/thiếu Newsvendor và tài liệu dự án",
-    image: "/team/member-03.png",
+    image: "/team/member-03.webp",
     objectPosition: "object-top",
   },
 ];

@@ -258,7 +258,7 @@ Xem [tiêu chí và biên bản](../03-Ky-thuat/Nghiem-thu-hieu-nang-MVP.md).
 
 Người nào làm xong một phase thì sửa dòng của phase đó. Trạng thái chỉ có năm giá trị: **Chưa bắt đầu**, **Đang làm**, **Bị chặn** (không tiếp tục được vì thiếu một điều kiện cụ thể, ghi rõ điều kiện), **Chờ rà soát** (đã có kết quả, chưa ai kiểm lại), **Xong** (có bằng chứng và đã được nhóm xác nhận). Mỗi trạng thái chỉ ghi ở một nơi, xem quy tắc 5 ở mục 8.
 
-Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
+Trạng thái kiểm tra trên `main` ngày 11/11/2026; dòng Phase 8 và 9 cập nhật ngày 13/11/2026 trên nhánh `feat/frontend`:
 
 | Phase | Trạng thái | Bằng chứng / ghi chú | Người phụ trách |
 |---|---|---|---|
@@ -266,8 +266,8 @@ Trạng thái ban đầu, kiểm tra trên `main` ngày 11/11/2026:
 | 1 | Chờ rà soát | Có CSV 0.1, validator, fixture, kiểm tra theo giờ trên mẫu và số đo import 73.000 dòng. Mapping POS thật thuộc Phase 10. | Backend và ML |
 | 2 đến 6 | Chờ rà soát | Mã ML-01–12 đã vào main qua PR #9, gồm chỉ số, A/B/C, pipeline và backtest. Xem [lộ trình ML](Lo-trinh-ML.md) và báo cáo thực nghiệm. | ML |
 | 7 | Chờ rà soát | Schema, CSV import, API và tích hợp ML đã có trên main. Xem [lộ trình backend](Lo-trinh-backend.md). | Backend |
-| 8 | Chưa bắt đầu | Frontend có khung thư mục. Backend có CORS và [hợp đồng tích hợp](../03-Ky-thuat/Giao-dien-nguoi-dung.md) cho bốn màn hình ưu tiên. | Frontend |
-| 9 | Chưa bắt đầu | Có demo API và Compose Backend local. Demo trình duyệt và nghiệm thu toàn hệ thống chờ Frontend. | Chưa ghi |
+| 8 | Chờ rà soát | Ứng dụng React có màn 1–4, đã chạy trọn luồng với Backend thật; CI `Frontend check` chạy typecheck, test, build. Xem [bàn giao Frontend](../../FRESYN-frontend/FE-handoff.md) và [lộ trình Frontend](Lo-trinh-frontend.md). Màn 5 hoãn. | Frontend |
+| 9 | Đang làm | Có Compose DB + Backend + Frontend và lệnh demo `sh FRESYN-infra/scripts/demo.sh`. ML-11 đã chạy lại trên commit sạch `08fe0ca`, ra cùng số liệu. Còn: nghiệm thu máy thứ hai, hồ sơ dự thi (nhóm tự viết). | Cả nhóm |
 | 10, 11 | Chưa bắt đầu | Xem [Khảo sát cửa hàng](Khao-sat-cua-hang.md) và [Thí điểm](Thi-diem.md). | Chưa ghi |
 | 12 đến 15 | Chưa bắt đầu | Xem [Giai đoạn mở rộng](Giai-doan-mo-rong.md). | Chưa ghi |
 
