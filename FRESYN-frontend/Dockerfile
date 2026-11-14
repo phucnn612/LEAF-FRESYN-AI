@@ -1,5 +1,5 @@
-# Frontend FRESYN: build tĩnh bằng Vite rồi phục vụ bằng nginx. Ghép vào Docker Compose ở Phase 9.
-# Chưa được build thử (máy phát triển chưa có Docker); kiểm chứng khi ghép Compose.
+# Frontend FRESYN: build tĩnh bằng Vite rồi phục vụ bằng nginx. Compose: FRESYN-infra/docker-compose.frontend.yml.
+# Đã build và chạy thử qua Compose ngày 12/11/2026 (xem FE-handoff.md).
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

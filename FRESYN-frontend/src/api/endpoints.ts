@@ -18,9 +18,6 @@ type Opts = { signal?: AbortSignal };
 export const getActiveDataset = ({ signal }: Opts = {}) =>
   request<DatasetStatus>("/datasets/active", { signal });
 
-export const getDataset = (datasetId: number, { signal }: Opts = {}) =>
-  request<DatasetStatus>(`/datasets/${datasetId}`, { signal });
-
 export const uploadDataset = (file: File, { signal }: Opts = {}) => {
   const form = new FormData();
   form.append("file", file);

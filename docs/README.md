@@ -51,7 +51,7 @@ Cách kiểm chứng và kết quả thu được.
 - [Phương pháp cơ sở](04-Thuc-nghiem/Phuong-phap-co-so.md): các cách tính đơn giản dùng làm mốc so sánh.
 - [Nhật ký thực nghiệm](04-Thuc-nghiem/Nhat-ky-thuc-nghiem.md): mỗi lần chạy đã thử gì và ra sao.
 - [Diễn giải ML-11](04-Thuc-nghiem/Ket-qua/Dien-giai-ML11.md): kết luận dùng cho báo cáo, khoảng tin cậy và giới hạn kết quả lịch sử.
-- [Kết quả](04-Thuc-nghiem/Ket-qua/): bảng số và đồ thị của từng lần chạy.
+- [Kết quả](04-Thuc-nghiem/Ket-qua/): bảng số và đồ thị của từng lần chạy, gồm [ML-11, 164 chuỗi](04-Thuc-nghiem/Ket-qua/ml-11-164-chuoi.md) và [ML-12, phục hồi nhu cầu](04-Thuc-nghiem/Ket-qua/ml-12-phuc-hoi.md).
 
 ## 05. Hướng dẫn
 
@@ -60,7 +60,7 @@ Cách cài đặt, chạy và đóng góp vào dự án.
 - [Cài đặt môi trường](05-Huong-dan/Cai-dat-moi-truong.md): cài backend và phần học máy, kèm lỗi thường gặp.
 - [Chạy dự án](05-Huong-dan/Chay-du-an.md): lệnh chạy backend, kiểm thử và script khảo sát, kèm lệnh nào đã kiểm chứng.
 - [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): cách đặt tên nhánh, viết commit, mở PR và rà soát.
-- [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng. Còn rỗng, chờ có giao diện.
+- [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng: chuẩn bị tệp, nhập dữ liệu, xem gợi ý và phân tích hết hàng.
 
 ## 06. Lộ trình
 
@@ -69,6 +69,7 @@ Kế hoạch từng giai đoạn và những việc chưa quyết.
 - [Lộ trình tổng thể](06-Lo-trinh/Lo-trinh-tong-the.md): bản đồ 16 phase, phần làm song song, thứ tự cắt khi gần hạn, bảng theo dõi. Bắt đầu từ đây.
 - [Kế hoạch MVP](06-Lo-trinh/Ke-hoach-MVP.md): Phase 0 đến 9, từng việc và tiêu chí xong, tới bản dự thi.
 - [Lộ trình backend](06-Lo-trinh/Lo-trinh-backend.md): 11 phase chi tiết của backend, có cổng duyệt schema.
+- [Lộ trình ML](06-Lo-trinh/Lo-trinh-ML.md): ML-01 đến ML-12, từng bước của khung đánh giá, mô-đun A, B, C và pipeline.
 - [Lộ trình frontend](06-Lo-trinh/Lo-trinh-frontend.md): sáu bước triển khai Phase 8, kèm ngày công, model, mức nỗ lực và skill thiết kế.
 - [Bàn giao BE-06](../FRESYN-backend/BE-06-handoff.md): CSV import, bằng chứng kiểm thử đồng thời/rollback, đo hiệu năng và điều kiện gộp PR.
 - [Bàn giao BE-07](../FRESYN-backend/BE-07-handoff.md): API không cần gọi ML, STORE_ID, lệnh khởi tạo cửa hàng, deadline import và bằng chứng kiểm thử.

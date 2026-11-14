@@ -27,7 +27,7 @@ Một câu cần người đọc nhớ: *sổ bán hàng nói dối khi kệ tr�
 | 7 | Phương pháp kiểm chứng | Bốn câu hỏi, giả lập hết hàng, phương pháp cơ sở, backtest, quy tắc không dùng dữ liệu tương lai. | [Kế hoạch đánh giá](../04-Thuc-nghiem/Ke-hoach-danh-gia.md) | Viết được |
 | 8 | Kết quả | Sai số phục hồi, so sánh dự báo với phương pháp cơ sở, chi phí mô phỏng theo kịch bản. | [Bảng kết quả ML-11](../04-Thuc-nghiem/Ket-qua/ml-11-164-chuoi.md) | Đã có số liệu dự báo và chi phí mô phỏng |
 | 9 | Giá trị kinh tế và mô hình kinh doanh | Người dùng đầu tiên, nguồn thu giả thuyết, kênh tiếp cận. | [Mô hình kinh doanh](../01-Tong-quan/Mo-hinh-kinh-doanh.md) | Tài liệu nguồn mới có 3 dòng, cần viết thêm trước |
-| 10 | Giới hạn | Dữ liệu từ Trung Quốc và đã chuẩn hóa. Chưa có dữ liệu cửa hàng Việt Nam. Chưa tính tồn kho, giao hàng, quy cách. Kiểm chứng phục hồi có thể lạc quan. | [Vấn đề còn bỏ ngỏ](../06-Lo-trinh/Van-de-con-bo-ngo.md) | Viết được |
+| 10 | Giới hạn | Dữ liệu từ Trung Quốc và đã chuẩn hóa. Chưa có dữ liệu cửa hàng Việt Nam. Chưa tính tồn kho, giao hàng, quy cách. Kiểm chứng phục hồi có thể lạc quan. | [Giới hạn khi trình diễn](../05-Huong-dan/Huong-dan-su-dung.md#6-giới-hạn-cần-nói-rõ-khi-trình-diễn), [Diễn giải ML-11](../04-Thuc-nghiem/Ket-qua/Dien-giai-ML11.md) | Viết được |
 | 11 | Lộ trình | MVP, khảo sát, thí điểm, mở rộng. | [Lộ trình tổng thể](../06-Lo-trinh/Lo-trinh-tong-the.md) | Viết được |
 | 12 | Nhóm | Thành viên và phân công. | [Phân công vai trò](../01-Tong-quan/Phan-cong-vai-tro.md) | *[chờ nhóm điền]* |
 | 13 | Tài liệu tham khảo và ghi công | Nguồn đã dẫn, giấy phép dữ liệu. | [Tài liệu tham khảo](../99-Ghi-chu/Tai-lieu-tham-khao.md) | Viết được |
