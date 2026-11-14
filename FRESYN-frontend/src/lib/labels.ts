@@ -3,7 +3,7 @@ import type { ResultStatus } from "../api";
 
 export const RESULT_STATUS_LABEL: Record<ResultStatus, string> = {
   available: "Có gợi ý",
-  fallback: "Cách tính đơn giản",
+  fallback: "Dự báo đơn giản",
   unavailable: "Chưa có gợi ý",
 };
 
@@ -24,7 +24,7 @@ export function warningLabel(code: string): string {
 const METHOD_LABEL: Record<string, string> = {
   lightgbm_quantile: "Mô hình dự báo phân vị (LightGBM)",
   moving_average_7: "Trung bình 7 ngày gần nhất",
-  fallback_baseline: "Phân vị thực nghiệm của nhu cầu các ngày trước (cách dự phòng)",
+  fallback_baseline: "Dự báo đơn giản từ nhu cầu các ngày gần đây (dùng khi ít dữ liệu)",
 };
 
 export function methodLabel(method: string | null): string | null {

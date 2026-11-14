@@ -16,8 +16,9 @@ Lộ trình của mảng Frontend để hoàn thành [Phase 8](Ke-hoach-MVP.md#p
 | F4 | Gợi ý và chi phí: xem thử khi đổi chi phí, chỉ lưu khi bấm lưu, giữ kết quả cũ khi lỗi. | Chờ rà soát |
 | F5 | Màn phân tích hết hàng: lượng bán và nhu cầu ước lượng theo ngày, tỷ lệ hết hàng theo giờ và theo thứ. | Chờ rà soát |
 | F6 | Nghiệm thu và bàn giao: rà soát thiết kế, Dockerfile, bằng chứng, checklist Phase 8. | Chờ rà soát |
+| F7 | **Đơn nhập và dùng dễ hơn** (13/11/2026): màn Đơn nhập cho cả cửa hàng với `GET /api/v1/recommendations`, in và tải CSV, đặt chi phí chung cho nhiều mặt hàng, thanh tab ở đáy điện thoại, trang Nhập dữ liệu có kéo thả, danh sách bước xử lý và nhớ lượt đang chạy khi tải lại trang. | Đang làm |
 
-CI `Frontend check` (`.github/workflows/frontend-tests.yml`, thêm 13/11/2026) chạy typecheck, test và build. Đã có: kiểm tra kiểu, 17 test Vitest (định dạng số và đơn vị, kiểm tra chi phí, đối chiếu dataset/run, đọc lỗi API) và build đạt. Đã chạy trên Chrome với Backend thật (Docker Compose): tải CSV sai và đúng, theo dõi lượt xử lý, xem thử và lưu chi phí, lượt mới bị gián đoạn vẫn giữ kết quả cũ, mặt hàng `unavailable`, và qua container nginx. Đã thử ở nền sáng và tối, bề rộng 1180px và 390px, bằng bàn phím; tương phản, vùng chạm và trợ năng đã rà soát. Màn 5 (so sánh kịch bản) tiếp tục hoãn.
+CI `Frontend check` (`.github/workflows/frontend-tests.yml`, thêm 13/11/2026) chạy typecheck, test và build. Đã có: kiểm tra kiểu, 28 test Vitest (định dạng số và đơn vị, kiểm tra chi phí, chọn mặt hàng áp chi phí chung, dựng CSV đơn nhập, đối chiếu dataset/run, đọc lỗi API) và build đạt. Đã chạy trên Chrome với Backend thật (Docker Compose): tải CSV sai và đúng, theo dõi lượt xử lý, xem thử và lưu chi phí, lượt mới bị gián đoạn vẫn giữ kết quả cũ, mặt hàng `unavailable`, và qua container nginx. Đã thử ở nền sáng và tối, bề rộng 1180px và 390px, bằng bàn phím; tương phản, vùng chạm và trợ năng đã rà soát. Màn 5 (so sánh kịch bản) tiếp tục hoãn.
 
 ## 2. Việc còn lại
 
@@ -46,7 +47,7 @@ Frontend chỉ định dạng và vẽ, không tính số nghiệp vụ. Kiểu 
 | Giới hạn tệp 20 MiB | `FRESYN-backend/app/services/csv_reader.py` | Backend không công bố giới hạn qua API; Frontend giữ một hằng số khớp ở `src/config.ts`. Đổi giới hạn thì sửa cả hai. |
 | Origin `http://localhost:5173` và `http://127.0.0.1:5173` trong `CORS_ORIGINS` | Backend | Frontend chạy cố định cổng 5173. |
 
-Chưa có endpoint cho "lượt xử lý gần nhất". Khi tải lại trang giữa một lượt đang chạy, Frontend không khôi phục được tiến độ; lượt vẫn chạy ở Backend và kết quả hiện ra sau khi tải lại.
+Chưa có endpoint cho "lượt xử lý gần nhất", nên Frontend nhớ cặp dataset/run đang theo dõi trong `sessionStorage` (từ F7). Tải lại trang giữa lượt thì tiếp tục hỏi trạng thái đúng lượt đó; mở tab mới hoặc xóa dữ liệu trình duyệt thì không khôi phục được, nhưng lượt vẫn chạy ở Backend và kết quả hiện ra ở Dữ liệu đang dùng.
 
 ## 4. Quyết định đã chọn
 

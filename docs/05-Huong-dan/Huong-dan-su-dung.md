@@ -12,12 +12,12 @@ Tệp chỉ nhận 730 ngày gần nhất tính từ ngày mới nhất trong t�
 
 ## 2. Nhập dữ liệu
 
-1. Mở **Nhập dữ liệu** trên thanh điều hướng và chọn tệp CSV.
+1. Mở **Nhập dữ liệu** trên thanh điều hướng (ở điện thoại là thanh tab dưới đáy), chọn tệp CSV hoặc kéo thả tệp vào khung.
 2. Nếu tệp sai, trang hiện bảng **Lỗi trong tệp theo dòng và cột** kèm cột **Cách sửa**. Sửa tệp rồi tải lại; dữ liệu đang dùng không bị thay đổi.
-3. Nếu tệp hợp lệ, hệ thống xử lý nền: phục hồi nhu cầu, dự báo, kiểm tra kết quả. Trang tự cập nhật tiến độ. Với tệp mẫu, việc này mất vài giây; tệp lớn có thể mất tới khoảng một phút.
+3. Nếu tệp hợp lệ, hệ thống xử lý nền: phục hồi nhu cầu, dự báo, kiểm tra kết quả. Trang liệt kê năm bước, đánh dấu bước nào đã xong và bước nào đang chạy. Nếu tải lại trang giữa chừng, trang tiếp tục theo dõi đúng lượt đó (trong cùng tab). Với tệp mẫu, việc này mất vài giây; tệp lớn có thể mất tới khoảng một phút.
 4. Nếu lượt xử lý thất bại, bấm **Chạy lại**. Kết quả của lần thành công trước vẫn được giữ và hiển thị trong lúc đó.
 
-Khối **Dữ liệu đang dùng** cho biết tên tệp, số dòng, số mặt hàng và khoảng ngày của bộ dữ liệu đang phục vụ.
+Khi xong, bấm **Xem đơn nhập ngày mai**. Khối **Dữ liệu đang dùng** (dưới form) cho biết tên tệp, số dòng, số mặt hàng và khoảng ngày của bộ dữ liệu đang phục vụ.
 
 ## 3. Chọn mặt hàng
 
@@ -44,7 +44,19 @@ Thẻ **Hết hàng** cho thấy:
 
 Phần ước lượng thêm là kết quả của mô hình, không phải số đo. Đừng dùng nó như doanh số thật.
 
-## 6. Giới hạn cần nói rõ khi trình diễn
+## 6. Đơn nhập cho cả cửa hàng
+
+Trang **Đơn nhập** là nơi dùng hằng ngày: một bảng mức hàng nên có cho ngày kế tiếp của **mọi mặt hàng**, không phải mở từng mặt hàng.
+
+- Ba ô trên cùng cho biết bao nhiêu mặt hàng đã có mức nên có, bao nhiêu chưa có chi phí và bao nhiêu chưa đủ dữ liệu. Lọc bằng các nút Tất cả / Chưa có chi phí / Chưa có gợi ý, hoặc tìm theo tên hay mã (không cần gõ dấu).
+- Mặt hàng chưa có chi phí hiện "Chưa đặt chi phí" thay cho một số tự điền, vì mức hàng chỉ tính được khi biết chi phí dư và thiếu.
+- **Đặt chi phí chung:** nhập một cặp chi phí rồi bấm lưu để áp cho mọi mặt hàng chưa có chi phí **cùng một đơn vị bán** (chi phí theo kg khác chi phí theo bó, nên chọn từng đơn vị). Muốn đổi cả những mặt hàng đã có chi phí thì chọn **Ghi đè**, trang sẽ nói rõ bao nhiêu mặt hàng bị thay. Nếu lưu dở dang vì lỗi, trang báo đã lưu bao nhiêu và dừng ở mặt hàng nào; bấm lưu lại để làm tiếp.
+- **In đơn nhập** mở hộp thoại in của trình duyệt với bố cục gọn, chữ tối trên nền trắng. **Tải CSV** tải về tệp `don-nhap-NGÀY.csv` mở được bằng Excel, chỉ gồm các mặt hàng đã có mức nên có.
+- Nếu bạn lưu chi phí cho một mặt hàng ở trang Gợi ý, trang sẽ mời áp cặp chi phí đó cho các mặt hàng cùng đơn vị còn thiếu.
+
+Các mức này **chưa trừ tồn kho** và **chưa làm tròn theo thùng/bó**, như ở trang Gợi ý.
+
+## 7. Giới hạn cần nói rõ khi trình diễn
 
 - Chưa có số đo ở cửa hàng thật, nên không có con số tiết kiệm hay giảm lãng phí.
 - Dữ liệu mẫu từ một chuỗi bán lẻ ở Trung Quốc và đã chuẩn hóa.

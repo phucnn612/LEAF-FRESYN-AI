@@ -411,3 +411,47 @@ def test_pipeline_exception_is_sanitized_and_old_result_survives(api, monkeypatc
     response = api.client.get(f"/api/v1/datasets/{accepted.dataset_id}")
     assert "private" not in response.text and "password" not in response.text
     assert api.client.get("/api/v1/datasets/active").json()["active_run_id"] == old.run
+
+
+def test_store_recommendations_match_the_per_product_endpoint(api):
+    rows = []
+    for product in range(4):
+        for day in pd.date_range("2026-01-01", periods=100):
+            row = {"product_code": f"00{product}", "date": day.date().isoformat(),
+                   "sale_qty": 10 + product + day.day_of_week, "quantity_unit": "normalized",
+                   "product_name": f"Hang {product}"}
+            row.update({f"hour_stockout_{hour:02d}": "0" for hour in range(24)})
+            rows.append(row)
+    accepted = accept(api, pd.DataFrame(rows).to_csv(index=False).encode())
+    pipeline.execute_run(api.engine, api.store, accepted.run_id)
+    products = api.client.get("/api/v1/products").json()["products"]
+    saved, unsaved = products[0]["product_id"], products[1]["product_id"]
+    assert api.client.put(f"/api/v1/products/{saved}/costs", json={"c_d": 1, "c_t": 3}).status_code == 200
+
+    response = api.client.get("/api/v1/recommendations")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    active = api.client.get("/api/v1/datasets/active").json()
+    assert (body["dataset_id"], body["run_id"]) == (active["dataset_id"], active["active_run_id"])
+    assert [item["product_code"] for item in body["items"]] == ["000", "001", "002", "003"]
+    assert body["assumptions"] == {"carryover_stock": "not_applied", "pack_rounding": "not_applied",
+                                   "delivery": "before_opening"}
+    for item in body["items"]:
+        single = api.client.get(f'/api/v1/products/{item["product_id"]}/recommendation').json()
+        assert body["target_date"] == single["target_date"]
+        for field in ("unit", "costs", "alpha", "recommended_qty", "method", "result_status", "warnings"):
+            assert item[field] == single[field], (item["product_id"], field)
+        assert item["name"] == f'Hang {int(item["product_code"])}'
+    by_id = {item["product_id"]: item for item in body["items"]}
+    assert by_id[saved]["recommended_qty"] is not None and by_id[saved]["alpha"] == .75
+    assert by_id[unsaved]["costs"] is None and by_id[unsaved]["recommended_qty"] is None
+    # The forecast exists (method chosen per run by backtest); only the costs are missing.
+    assert by_id[unsaved]["method"] in {"lightgbm_quantile", "moving_average_7"}
+
+
+def test_store_recommendations_keep_unavailable_products_without_a_quantity(api):
+    accepted = accept(api)
+    pipeline.execute_run(api.engine, api.store, accepted.run_id)
+    (item,) = api.client.get("/api/v1/recommendations").json()["items"]
+    assert item["result_status"] == "unavailable" and item["recommended_qty"] is None
+    assert item["method"] is None and item["warnings"]

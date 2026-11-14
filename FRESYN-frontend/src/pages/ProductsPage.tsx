@@ -7,6 +7,7 @@ import Icon from "../components/Icon";
 import { EmptyState, ErrorState, LoadingBlock, isNoDataError } from "../components/StateBlocks";
 import StatusBadge from "../components/StatusBadge";
 import { formatDate, formatNumber, formatUnit } from "../lib/format";
+import { normalize } from "../lib/text";
 
 type SortKey = "name" | "days" | "status";
 
@@ -30,11 +31,6 @@ function sortProducts(products: ProductSummary[], key: SortKey): ProductSummary[
     if (key === "status") return STATUS_ORDER[a.result_status] - STATUS_ORDER[b.result_status] || byName(a, b);
     return byName(a, b);
   });
-}
-
-/** Tìm không phân biệt hoa thường và dấu: "ca chua" khớp "Cà chua". */
-function normalize(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 }
 
 export default function ProductsPage() {

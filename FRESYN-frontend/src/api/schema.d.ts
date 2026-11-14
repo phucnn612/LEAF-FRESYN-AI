@@ -192,6 +192,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recommendations
+         * @description Order list: every product of the served snapshot with its saved costs; no previews.
+         */
+        get: operations["recommendations_api_v1_recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -498,6 +518,46 @@ export interface components {
             finished_at: string | null;
             /** Error */
             error: string | null;
+        };
+        /** StoreRecommendationItem */
+        StoreRecommendationItem: {
+            /** Product Id */
+            product_id: number;
+            /** Product Code */
+            product_code: string;
+            /** Name */
+            name: string | null;
+            /** Unit */
+            unit: string;
+            costs: components["schemas"]["Costs"] | null;
+            /** Alpha */
+            alpha: number | null;
+            /** Recommended Qty */
+            recommended_qty: number | null;
+            /** Method */
+            method: string | null;
+            /**
+             * Result Status
+             * @enum {string}
+             */
+            result_status: "available" | "fallback" | "unavailable";
+            /** Warnings */
+            warnings: string[];
+        };
+        /** StoreRecommendations */
+        StoreRecommendations: {
+            /** Dataset Id */
+            dataset_id: number;
+            /** Run Id */
+            run_id: number;
+            /**
+             * Target Date
+             * Format: date
+             */
+            target_date: string;
+            assumptions: components["schemas"]["Assumptions"];
+            /** Items */
+            items: components["schemas"]["StoreRecommendationItem"][];
         };
         /** WeekdayStockouts */
         WeekdayStockouts: {
@@ -1274,6 +1334,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductRecommendation"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recommendations_api_v1_recommendations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreRecommendations"];
                 };
             };
             /** @description Not Found */

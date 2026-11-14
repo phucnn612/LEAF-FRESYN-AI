@@ -18,6 +18,7 @@ import { formatDate, formatFileSize, formatNumber } from "../lib/format";
 import { csvErrorHelp, fileRejectLabel, runErrorLabel, stepLabel } from "../lib/labels";
 
 const POLL_INTERVAL_MS = 1500;
+const TRACKED_KEY = "fresyn-tracked-run";
 const STEP_ORDER = ["recovery", "features", "backtest", "forecast", "validate"];
 
 /** Lượt đang theo dõi: luôn hỏi đúng cặp ID nhận từ lần tải lên hoặc chạy lại. */
@@ -27,10 +28,41 @@ interface TrackedRun {
   summary: DatasetSummary | null;
 }
 
+/** Nhớ lượt đang theo dõi trong phiên, để tải lại trang giữa chừng vẫn thấy tiến độ. Không có bộ nhớ phiên thì bỏ qua. */
+const isId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+function readSummary(value: unknown): DatasetSummary | null {
+  const s = value as Partial<DatasetSummary> | null;
+  return s && typeof s.rows === "number" && typeof s.products === "number" &&
+    typeof s.date_min === "string" && typeof s.date_max === "string"
+    ? { rows: s.rows, products: s.products, date_min: s.date_min, date_max: s.date_max }
+    : null;
+}
+
+function readTracked(): TrackedRun | null {
+  try {
+    const parsed = JSON.parse(globalThis.sessionStorage?.getItem(TRACKED_KEY) ?? "null");
+    return isId(parsed?.datasetId) && isId(parsed?.runId)
+      ? { datasetId: parsed.datasetId, runId: parsed.runId, summary: readSummary(parsed.summary) }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTracked(tracked: TrackedRun | null) {
+  try {
+    if (tracked) globalThis.sessionStorage?.setItem(TRACKED_KEY, JSON.stringify(tracked));
+    else globalThis.sessionStorage?.removeItem(TRACKED_KEY);
+  } catch {
+    // Bỏ qua: chỉ mất khả năng nhớ tiến độ qua lần tải lại.
+  }
+}
+
 export default function UploadPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
-  const [tracked, setTracked] = useState<TrackedRun | null>(null);
+  const [tracked, setTracked] = useState<TrackedRun | null>(readTracked);
   const fileError = file ? validateCsvFile(file) : null;
 
   const upload = useMutation({
@@ -55,8 +87,15 @@ export default function UploadPage() {
     queryKey: ["datasets", tracked?.datasetId, "runs", tracked?.runId],
     queryFn: ({ signal }) => getRun(tracked!.datasetId, tracked!.runId, { signal }),
     enabled: tracked !== null,
-    refetchInterval: (query) => (isFinished(query.state.data) ? false : POLL_INTERVAL_MS),
+    // Dừng hỏi khi xong hoặc khi lượt không còn tồn tại (404/422); lỗi mạng tạm thời thì vẫn hỏi tiếp.
+    refetchInterval: (query) =>
+      isFinished(query.state.data) || isGone(query.state.error) ? false : POLL_INTERVAL_MS,
   });
+  // Lượt đã nhớ mà Backend không còn biết (đổi cơ sở dữ liệu, dữ liệu bị xóa): bỏ đi, không hiện lỗi khó hiểu.
+  const runGone = isGone(run.error);
+  useEffect(() => {
+    if (runGone) setTracked(null);
+  }, [runGone]);
 
   // Lượt mới thành công thì kết quả đang hiển thị được thay: đọc lại bộ dữ liệu và sản phẩm.
   const succeeded = run.data?.status === "succeeded";
@@ -65,6 +104,9 @@ export default function UploadPage() {
     void queryClient.invalidateQueries({ queryKey: ACTIVE_KEY });
     void queryClient.invalidateQueries({ queryKey: RESULTS_KEY });
   }, [succeeded, queryClient]);
+
+  // Đã xong thành công thì không cần nhớ nữa: dữ liệu đang dùng đã được thay.
+  useEffect(() => writeTracked(succeeded ? null : tracked), [tracked, succeeded]);
 
   const processing = tracked !== null && !isFinished(run.data) && !run.isError;
   const busy = upload.isPending || retry.isPending || processing;
@@ -78,46 +120,13 @@ export default function UploadPage() {
         </p>
       </header>
 
-      {/* 3 Bước hướng dẫn ngắn gọn, hỗ trợ người dùng mới */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              1
-            </span>
-            Chọn tệp CSV
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Chuẩn CSV 0.1 chứa lịch sử bán và trạng thái hết hàng theo giờ, dung lượng &lt; 20 MB.
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              2
-            </span>
-            Kiểm tra & Xử lý
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Hệ thống kiểm tra dữ liệu đầu vào rồi chạy phục hồi nhu cầu và dự báo phân vị.
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-separator/70 bg-surface p-4 shadow-2xs motion-card">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-label-accent">
-            <span className="flex size-6 items-center justify-center rounded-full bg-fill text-xs font-bold text-tint">
-              3
-            </span>
-            Khám phá gợi ý
-          </div>
-          <p className="mt-2 text-sm text-label-secondary leading-relaxed">
-            Xem phân tích thời gian hết hàng và lượng nhập tối ưu Newsvendor cho từng mặt hàng.
-          </p>
-        </div>
-      </div>
-
-      <ActiveDataset />
+      <ol className="t-subhead flex flex-wrap items-center gap-x-3 gap-y-1 text-label-secondary" aria-label="Các bước">
+        <li><strong className="text-label-accent">1.</strong> Chọn tệp CSV</li>
+        <li aria-hidden="true">→</li>
+        <li><strong className="text-label-accent">2.</strong> Hệ thống kiểm tra và dự báo</li>
+        <li aria-hidden="true">→</li>
+        <li><strong className="text-label-accent">3.</strong> Xem đơn nhập ngày mai</li>
+      </ol>
 
       <section aria-labelledby="upload-title">
         <h2 id="upload-title" className="group-title">Tải tệp mới</h2>
@@ -167,8 +176,14 @@ export default function UploadPage() {
           />
         )}
       </div>
+
+      <ActiveDataset />
     </div>
   );
+}
+
+function isGone(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 422);
 }
 
 function isFinished(run: RunStatus | undefined): boolean {
@@ -236,12 +251,26 @@ function FilePicker({
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
 
   return (
     <div>
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border p-4 transition-colors ${
-        file ? "border-tint/40 bg-fill/40" : "border-separator bg-surface"
-      }`}>
+      <div
+        onDragOver={(event) => {
+          if (disabled) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!disabled) onChange(event.dataTransfer.files?.[0] ?? null);
+        }}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border p-4 transition-colors ${
+          dragging ? "border-tint bg-fill" : file ? "border-tint/40 bg-fill/40" : "border-dashed border-separator bg-surface"
+        }`}
+      >
         {/* Ô chọn tệp gốc được ẩn khỏi mắt nhưng vẫn nhận bàn phím; nhãn hiện vòng focus thay nó. */}
         <input
           ref={inputRef}
@@ -264,7 +293,7 @@ function FilePicker({
           {file ? (
             <span className="font-medium text-label-accent">{file.name} · {formatFileSize(file.size)}</span>
           ) : (
-            "Chưa chọn tệp. Định dạng .csv, kích thước tối đa 20 MB."
+            "Chọn hoặc kéo thả tệp .csv vào đây, tối đa 20 MB."
           )}
         </p>
       </div>
@@ -350,9 +379,14 @@ function RunProgress({
             {formatDate(tracked.summary.date_max)}. Kết quả mới đã thay kết quả trước đó.
           </p>
         )}
-        <Link to="/san-pham" className="btn btn-tinted btn-sm mt-3">
-          Xem sản phẩm
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link to="/don-nhap" className="btn btn-filled btn-sm">
+            Xem đơn nhập ngày mai
+          </Link>
+          <Link to="/san-pham" className="btn btn-tinted btn-sm">
+            Xem sản phẩm
+          </Link>
+        </div>
       </Notice>
     );
   }
@@ -369,13 +403,46 @@ function RunProgress({
     );
   }
 
-  const stepIndex = run?.step ? STEP_ORDER.indexOf(run.step) : -1;
+  return <RunSteps run={run} />;
+}
+
+/** Các bước xử lý: bước đã xong có dấu tick, bước đang chạy nhấp nháy nhẹ, bước chờ để trống. */
+function RunSteps({ run }: { run: RunStatus | undefined }) {
+  const current = run?.status === "running" && run.step ? STEP_ORDER.indexOf(run.step) : -1;
   return (
-    <Progress
-      title="Đang xử lý"
-      detail={run?.status === "running" ? `${stepLabel(run.step)}…` : "Đang chờ tới lượt…"}
-      value={stepIndex >= 0 ? (stepIndex + 1) / (STEP_ORDER.length + 1) : 0.08}
-    />
+    <div className="card" role="status">
+      <p className="t-headline">Đang xử lý</p>
+      <p className="t-subhead mt-1 text-label-secondary">
+        {run?.status === "running" ? "Thường mất vài giây đến khoảng một phút." : "Đang chờ tới lượt…"}
+      </p>
+      <ol className="mt-4 space-y-2">
+        {STEP_ORDER.map((step, index) => {
+          const state = index < current ? "done" : index === current ? "active" : "pending";
+          return (
+            <li
+              key={step}
+              aria-current={state === "active" ? "step" : undefined}
+              className={`t-subhead flex items-center gap-3 ${state === "pending" ? "text-label-secondary" : "text-label"}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full ${
+                  state === "done"
+                    ? "bg-tint-fill text-white"
+                    : state === "active"
+                      ? "border-2 border-tint motion-safe:animate-pulse"
+                      : "border border-separator"
+                }`}
+              >
+                {state === "done" && <Icon name="check" size={14} />}
+              </span>
+              <span className={state === "active" ? "font-semibold" : ""}>{stepLabel(step)}</span>
+              <span className="sr-only">{state === "done" ? ", xong" : state === "active" ? ", đang làm" : ", chờ"}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

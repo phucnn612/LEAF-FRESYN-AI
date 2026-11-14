@@ -295,3 +295,22 @@ a.row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   --viz-unknown: #607068;
   --viz-grid: #23312B;
 }
+
+/* ---------- In ấn: chỉ giữ phần nội dung, luôn chữ tối trên nền trắng dù đang ở nền tối ---------- */
+.print-only { display: none; }
+@media print {
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff; --bg-secondary: #fff; --bg-grouped: #fff; --bg-elevated: #fff;
+    --label: #111; --label-secondary: #333; --label-tertiary: #555; --label-accent: #111;
+    --separator: #999; --fill: #f2f2f2; --fill-quaternary: #f2f2f2; --tint: #111; --red-text: #111; --orange-text: #111;
+    --warning-soft: #fff; --warning-line: #999; --warning-strong: #111;
+  }
+  body { background: #fff; color: #111; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .order-table-wrap { display: block !important; border: 0; box-shadow: none; overflow: visible; }
+  .order-cards { display: none !important; }
+  .order-table-wrap tr { break-inside: avoid; }
+  main { padding: 0 !important; }
+}

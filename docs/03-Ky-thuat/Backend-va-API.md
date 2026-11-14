@@ -95,6 +95,7 @@ Quy ước chung:
 | `GET /api/v1/products/{id}/costs` | Chi phí đã lưu. | 4, 5 |
 | `PUT /api/v1/products/{id}/costs` | Lưu chi phí. | 4, 5 |
 | `GET /api/v1/products/{id}/recommendation` | Mức hàng nên có cho ngày đích. | 4 |
+| `GET /api/v1/recommendations` | Đơn nhập: mức hàng nên có của **mọi** mặt hàng theo chi phí đã lưu, một lần gọi. | 4 |
 | `GET /api/v1/products/{id}/scenarios` | **Hoãn.** Thiết kế so sánh các phương pháp trên lịch sử. | 5 |
 
 **Phạm vi BE-07 đã triển khai:** health DB, upload/status/active, products,
@@ -260,6 +261,38 @@ Frontend hỏi lại endpoint này cho tới khi `status` là `succeeded` hoặc
 | `result_status` | chuỗi | `available`, `fallback` hoặc `unavailable` của sản phẩm trong lượt phục vụ. |
 | `warnings` | mảng mã | Ví dụ `short_history`, `alpha_clamped`, `missing_stockout_signal`, `insufficient_forecast_data`. Danh sách đầy đủ do `fresyn_ml` định nghĩa. |
 | `assumptions` | đối tượng | Nói rõ những quy tắc **chưa** được áp dụng, để giao diện hiển thị trung thực. |
+
+### 4.4a. Đơn nhập cho cả cửa hàng
+
+`GET /api/v1/recommendations` (thêm ngày 13/11/2026)
+
+Trả gợi ý của mọi mặt hàng trong cặp dataset/run đang phục vụ, **chỉ theo chi phí đã lưu** (không có tham số xem thử). Giao diện dùng cho bảng "Đơn nhập" và để in hoặc xuất CSV; xem [Giao diện người dùng, mục 4.6](Giao-dien-nguoi-dung.md).
+
+```json
+{
+  "dataset_id": 3,
+  "run_id": 7,
+  "target_date": "2026-11-12",
+  "assumptions": { "carryover_stock": "not_applied", "pack_rounding": "not_applied", "delivery": "before_opening" },
+  "items": [
+    {
+      "product_id": 12, "product_code": "CA-CHUA", "name": "Cà chua", "unit": "kg",
+      "costs": { "c_d": 2000, "c_t": 6000 }, "alpha": 0.75, "recommended_qty": 40.0,
+      "method": "lightgbm_quantile", "result_status": "available", "warnings": []
+    },
+    {
+      "product_id": 13, "product_code": "RAU-MUONG", "name": null, "unit": "bó",
+      "costs": null, "alpha": null, "recommended_qty": null,
+      "method": "moving_average_7", "result_status": "available", "warnings": []
+    }
+  ]
+}
+```
+
+- Mỗi dòng bằng đúng kết quả của `GET /api/v1/products/{id}/recommendation` không có `c_d`, `c_t` (cùng logic C trong `fresyn_ml`). Khác biệt duy nhất là không trả dãy phân vị.
+- Chưa lưu chi phí: `costs`, `alpha`, `recommended_qty` là `null`, `method` vẫn cho biết dự báo đã có. `unavailable`: `method` là `null`.
+- Sắp theo mã hàng. Lỗi dùng cùng mã như `GET /api/v1/products` (`not_found`, `run_not_ready`, `run_failed`).
+
 
 Yêu cầu này phải trả nhanh: chỉ đọc dãy phân vị đã lưu và gọi mô-đun C.
 

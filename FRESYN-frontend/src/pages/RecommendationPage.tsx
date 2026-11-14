@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCosts, getRecommendation, putCosts, type CostInput, type ProductRecommendation } from "../api";
+import {
+  getCosts,
+  getRecommendation,
+  getStoreRecommendations,
+  putCosts,
+  type CostInput,
+  type ProductRecommendation,
+} from "../api";
 import CostField from "../components/CostField";
 import Notice from "../components/Notice";
 import QuantileStrip from "../components/QuantileStrip";
 import { EmptyState, ErrorState, LoadingBlock, errorMessage } from "../components/StateBlocks";
 import WarningList from "../components/WarningList";
-import { parseCostPair, sameCosts } from "../lib/costs";
+import { parseCostPair, pickCostTargets, sameCosts } from "../lib/costs";
 import { formatCost, formatDate, formatNumber, formatQuantity, formatShare, formatRatio, formatUnit, isNormalizedUnit } from "../lib/format";
 import { methodLabel } from "../lib/labels";
-import { sameScope, scopeKey, useScopeMismatch } from "../lib/scope";
+import { STORE_RECOMMENDATIONS_KEY, sameScope, scopeKey, useScopeMismatch } from "../lib/scope";
+import { PartialSaveError, useApplyCosts } from "../lib/useApplyCosts";
 import { useProductContext } from "./ProductLayout";
 
 const PREVIEW_DEBOUNCE_MS = 400;
@@ -60,6 +69,13 @@ export default function RecommendationPage() {
   // Chỉ giữ kết quả cùng dataset/run với danh sách đang hiển thị: kết quả lệch lượt không bao giờ được dùng lại.
   if (recommendation.data && sameScope(scope, recommendation.data)) lastGood.current = recommendation.data;
 
+  // Mặt hàng khác cùng đơn vị mà chưa có chi phí: mời áp cặp chi phí vừa lưu cho chúng (dùng chung bộ nhớ đệm với Đơn nhập).
+  const storeOrder = useQuery({
+    queryKey: STORE_RECOMMENDATIONS_KEY,
+    queryFn: ({ signal }) => getStoreRecommendations({ signal }),
+  });
+  const applyCosts = useApplyCosts();
+
   const save = useMutation({
     mutationFn: (pair: CostInput) => putCosts(productId, pair),
     onSuccess: async (result) => {
@@ -70,6 +86,7 @@ export default function RecommendationPage() {
       await Promise.all([
         queryClient.resetQueries({ queryKey: savedKey, exact: true }),
         queryClient.invalidateQueries({ queryKey: costsKey }),
+        queryClient.invalidateQueries({ queryKey: STORE_RECOMMENDATIONS_KEY }),
       ]);
     },
   });
@@ -121,6 +138,9 @@ export default function RecommendationPage() {
   const dimmed = updating || failed || formInvalid;
   const canSave = typed !== null && !sameCosts(typed, saved) && !save.isPending;
   const costSuffix = isNormalizedUnit(unit) ? "/ đơn vị" : `đ / ${unit}`;
+  const others = saved
+    ? pickCostTargets(storeOrder.data?.items ?? [], unit, false).filter((item) => item.product_id !== productId)
+    : [];
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
@@ -226,6 +246,41 @@ export default function RecommendationPage() {
             </p>
           )}
         </div>
+
+        {/* Chỉ khi hai ô đang hiện đúng là cặp đã lưu: lời mời áp cặp đã lưu, không phải số đang gõ. */}
+        {saved && draft === null && (others.length > 0 || applyCosts.mutation.isSuccess || applyCosts.mutation.isError) && (
+          <div className="border-t-[0.5px] border-separator pt-4" role="status" aria-live="polite">
+            {others.length > 0 && !applyCosts.mutation.isPending && (
+              <>
+                <p className="t-subhead">
+                  Còn <strong>{formatNumber(others.length)}</strong> mặt hàng tính theo {formatUnit(unit)} chưa có chi phí.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-tinted btn-sm mt-2"
+                  onClick={() => applyCosts.mutation.mutate({ productIds: others.map((item) => item.product_id), costs: saved })}
+                >
+                  Dùng cặp chi phí này cho {formatNumber(others.length)} mặt hàng
+                </button>
+              </>
+            )}
+            {applyCosts.mutation.isPending && applyCosts.progress && (
+              <p className="t-subhead">
+                Đang lưu chi phí {formatNumber(applyCosts.progress.done)}/{formatNumber(applyCosts.progress.total)}…
+              </p>
+            )}
+            {applyCosts.mutation.isSuccess && others.length === 0 && (
+              <p className="t-subhead">Đã đặt cặp chi phí này cho các mặt hàng còn lại. <Link to="/don-nhap" className="text-tint hover:underline">Xem đơn nhập</Link></p>
+            )}
+            {applyCosts.mutation.isError && (
+              <p className="field-error">
+                {applyCosts.mutation.error instanceof PartialSaveError
+                  ? `Mới lưu ${formatNumber(applyCosts.mutation.error.saved)}/${formatNumber(applyCosts.mutation.error.total)} mặt hàng: ${errorMessage(applyCosts.mutation.error.reason)}`
+                  : errorMessage(applyCosts.mutation.error)}
+              </p>
+            )}
+          </div>
+        )}
       </form>
 
       <WarningList warnings={data.warnings} />

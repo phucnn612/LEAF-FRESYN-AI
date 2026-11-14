@@ -29,3 +29,21 @@ export function parseCostPair(rawDu: string, rawThieu: string): CostInput | null
 export function sameCosts(a: CostInput | null | undefined, b: CostInput | null | undefined): boolean {
   return !!a && !!b && a.c_d === b.c_d && a.c_t === b.c_t;
 }
+
+/** Dòng nào của đơn nhập cần cho việc chọn mặt hàng áp chi phí chung. */
+export interface CostTargetCandidate {
+  product_id: number;
+  unit: string;
+  costs: unknown;
+  result_status: string;
+}
+
+/**
+ * Mặt hàng sẽ nhận cặp chi phí chung: cùng một đơn vị bán (đ/kg khác đ/bó), đã có dự báo (mặt hàng chưa đủ
+ * dữ liệu không có gì để tính), và mặc định chỉ những mặt hàng chưa có chi phí. `overwrite` mới ghi đè chi phí đã đặt.
+ */
+export function pickCostTargets<T extends CostTargetCandidate>(items: T[], unit: string, overwrite: boolean): T[] {
+  return items.filter(
+    (item) => item.unit === unit && item.result_status !== "unavailable" && (overwrite || item.costs === null),
+  );
+}

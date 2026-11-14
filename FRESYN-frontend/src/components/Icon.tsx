@@ -13,6 +13,8 @@ const PATHS = {
   arrowRight: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
   check: <path d="M5 13l4 4L19 7" />,
   chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-4 4" /></>,
+  print: <><path d="M7 8V3.5h10V8" /><path d="M7 17H4.5V9h15v8H17" /><path d="M7 14h10v6.5H7z" /></>,
+  download: <><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></>,
 } as const;
 
 export type IconName = keyof typeof PATHS;

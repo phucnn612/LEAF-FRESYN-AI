@@ -116,3 +116,24 @@ class ProductRecommendation(BaseModel):
     result_status: Literal["available", "fallback", "unavailable"]
     warnings: list[str]
     assumptions: Assumptions
+
+
+class StoreRecommendationItem(BaseModel):
+    product_id: int
+    product_code: str
+    name: str | None
+    unit: str
+    costs: Costs | None
+    alpha: float | None
+    recommended_qty: JsonDecimal | None
+    method: str | None
+    result_status: Literal["available", "fallback", "unavailable"]
+    warnings: list[str]
+
+
+class StoreRecommendations(BaseModel):
+    dataset_id: int
+    run_id: int
+    target_date: date
+    assumptions: Assumptions
+    items: list[StoreRecommendationItem]
