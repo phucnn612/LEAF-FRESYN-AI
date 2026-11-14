@@ -59,7 +59,7 @@ Cách cài đặt, chạy và đóng góp vào dự án.
 
 - [Cài đặt môi trường](05-Huong-dan/Cai-dat-moi-truong.md): cài backend và phần học máy, kèm lỗi thường gặp.
 - [Chạy dự án](05-Huong-dan/Chay-du-an.md): lệnh chạy backend, kiểm thử và script khảo sát, kèm lệnh nào đã kiểm chứng.
-- [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): cách đặt tên nhánh, viết commit, mở PR và rà soát.
+- [Quy ước đóng góp](05-Huong-dan/Quy-uoc-dong-gop.md): quy tắc Git cho người và AI agent: chuẩn bị nhánh, commit, push, mở PR, rà soát và gộp.
 - [Hướng dẫn sử dụng](05-Huong-dan/Huong-dan-su-dung.md): dành cho chủ cửa hàng dùng ứng dụng: chuẩn bị tệp, nhập dữ liệu, xem gợi ý và phân tích hết hàng.
 
 ## 06. Lộ trình

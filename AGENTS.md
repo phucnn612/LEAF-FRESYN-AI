@@ -65,6 +65,16 @@ Tiêu chí cụ thể giúp bạn tự kiểm tra và tiếp tục. Tiêu chí m
 
 Hướng dẫn này có hiệu quả khi diff ít thay đổi thừa, ít phải viết lại do làm quá phức tạp và các câu hỏi được đặt trước khi triển khai.
 
+## Quy tắc Git
+
+Nguồn quy tắc duy nhất: [Quy ước đóng góp](docs/05-Huong-dan/Quy-uoc-dong-gop.md). Mục 10 ở đó dành riêng cho AI agent. Tóm tắt:
+
+- Trước khi sửa: `git status -sb`, `git fetch --prune origin`. Nhánh nền là `origin/main`. Nhánh đã gộp (upstream `gone`) thì tạo nhánh mới, không làm tiếp.
+- Không đụng tới thay đổi không rõ của ai. Cần tách việc thì dùng `git worktree`.
+- Nhánh `<loại>/<mô-tả>`, commit `<loại>(<phạm vi>): <mô tả>`. Stage theo tệp, không `git add -A`.
+- Chỉ commit, push, mở PR, gộp khi người dùng yêu cầu đúng bước đó. Không push lên `main`, không `--force`, không xóa nhánh remote hay tag, không đổi cài đặt GitHub, không dùng `gh pr merge --admin`.
+- Báo cáo nhánh, commit, kiểm tra ở máy, trạng thái push, PR và CI trên GitHub, tách riêng phần ở máy với phần CI.
+
 ## Tra cứu tài liệu theo nhiệm vụ
 
 Khi nhận việc trong dự án, tự xác định phần nào của tài liệu có thể ảnh hưởng đến kết quả. Với việc liên quan đến thiết kế, nghiệp vụ, dữ liệu hoặc lộ trình, đọc các mục liên quan trước khi sửa. Nếu yêu cầu đã nêu đúng tệp hoặc mục, bắt đầu từ đó. Với việc đơn giản như sửa chính tả, chỉ mở tệp cần sửa và phần ngữ cảnh xung quanh.
