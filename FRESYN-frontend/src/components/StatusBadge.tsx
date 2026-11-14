@@ -20,7 +20,7 @@ const BADGE_STYLES: Record<ResultStatus, { container: string; dot: string }> = {
 export default function StatusBadge({ status }: { status: ResultStatus }) {
   const { container, dot } = BADGE_STYLES[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium border ${container}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${container}`}>
       <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
       {RESULT_STATUS_LABEL[status]}
     </span>

@@ -42,7 +42,7 @@ export default function Notice({
   const { icon, container, iconColor } = TONE_STYLES[tone];
   return (
     <div
-      className={`flex gap-3 rounded-md border p-3.5 ${container}`}
+      className={`flex gap-3 rounded-[var(--radius-md)] border p-4 ${container}`}
       role={live ? (tone === "error" ? "alert" : "status") : undefined}
     >
       <Icon name={icon} size={20} className={`mt-0.5 shrink-0 ${iconColor}`} />

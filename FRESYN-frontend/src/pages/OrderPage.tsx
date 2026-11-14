@@ -6,7 +6,6 @@ import BulkCostsPanel from "../components/BulkCostsPanel";
 import Icon from "../components/Icon";
 import Notice from "../components/Notice";
 import { EmptyState, ErrorState, LoadingBlock, isNoDataError } from "../components/StateBlocks";
-import StatusBadge from "../components/StatusBadge";
 import { downloadTextFile } from "../lib/file";
 import { formatCost, formatDate, formatNumber, formatUnit, isNormalizedUnit } from "../lib/format";
 import { buildOrderCsv, orderCsvFileName } from "../lib/orderCsv";
@@ -130,61 +129,53 @@ function OrderList({ data }: { data: StoreRecommendations }) {
 
       <BulkCostsPanel items={data.items} />
 
-      <div className="no-print flex flex-wrap items-center gap-3">
-        <div
-          role="group"
-          aria-label="Lọc đơn nhập"
-          className="inline-flex gap-1 rounded-md border border-separator bg-fill/70 p-0.5"
-        >
-          {FILTERS.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={`t-subhead inline-flex min-h-[var(--hit)] items-center rounded px-3 transition-colors ${
-                filter === key
-                  ? "bg-surface font-semibold text-label-accent shadow-xs border border-separator"
-                  : "text-label-secondary hover:text-label-accent"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label htmlFor={searchId} className="search min-w-[12rem] flex-1">
-          <Icon name="search" size={18} />
-          <span className="sr-only">Tìm theo tên hoặc mã</span>
-          <input
-            id={searchId}
-            type="search"
-            placeholder="Tìm theo tên hoặc mã"
-            autoComplete="off"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
-        <div className="flex gap-2">
-          <button type="button" className="btn btn-gray gap-2" onClick={() => window.print()}>
-            <Icon name="print" size={18} />
-            In đơn nhập
-          </button>
-          <button
-            type="button"
-            className="btn btn-filled gap-2"
-            disabled={counts.ready === 0}
-            onClick={() => downloadTextFile(orderCsvFileName(data.target_date), buildOrderCsv(data))}
+      <div className="no-print space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            role="group"
+            aria-label="Lọc đơn nhập"
+            className="segmented w-full sm:w-auto max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>button]:text-[13px]"
           >
-            <Icon name="download" size={18} />
-            Tải CSV
-          </button>
+            {FILTERS.map(({ key, label }) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <label htmlFor={searchId} className="search min-w-[12rem] flex-1">
+            <Icon name="search" size={18} />
+            <span className="sr-only">Tìm theo tên hoặc mã</span>
+            <input
+              id={searchId}
+              type="search"
+              placeholder="Tìm theo tên hoặc mã"
+              autoComplete="off"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-gray" onClick={() => window.print()}>
+              <Icon name="print" size={18} />
+              In đơn
+            </button>
+            <button
+              type="button"
+              className="btn btn-filled"
+              disabled={counts.ready === 0}
+              onClick={() => downloadTextFile(orderCsvFileName(data.target_date), buildOrderCsv(data))}
+            >
+              <Icon name="download" size={18} />
+              Tải CSV
+            </button>
+          </div>
         </div>
+        {counts.ready < data.items.length && (
+          <p className="t-footnote text-right text-label-secondary">
+            Tệp CSV chỉ gồm {formatNumber(counts.ready)} mặt hàng đã có mức nên có.
+          </p>
+        )}
       </div>
-      {counts.ready < data.items.length && (
-        <p className="no-print t-footnote -mt-3 text-label-secondary">
-          Tệp CSV chỉ gồm {formatNumber(counts.ready)} mặt hàng đã có mức nên có.
-        </p>
-      )}
 
       {(filter !== "all" || search.trim()) && (
         <p className="print-only t-footnote">
@@ -211,25 +202,26 @@ function OrderList({ data }: { data: StoreRecommendations }) {
                 <caption className="sr-only">Mức hàng nên có của từng mặt hàng</caption>
                 <thead className="t-footnote text-label-secondary">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-normal">Mặt hàng</th>
-                    <th scope="col" className="px-4 py-3 text-right font-normal">Mức nên có</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Cách tính</th>
-                    <th scope="col" className="px-4 py-3 font-normal">Chi phí</th>
-                    <th scope="col" className="no-print px-4 py-3 font-normal"><span className="sr-only">Chi tiết</span></th>
+                    <th scope="col" className="px-5 pb-3 pt-4 font-medium">Mặt hàng</th>
+                    <th scope="col" className="px-5 pb-3 pt-4 text-right font-medium">Mức nên có</th>
+                    <th scope="col" className="px-5 pb-3 pt-4 font-medium">Chi phí</th>
+                    <th scope="col" className="no-print px-5 pb-3 pt-4 font-medium"><span className="sr-only">Chi tiết</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {visible.map((item) => (
-                    <tr key={item.product_id} className="border-t-[0.5px] border-separator">
-                      <td className="px-4 py-3">
+                    <tr key={item.product_id} className="border-t border-separator transition-colors hover:bg-fill-hover">
+                      <td className="px-5 py-3.5">
                         <span className="block break-words font-semibold text-label-accent">{nameOf(item)}</span>
                         {item.name && <span className="t-footnote font-mono text-label-secondary">{item.product_code}</span>}
                       </td>
-                      <td className="px-4 py-3 text-right"><Quantity item={item} /></td>
-                      <td className="px-4 py-3"><StatusBadge status={item.result_status} /></td>
-                      <td className="tabular px-4 py-3 text-label-secondary"><Costs item={item} /></td>
-                      <td className="no-print px-4 py-3 text-right">
-                        <Link to={detailPath(item)} className="inline-flex min-h-[var(--hit)] items-center gap-1 font-semibold text-tint hover:underline">
+                      <td className="px-5 py-3.5 text-right"><Quantity item={item} /></td>
+                      <td className="tabular px-5 py-3.5 text-label-secondary"><Costs item={item} /></td>
+                      <td className="no-print px-3 py-3.5 text-right">
+                        <Link
+                          to={detailPath(item)}
+                          className="inline-flex min-h-[var(--hit)] items-center gap-0.5 rounded-full px-3 font-medium text-tint hover:bg-fill-secondary hover:no-underline"
+                        >
                           Chi tiết<Icon name="chevron" size={14} />
                         </Link>
                       </td>
@@ -246,7 +238,6 @@ function OrderList({ data }: { data: StoreRecommendations }) {
                     <span className="min-w-0 flex-1 space-y-1.5">
                       <span className="block break-words font-semibold text-label-accent">{nameOf(item)}</span>
                       <span className="t-footnote tabular flex flex-wrap items-center gap-x-2 gap-y-1 text-label-secondary">
-                        <StatusBadge status={item.result_status} />
                         <Costs item={item} />
                       </span>
                     </span>
@@ -273,7 +264,7 @@ function Quantity({ item }: { item: StoreRecommendationItem }) {
   if (item.recommended_qty !== null) {
     return (
       <span className="tabular">
-        <span className="text-xl font-bold text-label-accent">{formatNumber(item.recommended_qty)}</span>{" "}
+        <span className="t-title-3 font-semibold text-label-accent">{formatNumber(item.recommended_qty)}</span>{" "}
         <span className="text-sm text-label-secondary">{formatUnit(item.unit)}</span>
       </span>
     );
@@ -308,9 +299,11 @@ function Assumptions({ data }: { data: StoreRecommendations }) {
 
 function Stat({ label, value, attention = false }: { label: string; value: number; attention?: boolean }) {
   return (
-    <div className="rounded-[var(--radius-md)] bg-[var(--fill-quaternary)] px-3 py-2.5">
+    <div className="rounded-[var(--radius-lg)] border border-separator bg-surface-elevated px-4 py-4 sm:px-5">
       <dt className="t-footnote text-label-secondary">{label}</dt>
-      <dd className={`t-title-2 t-strong tabular mt-0.5 ${attention ? "text-warning" : ""}`}>{formatNumber(value)}</dd>
+      <dd className={`tabular mt-1 text-[1.75rem] font-semibold leading-tight sm:text-[2rem] ${attention ? "text-warning" : "text-label-accent"}`}>
+        {formatNumber(value)}
+      </dd>
     </div>
   );
 }

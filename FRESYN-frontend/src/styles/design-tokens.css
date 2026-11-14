@@ -42,9 +42,9 @@
 
   --ls-caption: 0; --ls-body: 0; --ls-title: -0.015em; --ls-display: -0.025em;
 
-  /* ---------- Hình khối (Notion: góc bo tinh tế 4px - 10px) ---------- */
-  --radius-xs: 4px;  --radius-sm: 6px; --radius-md: 8px;
-  --radius-lg: 10px; --radius-xl: 12px; --radius-capsule: 6px;
+  /* ---------- Hình khối (HIG: bo đồng tâm, điều khiển chạm là capsule) ---------- */
+  --radius-xs: 6px;  --radius-sm: 10px; --radius-md: 14px;
+  --radius-lg: 20px; --radius-xl: 28px; --radius-capsule: 999px;
 
   /* ---------- Khoảng cách ---------- */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
@@ -186,28 +186,30 @@ a:hover { text-decoration: underline; }
 /* ---------- Nút (Academic Tech Minimalism: dứt khoát, thanh lịch) ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: var(--hit); padding: 0 var(--space-4);
-  border: 1px solid transparent; border-radius: var(--radius-sm);
+  min-height: var(--hit); padding: 0 var(--space-5);
+  border: 1px solid transparent; border-radius: var(--radius-capsule);
   font: var(--fw-medium) var(--fs-subhead)/1 var(--font-text); letter-spacing: var(--ls-body);
   white-space: nowrap; cursor: pointer; text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: all var(--dur-fast) var(--ease-standard);
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-spring);
 }
 .btn:hover { text-decoration: none; }
-.btn:active { transform: translateY(1px); }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
-.btn-filled { background: var(--tint-fill); border-color: var(--tint-fill); color: var(--on-tint); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.08); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+.btn-filled { background: var(--tint-fill); border-color: var(--tint-fill); color: var(--on-tint); }
 .btn-filled:hover { background: var(--tint-fill-hover); border-color: var(--tint-fill-hover); }
-.btn-tinted { background: var(--fill); border-color: var(--accent-line); color: var(--label-accent); font-weight: var(--fw-semibold); }
-.btn-tinted:hover { background: var(--fill-active); border-color: var(--tint); }
-.btn-gray { background: var(--bg-elevated); border-color: var(--separator); color: var(--label); box-shadow: 0 1px 2px rgba(20, 45, 39, 0.03); }
-.btn-gray:hover { background: var(--fill); border-color: var(--accent-line); color: var(--label-accent); }
-.btn-plain { background: transparent; color: var(--tint); padding: 0 var(--space-2); }
-.btn-plain:hover { background: var(--fill); }
-.btn-destructive { background: var(--danger-soft); border-color: var(--danger-line); color: var(--red-text); }
+.btn-tinted { background: var(--fill-active); color: var(--label-accent); font-weight: var(--fw-semibold); }
+.btn-tinted:hover { background: var(--accent-line); }
+.btn-gray { background: var(--fill-secondary); color: var(--label); }
+.btn-gray:hover { background: var(--fill-active); color: var(--label-accent); }
+.btn-plain { background: transparent; color: var(--tint); padding: 0 var(--space-3); }
+.btn-plain:hover { background: var(--fill-secondary); }
+.btn-destructive { background: var(--danger-soft); color: var(--red-text); }
 .btn-destructive:hover { background: var(--danger-line); }
-.btn-pill { font-weight: var(--fw-regular); padding: 0 18px; }
-.btn-sm { min-height: 32px; padding: 0 var(--space-3); font-size: var(--fs-footnote); border-radius: var(--radius-xs); }
+.btn-pill { font-weight: var(--fw-regular); padding: 0 22px; }
+.btn-lg { min-height: 50px; padding: 0 var(--space-6); font-size: var(--fs-headline); }
+.btn-sm { min-height: 32px; padding: 0 var(--space-4); font-size: var(--fs-footnote); }
 @media (pointer: coarse) { .btn-sm { min-height: var(--hit); } }   /* nút nhỏ vẫn đủ vùng chạm trên màn hình cảm ứng */
 
 /* ---------- Trợ năng: người dùng yêu cầu giảm hiệu ứng ---------- */

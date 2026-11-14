@@ -66,27 +66,22 @@ export default function ProductsPage() {
         </p>
       </header>
 
-      {/* Dải tóm tắt bộ dữ liệu đang hoạt động — Giúp màn hình không bị trống rỗng khi ít sản phẩm */}
+      {/* Bộ dữ liệu đang dùng: một hàng thông tin gọn, hành động đổi tệp ở cuối hàng */}
       {active.data && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-separator/80 bg-surface px-4 py-3 text-xs text-label-secondary shadow-2xs motion-card">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="flex size-2 rounded-full bg-tint shrink-0" />
-            <span className="font-semibold text-label-accent truncate">
-              {active.data.file_name}
-            </span>
-            <span className="text-separator hidden sm:inline">·</span>
-            <span className="tabular hidden sm:inline">
-              {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng quan sát
-            </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-lg)] border border-separator bg-surface-elevated py-2 pl-3 pr-2">
+          <span className="row-icon">
+            <Icon name="document" size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="t-subhead truncate font-semibold text-label-accent">{active.data.file_name}</p>
+            <p className="t-footnote tabular text-label-secondary">
+              {formatNumber(active.data.summary.products)} mặt hàng · {formatNumber(active.data.summary.rows)} dòng ·{" "}
+              {formatDate(active.data.summary.date_min)} – {formatDate(active.data.summary.date_max)}
+            </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="tabular text-xs text-label-secondary">
-              {formatDate(active.data.summary.date_min)} — {formatDate(active.data.summary.date_max)}
-            </span>
-            <Link to="/tai-du-lieu" className="inline-flex min-h-[var(--hit)] items-center text-xs font-semibold text-tint hover:underline">
-              Đổi tệp CSV
-            </Link>
-          </div>
+          <Link to="/tai-du-lieu" className="btn btn-plain btn-sm">
+            Đổi tệp CSV
+          </Link>
         </div>
       )}
 
@@ -119,7 +114,7 @@ export default function ProductsPage() {
               <label htmlFor={sortId} className="t-subhead text-label-secondary">Sắp xếp</label>
               <select
                 id={sortId}
-                className="field w-auto pr-8 cursor-pointer"
+                className="field w-auto cursor-pointer rounded-full pr-8"
                 value={sortKey}
                 onChange={(event) => setSortKey(event.target.value as SortKey)}
               >
@@ -142,7 +137,7 @@ export default function ProductsPage() {
                 <p className="t-subhead mt-1 text-label-secondary">Thử tìm bằng mã hàng hoặc một phần của tên.</p>
               </div>
             ) : (
-              <ul className="list shadow-2xs">
+              <ul className="list">
                 {visible.map((product) => (
                   <li key={product.product_id}>
                     <ProductRow product={product} />
@@ -159,32 +154,41 @@ export default function ProductsPage() {
 
 function ProductRow({ product }: { product: ProductSummary }) {
   return (
-    <Link
-      to={`/san-pham/${product.product_id}/goi-y`}
-      className="row group hover:bg-fill-hover transition-all duration-200 py-3.5"
-    >
+    <Link to={`/san-pham/${product.product_id}/goi-y`} className="row group py-3 [--inset:64px]">
+      {/* Chữ cái đầu của tên giúp dò danh sách dài nhanh hơn, như danh bạ. */}
+      <span className="row-icon" aria-hidden="true">
+        {displayName(product).trim().charAt(0).toLocaleUpperCase("vi")}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="text-base font-semibold block break-words text-label-accent group-hover:text-tint transition-colors">
-          {displayName(product)}
-        </span>
-        <span className="t-footnote tabular flex flex-wrap items-center gap-1.5 text-label-secondary mt-1 text-sm">
-          {product.name && <span className="font-mono text-label-secondary">{product.product_code} ·</span>}
-          <span className="inline-flex items-center rounded bg-fill px-2 py-0.5 text-xs font-semibold text-tint">
-            {formatUnit(product.unit)}
-          </span>
+        <span className="t-headline block break-words text-label-accent">{displayName(product)}</span>
+        <span className="t-footnote tabular mt-0.5 flex flex-wrap items-center gap-x-1.5 text-label-secondary">
+          {product.name && <span className="font-mono">{product.product_code}</span>}
+          {product.name && <span aria-hidden="true">·</span>}
+          <span>{formatUnit(product.unit)}</span>
+          <span aria-hidden="true">·</span>
           <span>
-            {formatNumber(product.observed_days)} ngày ({formatDate(product.date_min)} đến {formatDate(product.date_max)})
+            {formatNumber(product.observed_days)} ngày, {formatDate(product.date_min)} – {formatDate(product.date_max)}
           </span>
+        </span>
+        {/* Điện thoại: nhãn trạng thái xuống dòng dưới tên để tên hàng còn đủ chỗ. */}
+        <span className="mt-1.5 block sm:hidden">
+          <StatusBadge status={product.result_status} />
         </span>
       </span>
-      <StatusBadge status={product.result_status} />
       {product.warnings.length > 0 && (
         <span className="inline-flex text-warning" title={`${product.warnings.length} lưu ý về dữ liệu`}>
           <Icon name="warning" size={18} />
           <span className="sr-only">Có {product.warnings.length} lưu ý về dữ liệu</span>
         </span>
       )}
-      <Icon name="chevron" size={16} className="text-label-tertiary group-hover:text-tint group-hover:translate-x-1 transition-all duration-200" />
+      <span className="hidden sm:inline-flex">
+        <StatusBadge status={product.result_status} />
+      </span>
+      <Icon
+        name="chevron"
+        size={16}
+        className="text-label-tertiary transition-transform duration-200 group-hover:translate-x-0.5"
+      />
     </Link>
   );
 }
