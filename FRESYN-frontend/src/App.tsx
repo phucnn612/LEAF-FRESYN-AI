@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { USE_FIXTURES } from "./config";
 import { LoadingBlock } from "./components/StateBlocks";
 import HomePage from "./pages/HomePage";
@@ -33,12 +33,12 @@ function Layout() {
   const isHome = location.pathname === "/";
 
   return (
-    <div className="min-h-screen bg-surface text-label flex flex-col">
-      {/* Thanh điều hướng tối giản bám sát thiết kế: Nền ivory, logo FRESYN, active tab sage, nút Bắt đầu forest green */}
-      <header className="no-print sticky top-0 z-40 w-full border-b border-tint/15 bg-surface/90 backdrop-blur-md transition-shadow">
-        <div className="page-container flex h-14 sm:h-16 items-center justify-between">
+    <div className="min-h-screen bg-surface text-label flex flex-col pt-14 sm:pt-16 print:pt-0">
+      {/* Thanh điều hướng cố định: nền ivory, logo FRESYN, active tab sage */}
+      <header className="no-print fixed inset-x-0 top-0 z-40 w-full border-b border-tint/15 bg-surface/90 backdrop-blur-md transition-shadow">
+        <div className="page-container flex h-14 sm:h-16 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
           {/* Logo FRESYN bên trái */}
-          <NavLink to="/" className="flex min-h-[var(--hit)] items-center gap-2.5 hover:no-underline group">
+          <NavLink to="/" className="flex min-h-[var(--hit)] items-center gap-2.5 hover:no-underline group justify-self-start">
             <div className="flex size-7 sm:size-8 items-center justify-center rounded-lg bg-tint-fill text-xs sm:text-sm font-bold text-white shadow-xs transition-transform group-hover:scale-105">
               F
             </div>
@@ -55,15 +55,6 @@ function Layout() {
             <NavLink to="/san-pham" className={navClass}>Sản phẩm</NavLink>
           </nav>
 
-          {/* Lời mời bắt đầu chỉ ở trang chủ; trang ứng dụng đã có hành động chính riêng */}
-          {isHome && (
-            <Link
-              to="/tai-du-lieu"
-              className="inline-flex items-center justify-center min-h-[var(--hit)] px-5 bg-tint-fill hover:bg-tint-fill-hover text-white rounded-lg text-xs sm:text-sm font-medium shadow-xs transition-colors hover:no-underline"
-            >
-              Bắt đầu
-            </Link>
-          )}
         </div>
       </header>
 
