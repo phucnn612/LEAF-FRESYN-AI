@@ -1,7 +1,9 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { USE_FIXTURES } from "./config";
 import { LoadingBlock } from "./components/StateBlocks";
+import Icon from "./components/Icon";
+import FresynHeroLogo from "./components/FresynHeroLogo";
 import HomePage from "./pages/HomePage";
 import UploadPage from "./pages/UploadPage";
 import ProductsPage from "./pages/ProductsPage";
@@ -31,6 +33,29 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
 function Layout() {
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const [theme, setTheme] = useState<"light" | "dark">(
+    () => document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try { window.localStorage.setItem("fresyn-theme", next); } catch { /* Vẫn đổi theme cho tab hiện tại. */ }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("theme")) {
+      url.searchParams.delete("theme");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-surface text-label flex flex-col pt-14 sm:pt-16 print:pt-0">
@@ -39,9 +64,7 @@ function Layout() {
         <div className="page-container flex h-14 sm:h-16 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
           {/* Logo FRESYN bên trái */}
           <NavLink to="/" className="flex min-h-[var(--hit)] items-center gap-2.5 hover:no-underline group justify-self-start">
-            <div className="flex size-7 sm:size-8 items-center justify-center rounded-lg bg-tint-fill text-xs sm:text-sm font-bold text-white shadow-xs transition-transform group-hover:scale-105">
-              F
-            </div>
+            <FresynHeroLogo markOnly className="h-9 w-11 shrink-0 transition-transform group-hover:scale-105 sm:h-10 sm:w-12" />
             <span className="font-bold text-base sm:text-lg tracking-tight text-label-accent">
               FRESYN
             </span>
@@ -55,6 +78,15 @@ function Layout() {
             <NavLink to="/san-pham" className={navClass}>Sản phẩm</NavLink>
           </nav>
 
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Bật chế độ sáng" : "Bật chế độ tối"}
+            title={theme === "dark" ? "Chế độ sáng" : "Chế độ tối"}
+            className="inline-flex size-11 items-center justify-center justify-self-end rounded-xl border border-accent-line bg-fill text-label-accent transition-colors hover:bg-fill-active"
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={20} />
+          </button>
         </div>
       </header>
 

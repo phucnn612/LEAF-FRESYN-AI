@@ -15,6 +15,8 @@ const PATHS = {
   chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-4 4" /></>,
   print: <><path d="M7 8V3.5h10V8" /><path d="M7 17H4.5V9h15v8H17" /><path d="M7 14h10v6.5H7z" /></>,
   download: <><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></>,
+  moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;
