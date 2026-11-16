@@ -95,6 +95,16 @@ Tài liệu nộp cho AI in Economics 2026.
 - [Nội dung slide](07-Cuoc-thi/Noi-dung-slide.md): nội dung từng slide. Tạm để trống.
 - [Kịch bản video](07-Cuoc-thi/Kich-ban-video.md): phân cảnh và lời. Tạm để trống.
 
+## 08. MVP+ (đề xuất, chưa phê duyệt)
+
+- [Mục lục MVP+](08-MVP-plus/README.md): hiện trạng, đích đến, các tài liệu thiết kế và quyết định cần duyệt.
+- [Gap analysis](08-MVP-plus/Gap-analysis.md): bằng chứng repo, phần tái sử dụng, điểm lệch và rủi ro.
+- [Yêu cầu chức năng và API](08-MVP-plus/Yeu-cau-chuc-nang.md): luồng nghiệp vụ, trạng thái, validation, capability và 15 tình huống nghiệm thu.
+- [Kiến trúc dữ liệu](08-MVP-plus/Kien-truc-du-lieu.md): canonical facts, ERD đề xuất, chống trùng và migration an toàn.
+- [Thiết kế AI](08-MVP-plus/Thiet-ke-AI.md): rule-based mapping, xác nhận của người dùng, điều kiện dùng LLM và nối với ML hiện tại.
+- [Lộ trình P1–P7](08-MVP-plus/Lo-trinh-phat-trien.md): phụ thuộc, đầu ra, tiêu chí chuyển phase và rủi ro.
+- [Design Review Phase 02](08-MVP-plus/Design-review-Phase-02.md) và [Resolution Tracking](08-MVP-plus/Resolution-tracking.md): 12 findings, phương án xử lý và điều kiện phê duyệt trước implementation.
+
 ## 99. Ghi chú
 
 - [Tài liệu tham khảo](99-Ghi-chu/Tai-lieu-tham-khao.md): bài báo, bộ dữ liệu và nguồn đã dẫn.
