@@ -1,6 +1,6 @@
 # Lộ trình triển khai MVP+ P1–P7 (đề xuất)
 
-> Chưa bắt đầu implementation. P1–P7 là **mã riêng của MVP+**, tránh nhầm Phase 1–7 của [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md). Phần khảo sát/tài liệu trong lượt hiện tại tạo đầu vào cho P1/P2, không tự đánh dấu các phase là hoàn thành. Điều kiện chung: giữ kiểm thử hồi quy CSV 0.1, không ghi dữ liệu thật lên hệ thống công khai chưa có kiểm soát truy cập. Đối chiếu [Phase 10–13](../06-Lo-trinh/Giai-doan-mo-rong.md) khi nhóm sắp lịch.
+> **P1 đang làm** từ 17/11/2026 theo [Nhật ký quyết định](Quyet-dinh-MVP-plus.md): fixture mô phỏng thay cho file POS thật (QM-02), nên tiêu chí "fixture do người phụ trách xác nhận" được hiểu là nhóm duyệt ground truth của [đặc tả fixture P1](Fixture-P1.md). Chưa bắt đầu implementation P2–P7. P1–P7 là **mã riêng của MVP+**, tránh nhầm Phase 1–7 của [Kế hoạch MVP](../06-Lo-trinh/Ke-hoach-MVP.md). Phần khảo sát/tài liệu trong lượt hiện tại tạo đầu vào cho P1/P2, không tự đánh dấu các phase là hoàn thành. Điều kiện chung: giữ kiểm thử hồi quy CSV 0.1, không ghi dữ liệu thật lên hệ thống công khai chưa có kiểm soát truy cập. Đối chiếu [Phase 10–13](../06-Lo-trinh/Giai-doan-mo-rong.md) khi nhóm sắp lịch.
 
 | Phase | Mục tiêu, phụ thuộc và đầu ra | Backend / Frontend / AI-ML | Tiêu chí nghiệm thu và điều kiện sang phase sau | Rủi ro chính |
 |---|---|---|---|---|

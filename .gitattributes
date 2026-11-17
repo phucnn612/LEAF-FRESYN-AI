@@ -1,2 +1,5 @@
 # Shell scripts run with sh inside Linux containers and Git Bash; CRLF breaks them.
 *.sh text eol=lf
+
+# MVP+ fixtures are compared byte for byte; keep CRLF/BOM exactly as generated.
+FRESYN-backend/tests/fixtures/mvp_plus/** -text

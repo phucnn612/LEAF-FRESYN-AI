@@ -104,6 +104,8 @@ Tài liệu nộp cho AI in Economics 2026.
 - [Thiết kế AI](08-MVP-plus/Thiet-ke-AI.md): rule-based mapping, xác nhận của người dùng, điều kiện dùng LLM và nối với ML hiện tại.
 - [Lộ trình P1–P7](08-MVP-plus/Lo-trinh-phat-trien.md): phụ thuộc, đầu ra, tiêu chí chuyển phase và rủi ro.
 - [Design Review Phase 02](08-MVP-plus/Design-review-Phase-02.md) và [Resolution Tracking](08-MVP-plus/Resolution-tracking.md): 12 findings, phương án xử lý và điều kiện phê duyệt trước implementation.
+- [Nhật ký quyết định MVP+](08-MVP-plus/Quyet-dinh-MVP-plus.md): phạm vi đã chốt ngày 17/11/2026 và các mặc định tạm chờ xác nhận ở P2.
+- [Đặc tả fixture P1](08-MVP-plus/Fixture-P1.md): bộ file mô phỏng CSV/XLSX, ground truth và kịch bản kiểm chứng.
 
 ## 99. Ghi chú
 
