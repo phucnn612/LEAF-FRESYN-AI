@@ -1,0 +1,920 @@
+{
+  "files": [
+    {
+      "encoding": "utf-8-sig",
+      "expected_status": "inspectable",
+      "file": "f01_ban_hang_ngay.csv",
+      "format": "csv",
+      "sha256": "344aea72c70001caafdfb036d48ac7f25d5740df2513e22e1295af599ff0954c",
+      "sheets": [
+        {
+          "cases": [
+            2,
+            5,
+            9
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Tên hàng",
+              "target": "product_name"
+            },
+            {
+              "candidates": [],
+              "source": "Ngày",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "SL bán",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 360,
+          "date_format": "dd/mm/yyyy",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "sales_daily",
+          "warnings": []
+        }
+      ],
+      "split": "tune"
+    },
+    {
+      "encoding": "utf-8-sig",
+      "expected_status": "inspectable",
+      "file": "f02_ban_hang_bo_sung.csv",
+      "format": "csv",
+      "sha256": "8abee643473ba3321f2190eb11e22039de79757ca21cbe4b9490cad7e694a8fa",
+      "sheets": [
+        {
+          "cases": [
+            11,
+            "DR-02"
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Tên hàng",
+              "target": "product_name"
+            },
+            {
+              "candidates": [],
+              "source": "Ngày",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "SL bán",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 10,
+          "date_format": "dd/mm/yyyy",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "sales_daily",
+          "warnings": []
+        }
+      ],
+      "split": "eval"
+    },
+    {
+      "encoding": "utf-8",
+      "expected_status": "inspectable",
+      "file": "f03_giao_dich_pos.csv",
+      "format": "csv",
+      "sha256": "305d51ed286ef46eae72360c748d4a20fbcaa9e167b9cb2396264460eefb4c9d",
+      "sheets": [
+        {
+          "cases": [
+            3,
+            "DR-01",
+            "QT-01",
+            "QT-02"
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Số HĐ",
+              "target": "transaction_id"
+            },
+            {
+              "candidates": [],
+              "source": "Dòng",
+              "target": "line_id"
+            },
+            {
+              "candidates": [],
+              "source": "Thời gian",
+              "target": "occurred_at"
+            },
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Tên hàng",
+              "target": "product_name"
+            },
+            {
+              "candidates": [],
+              "source": "SL",
+              "target": "quantity"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            },
+            {
+              "candidates": [],
+              "source": "Đơn giá",
+              "target": "unit_price"
+            },
+            {
+              "candidates": [],
+              "source": "Trạng thái",
+              "target": "status"
+            }
+          ],
+          "critical": [],
+          "data_rows": 386,
+          "date_format": "iso",
+          "grain": "transaction_line",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "sales_transaction",
+          "warnings": [
+            "return_lines_excluded"
+          ]
+        }
+      ],
+      "split": "tune"
+    },
+    {
+      "encoding": "utf-8",
+      "expected_status": "inspectable",
+      "file": "f04_kiem_ke.csv",
+      "format": "csv",
+      "sha256": "ee6b0b36330e7f8c0c3e3691125f1c651589a476797c7aabb3f2c7e45877277a",
+      "sheets": [
+        {
+          "cases": [
+            6,
+            12
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Thời điểm kiểm kê",
+              "target": "observed_at"
+            },
+            {
+              "candidates": [],
+              "source": "Tồn cuối",
+              "target": "on_hand_qty"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 18,
+          "date_format": "iso",
+          "grain": "product_observation",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "inventory_snapshot",
+          "warnings": []
+        }
+      ],
+      "split": "tune"
+    },
+    {
+      "encoding": "utf-8",
+      "expected_status": "inspectable",
+      "file": "f05_nhap_hang.csv",
+      "format": "csv",
+      "sha256": "f66c2eec17efa8601102f37a19d57461c51aedd58325ce441565fa64e4eab67c",
+      "sheets": [
+        {
+          "cases": [
+            3
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Số phiếu",
+              "target": "document_id"
+            },
+            {
+              "candidates": [],
+              "source": "Dòng",
+              "target": "line_id"
+            },
+            {
+              "candidates": [],
+              "source": "Ngày nhập",
+              "target": "received_date"
+            },
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Số lượng",
+              "target": "quantity"
+            },
+            {
+              "candidates": [],
+              "source": "Đơn giá",
+              "target": "unit_cost"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            },
+            {
+              "candidates": [],
+              "source": "Nhà cung cấp",
+              "target": "supplier_name"
+            }
+          ],
+          "critical": [],
+          "data_rows": 20,
+          "date_format": "iso",
+          "grain": "document_line",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "purchase_line",
+          "warnings": []
+        }
+      ],
+      "split": "eval"
+    },
+    {
+      "encoding": null,
+      "expected_status": "inspectable",
+      "file": "f06_so_cua_hang.xlsx",
+      "format": "xlsx",
+      "sha256": "baaa6dd19b347db9499f4c78a8621fd8266fb1f07c69df082afb0f6d156d1914",
+      "sheets": [
+        {
+          "cases": [
+            2,
+            4,
+            10,
+            "DR-08"
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "SKU",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Date",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "Qty sold",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "UoM",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 42,
+          "date_format": "excel_serial",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 0,
+          "name": "BanHang",
+          "needs_confirmation": false,
+          "source_type": "sales_daily",
+          "warnings": []
+        },
+        {
+          "cases": [
+            4
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "SKU",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Counted at",
+              "target": "observed_at"
+            },
+            {
+              "candidates": [],
+              "source": "On hand",
+              "target": "on_hand_qty"
+            },
+            {
+              "candidates": [],
+              "source": "UoM",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 6,
+          "date_format": "excel_serial",
+          "grain": "product_observation",
+          "hidden": false,
+          "index": 1,
+          "name": "TonKho",
+          "needs_confirmation": false,
+          "source_type": "inventory_snapshot",
+          "warnings": []
+        },
+        {
+          "cases": [
+            10
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Tên",
+              "target": "product_name"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            },
+            {
+              "candidates": [],
+              "source": "Nhóm",
+              "target": "category"
+            }
+          ],
+          "critical": [],
+          "data_rows": 7,
+          "date_format": "iso",
+          "grain": "product",
+          "hidden": false,
+          "index": 2,
+          "name": "DanhMuc",
+          "needs_confirmation": false,
+          "source_type": "product_master",
+          "warnings": []
+        },
+        {
+          "cases": [
+            10
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "SKU",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Date",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "Qty sold",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "UoM",
+              "target": "unit"
+            }
+          ],
+          "critical": [
+            {
+              "code": "formula_without_value",
+              "column": "C",
+              "row": 2
+            },
+            {
+              "code": "negative_quantity",
+              "column": "C",
+              "row": 3
+            },
+            {
+              "code": "unknown_product",
+              "column": "A",
+              "row": 4
+            },
+            {
+              "code": "invalid_date",
+              "column": "B",
+              "row": 5
+            },
+            {
+              "code": "unit_conflict",
+              "column": "D",
+              "row": 6
+            },
+            {
+              "code": "invalid_number",
+              "column": "C",
+              "row": 7
+            }
+          ],
+          "data_rows": 6,
+          "date_format": "excel_serial",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 3,
+          "name": "Loi",
+          "needs_confirmation": false,
+          "source_type": "sales_daily",
+          "warnings": []
+        },
+        {
+          "cases": [
+            4
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Số phiếu",
+              "target": "document_id"
+            },
+            {
+              "candidates": [],
+              "source": "Dòng",
+              "target": "line_id"
+            },
+            {
+              "candidates": [],
+              "source": "Ngày nhập",
+              "target": "received_date"
+            },
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Số lượng",
+              "target": "quantity"
+            },
+            {
+              "candidates": [],
+              "source": "Đơn giá",
+              "target": "unit_cost"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            },
+            {
+              "candidates": [],
+              "source": "Nhà cung cấp",
+              "target": "supplier_name"
+            }
+          ],
+          "critical": [],
+          "data_rows": 3,
+          "date_format": "iso",
+          "grain": "document_line",
+          "hidden": true,
+          "index": 4,
+          "name": "Nhap_cu",
+          "needs_confirmation": true,
+          "source_type": "purchase_line",
+          "warnings": []
+        }
+      ],
+      "split": "eval"
+    },
+    {
+      "encoding": "utf-8",
+      "expected_status": "inspectable",
+      "file": "f07_cot_mo_ho.csv",
+      "format": "csv",
+      "sha256": "558b4d444b93aaa56cfd6cf8a7633326fd7fc2f389bad33f5ebe45cd284fe0e8",
+      "sheets": [
+        {
+          "cases": [
+            7
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã",
+              "target": "product_code"
+            },
+            {
+              "candidates": [
+                "business_date",
+                "received_date"
+              ],
+              "source": "Ngày",
+              "target": null
+            },
+            {
+              "candidates": [
+                "quantity_sold",
+                "quantity"
+              ],
+              "source": "SL xuất",
+              "target": null
+            },
+            {
+              "candidates": [
+                "unit_price",
+                "unit_cost"
+              ],
+              "source": "Đơn giá",
+              "target": null
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 18,
+          "date_format": "iso",
+          "grain": null,
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": true,
+          "source_type": null,
+          "warnings": []
+        }
+      ],
+      "split": "eval"
+    },
+    {
+      "encoding": null,
+      "expected_status": "file_rejected",
+      "file": "f08_hong.xlsx",
+      "format": "xlsx",
+      "reject_reason": "corrupt_workbook",
+      "sha256": "15c01d89c605839c75a91021590ff257b06ee93445928cc162be846661a52eab",
+      "sheets": [],
+      "split": "eval"
+    },
+    {
+      "encoding": "utf-8-sig",
+      "expected_status": "inspectable",
+      "file": "f09_ngay_mo_ho.csv",
+      "format": "csv",
+      "sha256": "03048f98057c3ffd2cd42e4d64ae21cbac1d1288309f8ff08c8b9a7a97280c9f",
+      "sheets": [
+        {
+          "cases": [
+            13,
+            "QT-07"
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "Mã hàng",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "Tên hàng",
+              "target": "product_name"
+            },
+            {
+              "candidates": [],
+              "source": "Ngày",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "SL bán",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "ĐVT",
+              "target": "unit"
+            }
+          ],
+          "critical": [],
+          "data_rows": 72,
+          "date_format": "ambiguous",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": true,
+          "source_type": "sales_daily",
+          "warnings": []
+        }
+      ],
+      "split": "eval"
+    },
+    {
+      "encoding": "utf-8",
+      "expected_status": "inspectable",
+      "file": "expected/f03_tong_ngay.csv",
+      "format": "csv",
+      "sha256": "fa86d2b183445d9aaf17b528171763a76b4cf8db41a0004740cc86b6c51fe94d",
+      "sheets": [
+        {
+          "cases": [
+            3,
+            "QT-01",
+            "QT-02"
+          ],
+          "columns": [
+            {
+              "candidates": [],
+              "source": "product_code",
+              "target": "product_code"
+            },
+            {
+              "candidates": [],
+              "source": "business_date",
+              "target": "business_date"
+            },
+            {
+              "candidates": [],
+              "source": "quantity_sold",
+              "target": "quantity_sold"
+            },
+            {
+              "candidates": [],
+              "source": "unit",
+              "target": "unit"
+            },
+            {
+              "candidates": [],
+              "source": "completed_lines",
+              "target": null
+            },
+            {
+              "candidates": [],
+              "source": "cancelled_lines",
+              "target": null
+            },
+            {
+              "candidates": [],
+              "source": "return_lines",
+              "target": null
+            }
+          ],
+          "critical": [],
+          "data_rows": 43,
+          "date_format": "iso",
+          "grain": "product_day",
+          "hidden": false,
+          "index": 0,
+          "name": null,
+          "needs_confirmation": false,
+          "source_type": "sales_daily",
+          "warnings": []
+        }
+      ],
+      "split": "tune"
+    }
+  ],
+  "fixture_version": "1",
+  "scenarios": {
+    "S1": {
+      "active": 360,
+      "conflicts": [],
+      "cutoff": "2026-09-29",
+      "lock_reasons": [],
+      "ml_enabled": true,
+      "target_date": "2026-09-30",
+      "warnings": []
+    },
+    "S10": {
+      "confirmed_date_format": "dd/mm/yyyy",
+      "date_format": "ambiguous",
+      "demand_forecast": "limited",
+      "history_days": 12,
+      "needs_confirmation": true,
+      "reason": "short_history"
+    },
+    "S2": {
+      "active": 368,
+      "after_keep_existing": {
+        "active": 368,
+        "conflicts": [],
+        "cutoff": "2026-09-29",
+        "lock_reasons": [],
+        "ml_enabled": true,
+        "target_date": "2026-09-30",
+        "warnings": [
+          "incomplete_cutoff"
+        ]
+      },
+      "conflicts": [
+        {
+          "business_date": "2026-09-29",
+          "product": "02002"
+        },
+        {
+          "business_date": "2026-09-28",
+          "product": "03003"
+        }
+      ],
+      "cutoff": "2026-09-29",
+      "inserted": 8,
+      "lock_reasons": [
+        "unresolved_conflict"
+      ],
+      "ml_enabled": false,
+      "target_date": "2026-09-30",
+      "warnings": [
+        "incomplete_cutoff"
+      ]
+    },
+    "S3": {
+      "active": 402,
+      "after_keep_existing": {
+        "active": 402,
+        "conflicts": [],
+        "cutoff": "2026-10-06",
+        "lock_reasons": [],
+        "ml_enabled": true,
+        "target_date": "2026-10-07",
+        "warnings": []
+      },
+      "aggregate_keys": 43,
+      "conflicts": [
+        {
+          "business_date": "2026-09-29",
+          "product": "01001"
+        }
+      ],
+      "cutoff": "2026-10-06",
+      "inserted": 42,
+      "lock_reasons": [
+        "unresolved_conflict"
+      ],
+      "ml_enabled": false,
+      "target_date": "2026-10-07",
+      "warnings": [
+        "return_lines_excluded"
+      ]
+    },
+    "S4": {
+      "active": 408,
+      "conflicts": [
+        {
+          "business_date": "2026-09-30",
+          "product": "00123"
+        },
+        {
+          "business_date": "2026-09-29",
+          "product": "01001"
+        },
+        {
+          "business_date": "2026-09-30",
+          "product": "01001"
+        },
+        {
+          "business_date": "2026-09-29",
+          "product": "02002"
+        },
+        {
+          "business_date": "2026-09-28",
+          "product": "03003"
+        }
+      ],
+      "cutoff": "2026-10-06",
+      "inserted": 40,
+      "lock_reasons": [
+        "unresolved_conflict"
+      ],
+      "ml_enabled": false,
+      "target_date": "2026-10-07",
+      "warnings": []
+    },
+    "S5": {
+      "active": 360,
+      "second_status": "duplicate_source"
+    },
+    "S6": {
+      "observations": 18,
+      "purchase_quantity": "unavailable",
+      "query_at": "2026-09-29 23:00:00",
+      "selected_observed_at": "2026-09-29 20:00:00"
+    },
+    "S7": {
+      "conditional_dependency": "Accept DanhMuc before BanHang/TonKho if they use 05005",
+      "critical": [
+        {
+          "code": "formula_without_value",
+          "column": "C",
+          "row": 2
+        },
+        {
+          "code": "negative_quantity",
+          "column": "C",
+          "row": 3
+        },
+        {
+          "code": "unknown_product",
+          "column": "A",
+          "row": 4
+        },
+        {
+          "code": "invalid_date",
+          "column": "B",
+          "row": 5
+        },
+        {
+          "code": "unit_conflict",
+          "column": "D",
+          "row": 6
+        },
+        {
+          "code": "invalid_number",
+          "column": "C",
+          "row": 7
+        }
+      ],
+      "hidden_skipped": [
+        "Nhap_cu"
+      ],
+      "other_sheets_critical": 0,
+      "sheet_count": 5
+    },
+    "S8": {
+      "active": 0,
+      "confirm": [
+        "source_type",
+        "SL xuất"
+      ],
+      "status": "needs_confirmation"
+    },
+    "S9": {
+      "other_files_unaffected": true,
+      "reject_reason": "corrupt_workbook",
+      "status": "file_rejected"
+    }
+  },
+  "store_timezone": "Asia/Ho_Chi_Minh"
+}

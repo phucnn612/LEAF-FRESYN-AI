@@ -24,6 +24,8 @@ Một không gian import nhận nhiều CSV/XLSX và sheet độc lập, đề x
 
 ## F. Decisions Required
 
+**Cập nhật 17/11/2026:** phạm vi đã chốt và mặc định tạm nằm ở [Nhật ký quyết định](Quyet-dinh-MVP-plus.md); P1 dùng fixture mô phỏng theo [đặc tả fixture P1](Fixture-P1.md). Danh sách gốc bên dưới giữ để đối chiếu.
+
 Nhóm cần chốt trước khi viết code: mẫu file thực tế và ngữ nghĩa giao dịch; chính sách trùng/chồng lấn/sửa dữ liệu; định danh sản phẩm và đơn vị; phạm vi một hay nhiều cửa hàng và kiểm soát truy cập; quy tắc sử dụng tồn kho/lead time để gọi kết quả là “lượng phải đặt”; chính sách lưu file và dữ liệu nhạy cảm; giới hạn XLSX, import một phần và việc có dùng LLM hay không. Danh sách có phương án đề xuất và ảnh hưởng nằm ở [mục Quyết định](Gap-analysis.md#quyết-định-cần-nhóm-phê-duyệt).
 
 ## G. Recommended First Implementation Task
