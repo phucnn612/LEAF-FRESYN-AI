@@ -121,7 +121,7 @@ def write_workbook(path, sheets):
     with zipfile.ZipFile(path, "w") as archive:
         for name, xml in entries.items():
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_STORED
+            info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 0
             info.external_attr = 0o600 << 16
             archive.writestr(info, ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + xml).encode("utf-8"))

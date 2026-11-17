@@ -304,7 +304,7 @@
       "expected_status": "inspectable",
       "file": "f06_so_cua_hang.xlsx",
       "format": "xlsx",
-      "sha256": "791557916f83dd8f588fc382eeb58d1e3b7513a4604cd0920819ebbedcc6bbc6",
+      "sha256": "baaa6dd19b347db9499f4c78a8621fd8266fb1f07c69df082afb0f6d156d1914",
       "sheets": [
         {
           "cases": [
@@ -615,7 +615,7 @@
       "file": "f08_hong.xlsx",
       "format": "xlsx",
       "reject_reason": "corrupt_workbook",
-      "sha256": "f9e889fc008dcd35f4ca358bc3f11467696d0d0fdb8b7b5cafc92bd3c1c800e0",
+      "sha256": "15c01d89c605839c75a91021590ff257b06ee93445928cc162be846661a52eab",
       "sheets": [],
       "split": "eval"
     },
