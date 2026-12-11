@@ -1,3 +1,5 @@
+hello
+
 # Fresyn AI
 
 Fresyn AI giúp chủ cửa hàng thực phẩm tươi trả lời câu hỏi lặp lại mỗi ngày: **"Ngày mai nên nhập bao nhiêu cho từng mặt hàng?"**
